@@ -55,8 +55,7 @@ body {
 }
 
 html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 0px;
+    scroll-padding-top: 96px;
 }
 
 body {
@@ -64,11 +63,10 @@ body {
     background-color: var(--background);
     color: var(--text-main);
     line-height: 1.6;
-    overflow-x: hidden;
+    overflow-x: clip;
     margin: 0;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    overflow-y: auto;
 }
 
 /* ============================= */
@@ -515,11 +513,34 @@ section {
     text-shadow: 0 0 20px rgba(52, 211, 153, 0.4);
 }
 
-/* Indigo labels on dark — use indigo-300 not indigo-400 for better contrast */
+/* Indigo & blue labels on dark — use bright indigo-300 for high contrast against black/zinc-950 */
 .bg-zinc-950 .text-indigo-400,
-.bg-zinc-900 .text-indigo-400 {
-    color: #a5b4fc; /* indigo-300 */
-    text-shadow: 0 0 16px rgba(165, 180, 252, 0.3);
+.bg-zinc-900 .text-indigo-400,
+.bg-slate-950 .text-indigo-400,
+.bg-slate-900 .text-indigo-400,
+.bg-zinc-950 .text-indigo-500,
+.bg-zinc-900 .text-indigo-500,
+.bg-zinc-950 .text-indigo-600,
+.bg-zinc-900 .text-indigo-600,
+.bg-slate-950 .text-indigo-600,
+.bg-slate-900 .text-indigo-600,
+.bg-zinc-950 .text-blue-600,
+.bg-zinc-900 .text-blue-600,
+.bg-zinc-950 .text-primary,
+.bg-zinc-900 .text-primary,
+.bg-slate-950 .text-primary,
+.bg-slate-900 .text-primary {
+    color: #a5b4fc !important; /* indigo-300 */
+    text-shadow: 0 0 16px rgba(165, 180, 252, 0.25);
+}
+
+.bg-zinc-950 .btn-primary,
+.bg-zinc-900 .btn-primary,
+.bg-slate-950 .btn-primary,
+.bg-slate-900 .btn-primary {
+    background: #4f46e5;
+    color: #ffffff !important;
+    border: 1px solid rgba(165, 180, 252, 0.4);
 }
 
 /* text-primary on dark sections is indigo-700 — too dark, override */

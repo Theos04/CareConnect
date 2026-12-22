@@ -63,11 +63,17 @@
 
           <!-- Location Filter -->
           <div class="mb-10">
-            <label class="block text-sm font-bold text-secondary uppercase tracking-widest mb-4">Location</label>
+            <label class="block text-sm font-bold text-secondary uppercase tracking-widest mb-4">Pune Location</label>
             <select id="areaFilter" class="w-full p-4 bg-white border border-border rounded-xl font-medium text-secondary outline-none focus:border-indigo-500 transition-all">
-              <option value="all">All Global Locations</option>
-              <option value="Downtown Medical District">Downtown Medical District</option>
-              <option value="Uptown Health Hub">Uptown Health Hub</option>
+              <option value="all">All Pune Locations</option>
+              <option value="Erandwane, Pune">Erandwane, Pune</option>
+              <option value="Koregaon Park, Pune">Koregaon Park, Pune</option>
+              <option value="Kothrud, Pune">Kothrud, Pune</option>
+              <option value="Baner, Pune">Baner, Pune</option>
+              <option value="Viman Nagar, Pune">Viman Nagar, Pune</option>
+              <option value="Aundh, Pune">Aundh, Pune</option>
+              <option value="Shivajinagar, Pune">Shivajinagar, Pune</option>
+              <option value="Wakad, Pune">Wakad, Pune</option>
               <option value="Virtual / Telehealth">Virtual / Telehealth</option>
             </select>
           </div>
@@ -135,14 +141,14 @@
 <script>
 (function() {
   const doctorsData = [
-    { id: 1, name: "Dr. Sarah Johnson", specialty: "General Physician", experience: 12, rating: 4.8, location: "Downtown Medical District", avatar: "👩‍⚕️", bio: "Compassionate family medicine specialist, focus on preventive care.", available: true, fee: 120 },
-    { id: 2, name: "Dr. Michael Chen", specialty: "Cardiology", experience: 18, rating: 4.9, location: "Uptown Health Hub", avatar: "👨‍⚕️", bio: "Interventional cardiologist, expert in heart failure management.", available: true, fee: 250 },
-    { id: 3, name: "Dr. Emily Rodriguez", specialty: "Dermatology", experience: 9, rating: 4.7, location: "Westside Medical Center", avatar: "👩‍⚕️", bio: "Cosmetic & medical dermatology, acne and skin cancer screening.", available: false, fee: 180 },
-    { id: 4, name: "Dr. James Okonkwo", specialty: "Neurology", experience: 15, rating: 4.9, location: "Riverside Clinic Area", avatar: "👨‍⚕️", bio: "Stroke specialist, headache and migraine management.", available: true, fee: 280 },
-    { id: 5, name: "Dr. Lisa Wang", specialty: "Pediatrics", experience: 11, rating: 4.9, location: "Eastside Wellness Plaza", avatar: "👩‍⚕️", bio: "Child development expert, vaccinations and adolescent care.", available: true, fee: 150 },
-    { id: 6, name: "Dr. Robert Martinez", specialty: "Orthopedics", experience: 22, rating: 4.8, location: "Downtown Medical District", avatar: "👨‍⚕️", bio: "Sports medicine, joint replacement specialist.", available: true, fee: 220 },
-    { id: 7, name: "Dr. Priya Sharma", specialty: "General Physician", experience: 7, rating: 4.6, location: "Virtual / Telehealth", avatar: "👩‍⚕️", bio: "Telemedicine specialist, chronic disease management.", available: true, fee: 100 },
-    { id: 8, name: "Dr. David Kim", specialty: "Cardiology", experience: 25, rating: 5.0, location: "Uptown Health Hub", avatar: "👨‍⚕️", bio: "Leading cardiologist, heart rhythm disorders.", available: false, fee: 300 }
+    { id: 1, name: "Dr. Rajesh Kulkarni", specialty: "Cardiology", experience: 19, rating: 4.9, location: "Erandwane, Pune", avatar: "👨‍⚕️", bio: "Senior interventional cardiologist at Deenanath Mangeshkar Hospital, Pune.", available: true, fee: 1000 },
+    { id: 2, name: "Dr. Sneha Deshmukh", specialty: "General Physician", experience: 14, rating: 4.8, location: "Koregaon Park, Pune", avatar: "👩‍⚕️", bio: "Consultant internal medicine & preventive care specialist at Ruby Hall Clinic, Pune.", available: true, fee: 700 },
+    { id: 3, name: "Dr. Vikramaditya Patwardhan", specialty: "Orthopedics", experience: 21, rating: 4.9, location: "Shivajinagar, Pune", avatar: "👨‍⚕️", bio: "Joint replacement & sports injury specialist with 20+ years in Pune.", available: true, fee: 950 },
+    { id: 4, name: "Dr. Anjali Joshi", specialty: "Dermatology", experience: 11, rating: 4.8, location: "Kothrud, Pune", avatar: "👩‍⚕️", bio: "Clinical & aesthetic dermatologist specializing in skin allergy and laser care.", available: true, fee: 750 },
+    { id: 5, name: "Dr. Rohan Bhosale", specialty: "Neurology", experience: 16, rating: 4.9, location: "Baner, Pune", avatar: "👨‍⚕️", bio: "Stroke, migraine, and neuro-rehabilitation specialist serving West Pune.", available: true, fee: 1100 },
+    { id: 6, name: "Dr. Madhuri Kale", specialty: "Pediatrics", experience: 13, rating: 4.9, location: "Viman Nagar, Pune", avatar: "👩‍⚕️", bio: "Child immunization, growth tracking, and adolescent wellness specialist.", available: true, fee: 650 },
+    { id: 7, name: "Dr. Prasad Gokhale", specialty: "General Physician", experience: 9, rating: 4.7, location: "Virtual / Telehealth", avatar: "👨‍⚕️", bio: "Telehealth family physician for diabetes, hypertension, and acute consults.", available: true, fee: 500 },
+    { id: 8, name: "Dr. Kavita Deshpande", specialty: "Cardiology", experience: 17, rating: 4.8, location: "Aundh, Pune", avatar: "👩‍⚕️", bio: "Non-invasive cardiology, echocardiography, and preventive heart care.", available: false, fee: 900 }
   ];
 
   let currentFilters = {
@@ -218,20 +224,23 @@
         
         <div class="grid grid-cols-2 gap-4 mb-8 pt-6 border-t border-border">
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted mb-1">Experience</div>
-            <div class="text-sm font-bold text-secondary">${doc.experience} Years</div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted mb-1">Location</div>
+            <div class="text-sm font-bold text-secondary">${doc.location}</div>
           </div>
           <div>
             <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted mb-1">Consultation</div>
-            <div class="text-sm font-bold text-secondary">$${doc.fee}</div>
+            <div class="text-sm font-bold text-secondary">₹${doc.fee}</div>
           </div>
         </div>
         
-        <div class="flex items-center justify-between gap-4 mt-auto">
+        <div class="flex items-center justify-between gap-2 mt-auto">
           <span class="text-[10px] font-bold uppercase tracking-widest ${doc.available ? 'text-green-600' : 'text-rose-500'}">
             ${doc.available ? '● Available' : '○ Fully Booked'}
           </span>
-          <button class="btn-premium py-2 px-6 text-xs bg-secondary text-white">Book Care</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openReviewModal('${doc.name}')" class="py-2 px-3.5 rounded-full border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition">Drop Review</button>
+            <a href="{{ url_for('appointment_scheduling') if g.user else url_for('login') }}" class="btn-premium py-2 px-5 text-xs bg-secondary text-white">Book Care</a>
+          </div>
         </div>
       </div>
     `).join("");
@@ -320,5 +329,123 @@
     });
   });
 })();
+</script>
+
+<!-- Recent Doctor Reviews -->
+<section class="py-16 px-8 bg-slate-50 border-t border-slate-200">
+  <div class="container-wide">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900">Recent Pune Patient Reviews</h2>
+        <p class="text-sm text-slate-500 mt-1">Verified feedback for Care Connect specialists across Pune.</p>
+      </div>
+      <button type="button" onclick="openReviewModal('Dr. Rajesh Kulkarni')"
+        class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+        + Drop a Doctor Review
+      </button>
+    </div>
+    <div id="doctorReviewsFeed" class="grid md:grid-cols-3 gap-5"></div>
+  </div>
+</section>
+
+<!-- Drop Review Modal -->
+<div id="reviewModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onclick="closeReviewModal()"></div>
+  <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-bold text-slate-900">Drop a Doctor Review</h3>
+      <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">&times;</button>
+    </div>
+    <form id="doctorReviewForm" onsubmit="submitDoctorReview(event)" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Doctor</label>
+        <input id="revDoctorName" type="text" required readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Your Name *</label>
+          <input id="revAuthorName" type="text" required placeholder="e.g. Rohan Patil" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Pune Area</label>
+          <input id="revCity" type="text" value="Pune" placeholder="e.g. Baner, Pune" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Rating</label>
+        <select id="revRating" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white">
+          <option value="5">★★★★★ (5/5) Excellent</option>
+          <option value="4">★★★★☆ (4/5) Very Good</option>
+          <option value="3">★★★☆☆ (3/5) Good</option>
+          <option value="2">★★☆☆☆ (2/5) Fair</option>
+          <option value="1">★☆☆☆☆ (1/5) Poor</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Your Review *</label>
+        <textarea id="revComment" rows="3" required placeholder="Share your consultation experience..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"></textarea>
+      </div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Submit Review</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const REVIEW_CSRF = "{{ csrf_token() }}";
+
+  function openReviewModal(doctorName) {
+    document.getElementById('revDoctorName').value = doctorName;
+    const modal = document.getElementById('reviewModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeReviewModal() {
+    const modal = document.getElementById('reviewModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  async function loadDoctorReviews() {
+    const res = await fetch('/api/doctors/reviews');
+    if (!res.ok) return;
+    const items = await res.json();
+    const feed = document.getElementById('doctorReviewsFeed');
+    if (!items.length) {
+      feed.innerHTML = '<div class="col-span-3 text-sm text-slate-400 py-6 text-center">No reviews yet. Be the first to review a Pune specialist!</div>';
+      return;
+    }
+    feed.innerHTML = items.slice(0, 6).map(r => `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-indigo-600">${r.doctor_name}</span>
+          <span class="text-xs font-bold text-amber-500">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed mb-3">"${r.comment}"</p>
+        <div class="text-xs text-slate-500 font-semibold">${r.reviewer_name} · ${r.reviewer_city}</div>
+      </div>
+    `).join('');
+  }
+
+  async function submitDoctorReview(e) {
+    e.preventDefault();
+    const res = await fetch('/api/doctors/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': REVIEW_CSRF },
+      body: JSON.stringify({
+        doctor_name: document.getElementById('revDoctorName').value,
+        reviewer_name: document.getElementById('revAuthorName').value.trim(),
+        reviewer_city: document.getElementById('revCity').value.trim(),
+        rating: document.getElementById('revRating').value,
+        comment: document.getElementById('revComment').value.trim(),
+      })
+    });
+    if (!res.ok) return;
+    document.getElementById('doctorReviewForm').reset();
+    closeReviewModal();
+    loadDoctorReviews();
+  }
+
+  loadDoctorReviews();
 </script>
 {% endblock %}

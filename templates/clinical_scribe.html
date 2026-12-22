@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title %}Clinical Scribe & Templates | CareConnect{% endblock %}
+
+{% block content %}
+<section class="min-h-screen pt-32 pb-20 px-6 bg-slate-50">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-2">Voice-First Documentation</span>
+        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Clinical Scribe &amp; Note Templates</h1>
+        <p class="text-slate-500 text-sm mt-1">Record consultation speech via browser dictation, combine session context, structure notes into reusable templates, copy, or print.</p>
+      </div>
+      <button onclick="document.getElementById('tplModal').classList.remove('hidden')" class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 text-sm font-semibold rounded-xl shadow-sm">+ Create Template</button>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <!-- Left: Dictation & Context -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Patient *</label>
+              <input id="scPatient" list="patientDatalist" placeholder="Select or type patient" class="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg">
+              <datalist id="patientDatalist">
+                {% for p in patients %}<option value="{{ p.name }}">{{ p.email }}</option>{% endfor %}
+              </datalist>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Language</label>
+              <select id="scLang" class="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg">
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">Hindi (India)</option>
+                <option value="en-US">English (US)</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="bn-IN">Bengali</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Note Template</label>
+            <select id="scTemplate" class="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg"></select>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="recBtn" type="button" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold">Start Transcribing</button>
+            <button id="fillBtn" type="button" class="px-4 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-sm font-semibold">Auto-Structure Note</button>
+          </div>
+          <div id="recStatus" class="text-xs text-slate-500"></div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Live Transcript</label>
+            <textarea id="scTranscript" rows="6" placeholder="Speak or type consultation transcript here..." class="w-full mt-1 p-3 text-sm border border-slate-200 rounded-xl outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Session Context (Past Labs, Old Rx, Typed Notes)</label>
+            <textarea id="scContext" rows="3" placeholder="Paste relevant lab findings, allergies, or linked visit notes..." class="w-full mt-1 p-3 text-sm border border-slate-200 rounded-xl outline-none focus:border-indigo-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Saved Notes History -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Recent Saved Notes</h2>
+          <div id="savedNotesList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Right: Structured Clinical Note -->
+      <div class="lg:col-span-7">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900" id="activeTplTitle">Structured Clinical Note</h2>
+              <p class="text-xs text-slate-400">Edit each section directly, then save or print.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyNote()" class="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50">Copy</button>
+              <button type="button" onclick="shareWhatsApp()" class="px-3.5 py-2 text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100">WhatsApp</button>
+              <button type="button" onclick="pushRx()" class="px-3.5 py-2 text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800 rounded-lg hover:bg-amber-100">Push Rx to OPD</button>
+              <button type="button" onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50">Print</button>
+              <button type="button" onclick="saveNote()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Save Note</button>
+            </div>
+          </div>
+          <div id="noteSections" class="space-y-4"></div>
+          <div id="saveMsg" class="text-xs font-semibold text-emerald-600 mt-4 hidden"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Create Template Modal -->
+<div id="tplModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold text-slate-900">Create Custom Note Template</h3>
+      <button onclick="document.getElementById('tplModal').classList.add('hidden')" class="text-2xl text-slate-400">&times;</button>
+    </div>
+    <form id="tplForm" class="space-y-3 text-sm">
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Template Name *</label>
+        <input id="tplName" required placeholder="e.g. Cardiology Follow-Up" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Specialty</label>
+        <input id="tplSpec" placeholder="e.g. Cardiology" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Sections (one heading per line) *</label>
+        <textarea id="tplSections" required rows="5" placeholder="Chief Complaints&#10;ECG / Echo Review&#10;Medications&#10;Follow-Up" class="w-full mt-1 p-3 border border-slate-200 rounded-lg"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('tplModal').classList.add('hidden')" class="px-4 py-2 text-slate-600 font-semibold">Cancel</button>
+        <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl font-semibold">Save Template</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const CSRF = '{{ csrf_token() }}';
+  let templates = [];
+  let recognition = null;
+  let recording = false;
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  async function loadTemplates(selectId = null) {
+    const res = await fetch('/api/scribe/templates');
+    const data = await res.json();
+    templates = data.templates || [];
+    const sel = document.getElementById('scTemplate');
+    sel.innerHTML = templates.map(t => `<option value="${t.id}">${esc(t.name)} (${esc(t.specialty)})</option>`).join('');
+    if (selectId) sel.value = String(selectId);
+    renderTemplateSections();
+  }
+
+  function renderTemplateSections(values = {}) {
+    const id = Number(document.getElementById('scTemplate').value);
+    const tpl = templates.find(t => t.id === id) || templates[0];
+    if (!tpl) return;
+    document.getElementById('activeTplTitle').textContent = tpl.name;
+    document.getElementById('noteSections').innerHTML = tpl.sections.map((sec, i) => `
+      <div>
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">${esc(sec)}</label>
+        <textarea data-section="${esc(sec)}" rows="3" class="section-input w-full mt-1 p-3 text-sm border border-slate-200 rounded-xl outline-none focus:border-indigo-500">${esc(values[sec] || '')}</textarea>
+      </div>
+    `).join('');
+  }
+
+  function collectStructured() {
+    const out = {};
+    document.querySelectorAll('.section-input').forEach(el => {
+      out[el.dataset.section] = el.value;
+    });
+    return out;
+  }
+
+  async function loadNotes() {
+    const res = await fetch('/api/scribe/notes');
+    const data = await res.json();
+    const rows = data.notes || [];
+    const box = document.getElementById('savedNotesList');
+    box.innerHTML = rows.length ? rows.map(n => `
+      <div class="p-3 rounded-xl border border-slate-200 flex justify-between items-center gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 truncate">${esc(n.patient_name)}</div>
+          <div class="text-slate-500 truncate">${esc(n.template_name)} • ${esc(n.created_at)}</div>
+        </div>
+        <button onclick="deleteNote(${n.id})" class="text-rose-500 font-semibold hover:underline">Delete</button>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-400">No saved notes yet.</p>';
+  }
+
+  async function saveNote() {
+    const patient = document.getElementById('scPatient').value.trim();
+    if (!patient) { alert('Please enter a patient name.'); return; }
+    const res = await fetch('/api/scribe/notes', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        patient_name: patient,
+        template_id: Number(document.getElementById('scTemplate').value) || null,
+        language: document.getElementById('scLang').value,
+        transcript: document.getElementById('scTranscript').value,
+        session_context: document.getElementById('scContext').value,
+        structured_note: collectStructured(),
+      }),
+    });
+    if (res.ok) {
+      const msg = document.getElementById('saveMsg');
+      msg.textContent = 'Clinical note saved.';
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 3000);
+      loadNotes();
+    }
+  }
+
+  async function deleteNote(id) {
+    await fetch(`/api/scribe/notes/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+    loadNotes();
+  }
+
+  function copyNote() {
+    const data = collectStructured();
+    const txt = Object.entries(data).filter(([,v]) => v.trim()).map(([k,v]) => `${k}:\n${v}`).join('\n\n');
+    navigator.clipboard.writeText(txt || document.getElementById('scTranscript').value);
+    const msg = document.getElementById('saveMsg');
+    msg.textContent = 'Copied to clipboard.';
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2000);
+  }
+
+  function showScribeMsg(text) {
+    const msg = document.getElementById('saveMsg');
+    msg.textContent = text;
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 3000);
+  }
+
+  function shareWhatsApp() {
+    const patient = document.getElementById('scPatient').value.trim() || 'Patient';
+    const data = collectStructured();
+    const body = Object.entries(data).filter(([,v]) => v.trim()).map(([k,v]) => `*${k}*\n${v}`).join('\n\n');
+    const text = `Clinical Visit Summary — ${patient}\n\n${body || document.getElementById('scTranscript').value}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  }
+
+  async function pushRx() {
+    const patient = document.getElementById('scPatient').value.trim();
+    if (!patient) { alert('Please enter a patient name first.'); return; }
+    const data = collectStructured();
+    const rxKey = Object.keys(data).find(k => /med|rx|plan/i.test(k));
+    const rawText = (rxKey ? data[rxKey] : '') || document.getElementById('scTranscript').value;
+    const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const meds = lines.filter(l => /\b(tab|cap|syp|inj|mg|ml|od|bd|tds|qid|sos)\b/i.test(l));
+    const list = (meds.length ? meds : lines.slice(0, 3)).map(m => ({medication: m, dosage: 'As directed', duration: '5 days'}));
+    if (!list.length) { alert('Add medications in the Medications / Plan section first.'); return; }
+
+    const res = await fetch('/api/scribe/push-rx', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({patient_name: patient, medications: list}),
+    });
+    const out = await res.json();
+    if (res.ok) {
+      showScribeMsg(`Pushed ${out.created_count} prescription(s) to OPD queue for ${patient}.`);
+    } else {
+      alert(out.error || 'Could not push prescriptions.');
+    }
+  }
+
+  document.getElementById('fillBtn').onclick = () => {
+    const combined = [document.getElementById('scTranscript').value.trim(), document.getElementById('scContext').value.trim()].filter(Boolean).join('\n');
+    if (!combined) return;
+    const lines = combined.split(/\r?\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+    const vitals = lines.filter(l => /\b(bp|pulse|hr|temp|spo2|weight|height|bmi)\b/i.test(l));
+    const meds = lines.filter(l => /\b(tab|cap|syp|inj|rx|mg|od|bd|tds|qid|sos)\b/i.test(l));
+    const diag = lines.filter(l => /\b(diagnos|assess|impression|suspected|rule out)\b/i.test(l));
+    const follow = lines.filter(l => /\b(follow[- ]?up|review|advice|avoid|drink|rest)\b/i.test(l));
+    const used = new Set([...vitals, ...meds, ...diag, ...follow]);
+    const complaints = lines.filter(l => !used.has(l));
+
+    document.querySelectorAll('.section-input').forEach((el, idx) => {
+      const name = el.dataset.section || '';
+      if (/vital|exam/i.test(name) && vitals.length) el.value = vitals.join('\n');
+      else if (/med|rx|plan/i.test(name) && meds.length) el.value = meds.join('\n');
+      else if (/assess|diagnos/i.test(name) && diag.length) el.value = diag.join('\n');
+      else if (/follow|advice/i.test(name) && follow.length) el.value = follow.join('\n');
+      else if (idx === 0 && complaints.length) el.value = complaints.join('\n');
+    });
+    showScribeMsg('Structured note from transcript & session context.');
+  };
+
+  document.getElementById('recBtn').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const status = document.getElementById('recStatus');
+    if (!SR) {
+      status.textContent = 'Browser dictation is unavailable in this browser — type directly in the transcript box.';
+      return;
+    }
+    if (recording && recognition) {
+      recognition.stop();
+      return;
+    }
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = document.getElementById('scLang').value;
+    recognition.onstart = () => {
+      recording = true;
+      document.getElementById('recBtn').textContent = 'Stop Transcribing';
+      document.getElementById('recBtn').classList.replace('bg-indigo-600', 'bg-rose-600');
+      status.textContent = 'Listening... speak clearly.';
+    };
+    recognition.onresult = (e) => {
+      let finalTxt = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript + ' ';
+      }
+      if (finalTxt) document.getElementById('scTranscript').value += finalTxt;
+    };
+    recognition.onend = () => {
+      recording = false;
+      document.getElementById('recBtn').textContent = 'Start Transcribing';
+      document.getElementById('recBtn').classList.replace('bg-rose-600', 'bg-indigo-600');
+      status.textContent = 'Recording stopped.';
+    };
+    recognition.start();
+  };
+
+  document.getElementById('scTemplate').addEventListener('change', () => renderTemplateSections());
+  document.getElementById('tplForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/scribe/templates', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        name: document.getElementById('tplName').value,
+        specialty: document.getElementById('tplSpec').value || 'General',
+        sections: document.getElementById('tplSections').value,
+      }),
+    });
+    if (res.ok) {
+      const tpl = await res.json();
+      e.target.reset();
+      document.getElementById('tplModal').classList.add('hidden');
+      loadTemplates(tpl.id);
+    }
+  });
+
+  loadTemplates();
+  loadNotes();
+</script>
+{% endblock %}

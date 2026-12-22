@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Practice Analytics | CareConnect{% endblock %}
+
+{% block content %}
+<section class="min-h-screen pt-32 pb-20 px-6 bg-slate-50">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-2">Clinical Intelligence</span>
+        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Practice Analytics Dashboard</h1>
+        <p class="text-slate-500 text-sm mt-1">Live insights across appointments, prescriptions, drugs, lab orders, IPD, pharmacy billing, and de-identified exports.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm" id="rangeSelector">
+          <button data-range="7d" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-indigo-600">7D</button>
+          <button data-range="30d" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white">30D</button>
+          <button data-range="90d" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-indigo-600">90D</button>
+          <button data-range="all" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-indigo-600">All</button>
+        </div>
+        <a href="/api/analytics/export?type=prescriptions" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 text-slate-700 rounded-xl hover:border-indigo-400 hover:text-indigo-600 shadow-sm">Export Rx CSV</a>
+        <a href="/api/analytics/export?type=appointments" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 text-slate-700 rounded-xl hover:border-indigo-400 hover:text-indigo-600 shadow-sm">Export Appts CSV</a>
+        <a href="/api/analytics/export?type=labs" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 text-slate-700 rounded-xl hover:border-indigo-400 hover:text-indigo-600 shadow-sm">Export Labs CSV</a>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="kpiGrid">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prescriptions</div>
+        <div class="text-3xl font-bold text-slate-900 mt-1" id="kpiRx">—</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpiRxSub">—</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Appointments</div>
+        <div class="text-3xl font-bold text-indigo-600 mt-1" id="kpiAppt">—</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpiApptSub">—</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pharmacy + IPD Revenue</div>
+        <div class="text-3xl font-bold text-emerald-600 mt-1" id="kpiRev">—</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpiRevSub">—</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lab Orders / Scribe Notes</div>
+        <div class="text-3xl font-bold text-amber-600 mt-1" id="kpiLabs">—</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpiLabsSub">—</div>
+      </div>
+    </div>
+
+    <!-- Secondary Strip -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500">Registered Patients</span>
+        <span class="text-base font-bold text-slate-900" id="kpiPatients">—</span>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500">Active IPD Beds</span>
+        <span class="text-base font-bold text-rose-600" id="kpiIpd">—</span>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500">Pharmacy Low Stock</span>
+        <span class="text-base font-bold text-amber-600" id="kpiLowStock">—</span>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500">Avg Questionnaire Score</span>
+        <span class="text-base font-bold text-indigo-600" id="kpiProm">—</span>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid lg:grid-cols-3 gap-6 mb-6">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Prescription Volume Trend</h2>
+        <div id="rxTrendChart" class="h-48 flex items-end gap-2 pt-6 border-b border-slate-200"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Status &amp; Payment Breakdown</h2>
+        <div id="breakdownPanel" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- Top Drugs & Lab Tests -->
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Top Prescribed Drugs</h2>
+        <div id="topDrugsList" class="space-y-3"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Top Ordered Lab Tests</h2>
+        <div id="topTestsList" class="space-y-3"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  let currentRange = '30d';
+
+  function renderBars(el, items, colorClass) {
+    if (!items || !items.length) {
+      el.innerHTML = '<p class="text-sm text-slate-400 py-4">No data in this date range yet.</p>';
+      return;
+    }
+    const maxVal = Math.max(...items.map(i => i.count), 1);
+    el.innerHTML = items.map(item => {
+      const pct = Math.max(4, Math.round((item.count / maxVal) * 100));
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+            <span class="truncate pr-2">${esc(item.name)}</span>
+            <span class="font-bold text-slate-900">${item.count}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="${colorClass} h-full rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderTrend(el, trend) {
+    if (!trend || !trend.length) {
+      el.innerHTML = '<div class="w-full text-center text-sm text-slate-400 self-center">No prescriptions recorded in this range.</div>';
+      return;
+    }
+    const maxVal = Math.max(...trend.map(t => t.count), 1);
+    el.innerHTML = trend.map(t => {
+      const pct = Math.max(8, Math.round((t.count / maxVal) * 100));
+      const label = t.date.slice(5);
+      return `
+        <div class="flex-1 flex flex-col items-center justify-end h-full min-w-[20px]" title="${esc(t.date)}: ${t.count} Rx">
+          <div class="text-[10px] font-bold text-indigo-700 mb-1">${t.count}</div>
+          <div class="w-full max-w-[36px] bg-indigo-500 hover:bg-indigo-600 rounded-t-md transition-all" style="height:${pct}%"></div>
+          <div class="text-[10px] text-slate-400 mt-2 whitespace-nowrap">${esc(label)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderKVSection(title, obj) {
+    const entries = Object.entries(obj || {});
+    if (!entries.length) {
+      return `<div><div class="text-xs font-semibold text-slate-400 mb-1">${esc(title)}</div><div class="text-xs text-slate-400">No records</div></div>`;
+    }
+    return `
+      <div>
+        <div class="text-xs font-semibold text-slate-500 mb-2">${esc(title)}</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${entries.map(([k, v]) => `<span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full font-medium">${esc(k)}: <strong>${v}</strong></span>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadAnalytics(range) {
+    currentRange = range;
+    document.querySelectorAll('#rangeSelector button').forEach(btn => {
+      const active = btn.dataset.range === range;
+      btn.className = active
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-indigo-600';
+    });
+
+    const res = await fetch(`/api/analytics/summary?range=${encodeURIComponent(range)}`);
+    const data = await res.json();
+    const k = data.kpis;
+
+    document.getElementById('kpiRx').textContent = k.prescriptions.toLocaleString();
+    document.getElementById('kpiRxSub').textContent = `${k.unique_rx_patients} unique patients`;
+    document.getElementById('kpiAppt').textContent = k.appointments.toLocaleString();
+    document.getElementById('kpiApptSub').textContent = `${k.ipd_admissions} IPD admissions`;
+    document.getElementById('kpiRev').textContent = `₹${(k.pharmacy_revenue + k.ipd_revenue).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    document.getElementById('kpiRevSub').textContent = `${k.invoice_count} pharmacy invoices`;
+    document.getElementById('kpiLabs').textContent = `${k.lab_orders} / ${k.scribe_notes}`;
+    document.getElementById('kpiLabsSub').textContent = `Lab orders / clinical scribe notes`;
+
+    document.getElementById('kpiPatients').textContent = k.total_patients.toLocaleString();
+    document.getElementById('kpiIpd').textContent = k.active_ipd;
+    document.getElementById('kpiLowStock').textContent = k.low_stock_items;
+    document.getElementById('kpiProm').textContent = k.prom_submissions ? `${k.avg_prom_score} (${k.prom_submissions})` : '—';
+
+    renderTrend(document.getElementById('rxTrendChart'), data.rx_trend);
+    renderBars(document.getElementById('topDrugsList'), data.top_drugs, 'bg-indigo-500');
+    renderBars(document.getElementById('topTestsList'), data.top_tests, 'bg-emerald-500');
+
+    document.getElementById('breakdownPanel').innerHTML = [
+      renderKVSection('Prescription Status', data.rx_statuses),
+      renderKVSection('Appointment Status', data.appt_statuses),
+      renderKVSection('Lab Priorities', data.lab_priorities),
+      renderKVSection('Pharmacy Payment Modes', data.payment_modes),
+    ].join('');
+  }
+
+  document.querySelectorAll('#rangeSelector button').forEach(btn => {
+    btn.addEventListener('click', () => loadAnalytics(btn.dataset.range));
+  });
+  loadAnalytics('30d');
+</script>
+{% endblock %}

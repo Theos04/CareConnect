@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ site.full_name }}{% if site.credentials %}, {{ site.credentials }}{% endif %} — {{ site.specialty }}</title>
+  <meta name="description" content="{{ site.tagline or (site.full_name ~ ' — ' ~ site.specialty) }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: {{ site.accent_color }};
+      --accent-rgb: {{ site.accent_rgb }};
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .grotesk { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    .glow-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(600px circle at 85% 10%, rgba(var(--accent-rgb), 0.18), transparent 60%),
+        radial-gradient(500px circle at 10% 80%, rgba(var(--accent-rgb), 0.10), transparent 60%);
+    }
+    .page { position: relative; z-index: 1; }
+
+    .preview-bar {
+      background: rgba(var(--accent-rgb), 0.2);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.4);
+      color: #fff; padding: 10px 24px; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .preview-back {
+      background: rgba(255,255,255,0.12); padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-brand { display: flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.2); border: 1px solid rgba(var(--accent-rgb), 0.5);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 0.85rem; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 600; transition: all 0.2s; border: 1px solid transparent;
+    }
+    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.35); }
+    .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: rgba(var(--accent-rgb), 0.6); }
+
+    /* Hero */
+    .hero { padding: 76px 0 64px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: center; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.14); border: 1px solid rgba(var(--accent-rgb), 0.35);
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #e2e8f0; margin-bottom: 22px;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 999px; background: #34d399; box-shadow: 0 0 10px #34d399; }
+    .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05; margin-bottom: 12px; }
+    .hero-cred { font-size: 1.05rem; color: var(--accent); font-weight: 600; margin-bottom: 18px; }
+    .hero-tagline { font-size: 1.08rem; color: var(--muted); max-width: 540px; margin-bottom: 30px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .hero-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px;
+      backdrop-filter: blur(18px);
+    }
+    .hero-photo {
+      aspect-ratio: 4 / 5;
+      border-radius: 18px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), #0f172a);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .mono-box { text-align: center; padding: 24px; }
+    .mono-badge {
+      width: 112px; height: 112px; border-radius: 28px;
+      margin: 0 auto 18px;
+      background: linear-gradient(135deg, var(--accent), rgba(var(--accent-rgb), 0.4));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 2.6rem; font-weight: 700;
+      box-shadow: 0 20px 50px rgba(var(--accent-rgb), 0.35);
+    }
+
+    /* Metrics strip */
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-top: 48px; }
+    .metric-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .metric-card strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; color: #fff; margin-bottom: 2px; }
+    .metric-card span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* Sections */
+    .section { padding: 68px 0; border-top: 1px solid var(--border); }
+    .eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 8px; }
+    .section h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin-bottom: 12px; }
+    .section-desc { color: var(--muted); max-width: 600px; margin-bottom: 36px; }
+
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .glass-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 22px; padding: 28px;
+    }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .bio { color: #cbd5e1; white-space: pre-line; font-size: 1rem; margin-bottom: 22px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 6px 12px; border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.28);
+      font-size: 0.8rem; color: #e2e8f0;
+    }
+    .tag-muted { background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--muted); }
+    .dark-list { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
+    .dark-list li { padding-left: 16px; position: relative; font-size: 0.92rem; color: #cbd5e1; }
+    .dark-list li::before { content: ''; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .service-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 26px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .service-card:hover { border-color: rgba(var(--accent-rgb), 0.55); transform: translateY(-2px); }
+    .svc-idx { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+    .service-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .service-card p { font-size: 0.9rem; color: var(--muted); }
+
+    .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .quote-card {
+      background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.12), rgba(255,255,255,0.02));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+    }
+    .quote-card p { font-size: 0.98rem; color: #e2e8f0; margin-bottom: 14px; }
+    .quote-card strong { font-size: 0.82rem; color: var(--accent); }
+
+    .contact-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .contact-row:last-child { border-bottom: none; }
+    .contact-row span:first-child { color: var(--muted); }
+    .contact-row a:hover { color: var(--accent); }
+
+    footer { padding: 36px 0; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .col-7, .col-5, .col-6, .col-4 { grid-column: span 12; }
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="page">
+    {% if is_preview %}
+    <div class="preview-bar">
+      <span>{{ preview_label or 'Preview mode' }} &middot; Executive Dark template</span>
+      {% if back_url %}<a class="preview-back" href="{{ back_url }}">&larr; Back to builder</a>{% endif %}
+    </div>
+    {% endif %}
+
+    <header>
+      <div class="container nav-inner">
+        <a href="#top" class="nav-brand">
+          <span class="brand-dot">{{ site.initials }}</span>
+          <span>{{ site.clinic_name or site.full_name }}</span>
+        </a>
+        <nav class="nav-links">
+          {% if site.bio or site.education or site.certifications %}<a href="#profile">Profile</a>{% endif %}
+          {% if site.services %}<a href="#services">Expertise</a>{% endif %}
+          {% if site.testimonials %}<a href="#reviews">Reviews</a>{% endif %}
+          <a href="#contact">Contact</a>
+        </nav>
+        <a href="{{ site.booking_url or '#contact' }}" {% if site.booking_url and site.booking_url.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %} class="btn btn-accent" style="padding:9px 18px;font-size:0.82rem;">Book Consult</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <div>
+              <div class="status-pill"><span class="pulse"></span> Accepting New Patients</div>
+              <h1>{{ site.full_name }}</h1>
+              <div class="hero-cred">{{ site.specialty }}{% if site.credentials %} &middot; {{ site.credentials }}{% endif %}</div>
+              {% if site.tagline %}<p class="hero-tagline">{{ site.tagline }}</p>{% endif %}
+              <div class="hero-actions">
+                <a href="{{ site.booking_url or '#contact' }}" {% if site.booking_url and site.booking_url.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %} class="btn btn-accent">Schedule Consultation</a>
+                {% if site.phone %}<a href="tel:{{ site.phone }}" class="btn btn-ghost">{{ site.phone }}</a>{% endif %}
+              </div>
+            </div>
+
+            <div class="hero-card">
+              <div class="hero-photo">
+                {% if site.photo_url %}
+                  <img src="{{ site.photo_url }}" alt="{{ site.full_name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                  <div class="mono-box" style="display:none;">
+                    <div class="mono-badge">{{ site.initials }}</div>
+                    <strong class="grotesk" style="font-size:1.2rem;">{{ site.full_name }}</strong>
+                  </div>
+                {% else %}
+                  <div class="mono-box">
+                    <div class="mono-badge">{{ site.initials }}</div>
+                    <strong class="grotesk" style="display:block;font-size:1.3rem;">{{ site.full_name }}</strong>
+                    <span style="font-size:0.85rem;color:var(--muted);">{{ site.clinic_name or site.specialty }}</span>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if site.experience_years or site.city or site.consultation_fee or site.languages %}
+          <div class="metrics">
+            {% if site.experience_years %}<div class="metric-card"><strong>{{ site.experience_years }}+ Yrs</strong><span>Clinical Practice</span></div>{% endif %}
+            {% if site.city %}<div class="metric-card"><strong>{{ site.city }}</strong><span>Primary Location</span></div>{% endif %}
+            {% if site.consultation_fee %}<div class="metric-card"><strong>{{ site.consultation_fee }}</strong><span>Consultation Fee</span></div>{% endif %}
+            {% if site.languages %}<div class="metric-card"><strong>{{ site.languages|length }}</strong><span>{{ site.languages|join(', ') }}</span></div>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      {% if site.bio or site.education or site.certifications %}
+      <section id="profile" class="section">
+        <div class="container">
+          <div class="eyebrow">Physician Profile</div>
+          <h2>Precision medicine &amp; clear communication</h2>
+          <div class="bento" style="margin-top:28px;">
+            {% if site.bio %}
+            <div class="glass-card col-7">
+              <p class="bio">{{ site.bio }}</p>
+              {% if site.conditions_treated %}
+              <div class="eyebrow" style="margin-bottom:10px;">Focus Areas</div>
+              <div class="tags">
+                {% for cond in site.conditions_treated %}<span class="tag">{{ cond }}</span>{% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="glass-card {% if site.bio %}col-5{% else %}col-6{% endif %}">
+              {% if site.education %}
+              <div class="eyebrow">Education</div>
+              <ul class="dark-list" style="margin-bottom:24px;">
+                {% for item in site.education %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+              {% if site.certifications %}
+              <div class="eyebrow">Board Certifications</div>
+              <ul class="dark-list">
+                {% for item in site.certifications %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if site.services %}
+      <section id="services" class="section">
+        <div class="container">
+          <div class="eyebrow">Clinical Expertise</div>
+          <h2>Specialized Services</h2>
+          <p class="section-desc">Evidence-driven diagnostics and tailored care pathways designed around measurable outcomes.</p>
+          <div class="service-grid">
+            {% for svc in site.services %}
+            <div class="service-card">
+              <div class="svc-idx">SERVICE {{ '%02d'|format(loop.index) }}</div>
+              <h3>{{ svc.title }}</h3>
+              {% if svc.description %}<p>{{ svc.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if site.testimonials %}
+      <section id="reviews" class="section">
+        <div class="container">
+          <div class="eyebrow">Verified Feedback</div>
+          <h2 style="margin-bottom:28px;">Patient Testimonials</h2>
+          <div class="quotes">
+            {% for t in site.testimonials %}
+            <div class="quote-card">
+              <p>&ldquo;{{ t.quote }}&rdquo;</p>
+              <strong>— {{ t.author }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section id="contact" class="section">
+        <div class="container">
+          <div class="eyebrow">Get In Touch</div>
+          <h2 style="margin-bottom:28px;">Clinic Details &amp; Hours</h2>
+          <div class="bento">
+            <div class="glass-card col-7">
+              {% if site.clinic_name %}<div class="contact-row"><span>Practice</span><strong>{{ site.clinic_name }}</strong></div>{% endif %}
+              {% if site.phone %}<div class="contact-row"><span>Phone</span><a href="tel:{{ site.phone }}">{{ site.phone }}</a></div>{% endif %}
+              {% if site.email %}<div class="contact-row"><span>Email</span><a href="mailto:{{ site.email }}">{{ site.email }}</a></div>{% endif %}
+              {% if site.address or site.city %}<div class="contact-row"><span>Location</span><strong>{{ site.address }}{% if site.address and site.city %}, {% endif %}{{ site.city }}</strong></div>{% endif %}
+              {% if site.insurance_accepted %}
+              <div style="margin-top:20px;">
+                <div class="eyebrow" style="margin-bottom:10px;">Insurance Accepted</div>
+                <div class="tags">
+                  {% for ins in site.insurance_accepted %}<span class="tag tag-muted">{{ ins }}</span>{% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="glass-card col-5" style="display:flex;flex-direction:column;justify-content:space-between;gap:24px;">
+              <div>
+                <div class="eyebrow" style="margin-bottom:12px;">Hours</div>
+                {% if site.clinic_hours %}
+                  {% for row in site.clinic_hours %}
+                  <div class="contact-row"><span>{{ row.day }}</span><strong>{{ row.hours }}</strong></div>
+                  {% endfor %}
+                {% else %}
+                  <p style="color:var(--muted);font-size:0.92rem;">Contact the clinic directly for scheduling availability.</p>
+                {% endif %}
+              </div>
+              {% if site.booking_url %}
+              <a href="{{ site.booking_url }}" {% if site.booking_url.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %} class="btn btn-accent" style="width:100%;">Book Appointment &rarr;</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        {% if site.social_linkedin or site.social_twitter %}
+        <div style="display:flex;justify-content:center;gap:18px;margin-bottom:10px;">
+          {% if site.social_linkedin %}<a href="{{ site.social_linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+          {% if site.social_twitter %}<a href="{{ site.social_twitter }}" target="_blank" rel="noopener noreferrer">X / Twitter</a>{% endif %}
+        </div>
+        {% endif %}
+        <p>&copy; {{ site.full_name }}{% if site.clinic_name %} &middot; {{ site.clinic_name }}{% endif %}. Published via CareConnect.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

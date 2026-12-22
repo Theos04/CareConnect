@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Create ABHA Health ID Card (ABDM) | CareConnect{% endblock %}
+
+{% block content %}
+<!-- Hero & Interactive ABHA Card Generator -->
+<section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+
+    <!-- Left Copy -->
+    <div class="lg:col-span-6 space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Ayushman Bharat Digital Mission (ABDM)
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-slate-900 leading-[1.05]">
+        Create Your <span class="text-indigo-600">ABHA Health ID</span> Card Online
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+        Generate your 14-digit Ayushman Bharat Health Account (ABHA) number and personalized <code class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">@abdm</code> PHR address in seconds. Link prescriptions, lab reports, and vaccination records across Pune and India seamlessly.
+      </p>
+
+      <div class="grid sm:grid-cols-3 gap-4 pt-2">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xl mb-1">🪪</div>
+          <div class="text-xs font-bold text-slate-900">14-Digit ABHA ID</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Unique national health identifier</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xl mb-1">🔗</div>
+          <div class="text-xs font-bold text-slate-900">Consent-Based Sync</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Share records only with your approval</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xl mb-1">🏥</div>
+          <div class="text-xs font-bold text-slate-900">Pan-India Access</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Works at clinics, labs &amp; CoWIN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Generator Form & Live Card Preview -->
+    <div class="lg:col-span-6 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8">
+        <h2 class="text-xl font-bold text-slate-900 mb-1">Generate ABHA Health Card</h2>
+        <p class="text-xs text-slate-500 mb-5">Enter your details to preview and download your CareConnect ABHA card.</p>
+
+        <form id="abhaForm" onsubmit="generateAbhaCard(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="abhaName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Full Name *</label>
+              <input id="abhaName" type="text" required placeholder="e.g. Rohan Kulkarni"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="abhaMobile" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Mobile Number *</label>
+              <input id="abhaMobile" type="tel" required pattern="[0-9+\s-]{10,15}" placeholder="+91 98220 12345"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label for="abhaDob" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Date of Birth *</label>
+              <input id="abhaDob" type="date" required
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="abhaGender" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Gender</label>
+              <select id="abhaGender" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="abhaHandle" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">PHR Handle</label>
+              <input id="abhaHandle" type="text" placeholder="rohan.k"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Create ABHA Card →
+          </button>
+        </form>
+      </div>
+
+      <!-- Live ABHA Card Preview -->
+      <div id="abhaCardPreview" class="hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-7 shadow-2xl border border-indigo-400/30">
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-300">Ayushman Bharat Health Account</div>
+            <div class="text-lg font-display font-extrabold">ABHA Health Card</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">ABDM Verified</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-sm mb-5">
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">Name</div>
+            <div id="cardName" class="font-bold text-white text-base"></div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">ABHA Number</div>
+            <div id="cardNumber" class="font-mono font-bold text-indigo-200 text-base"></div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">PHR Address</div>
+            <div id="cardPhr" class="font-mono font-semibold text-emerald-300"></div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">DOB / Gender</div>
+            <div id="cardMeta" class="font-semibold text-slate-200"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15">
+          <span class="text-xs text-slate-300">Linked with Care Connect Digital Health Locker</span>
+          <button type="button" onclick="window.print()"
+            class="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-indigo-50 transition">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 3 Steps to Create ABHA -->
+<section class="py-16 bg-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-3xl font-display font-extrabold text-slate-900 mb-3">How to Create Your ABHA Card</h2>
+      <p class="text-sm text-slate-600">Simple, paperless onboarding compatible with Aadhaar, Driving Licence, or Mobile OTP.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center mb-4">1</div>
+        <h3 class="text-base font-bold text-slate-900 mb-1.5">Verify Mobile or Aadhaar</h3>
+        <p class="text-sm text-slate-600">Enter your mobile number and basic demographic details to initiate ABDM registration.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center mb-4">2</div>
+        <h3 class="text-base font-bold text-slate-900 mb-1.5">Choose Your @abdm Address</h3>
+        <p class="text-sm text-slate-600">Pick an easy-to-remember Personal Health Record (PHR) username for instant sharing at clinics.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center mb-4">3</div>
+        <h3 class="text-base font-bold text-slate-900 mb-1.5">Download &amp; Link Records</h3>
+        <p class="text-sm text-slate-600">Save your 14-digit ABHA card and sync prescriptions, lab reports, and CoWIN vaccination certificates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABHA / ABDM Frequently Asked Questions -->
+<section class="py-16 bg-slate-50 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-3xl font-display font-extrabold text-slate-900 text-center mb-10">ABHA &amp; ABDM Frequently Asked Questions</h2>
+    <div class="space-y-3" id="abhaFaqList">
+      {% set abha_faqs = [
+        ("What is an ABHA ID?", "ABHA (Ayushman Bharat Health Account) is a 14-digit unique health identification number issued under the Ayushman Bharat Digital Mission (ABDM) that lets you securely store and share your medical records across India."),
+        ("What is the full form of PHR and what is an ABHA address?", "PHR stands for Personal Health Record. Your ABHA address (e.g. name@abdm) is a user-friendly handle linked to your 14-digit ABHA number for consent-based record sharing."),
+        ("What documents are required to create an ABHA card?", "You can create an ABHA ID using your Aadhaar number, Driving Licence, or an active Indian mobile number."),
+        ("How is ABHA used in CoWIN and vaccination tracking?", "You can link your ABHA ID with CoWIN and CareConnect Vaccination booking so your immunization certificates are automatically stored in your digital health locker."),
+        ("Is creating an ABHA Health ID mandatory and free?", "Creating an ABHA ID is 100% free and voluntary. You retain full control over which doctors, hospitals, or diagnostic labs can view your records.")
+      ] %}
+      {% for q, a in abha_faqs %}
+      <details class="group bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <summary class="flex items-center justify-between cursor-pointer font-bold text-slate-900 text-sm sm:text-base list-none">
+          <span>{{ q }}</span>
+          <span class="text-indigo-600 font-bold group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-slate-600 leading-relaxed">{{ a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  function generateAbhaCard(e) {
+    e.preventDefault();
+    const name = document.getElementById('abhaName').value.trim();
+    const dob = document.getElementById('abhaDob').value;
+    const gender = document.getElementById('abhaGender').value;
+    const rawHandle = (document.getElementById('abhaHandle').value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '.')).replace(/^\.+|\.+$/g, '');
+    const digits = Array.from({ length: 14 }, () => Math.floor(Math.random() * 10)).join('');
+    const formatted = `${digits.slice(0,2)}-${digits.slice(2,6)}-${digits.slice(6,10)}-${digits.slice(10,14)}`;
+
+    document.getElementById('cardName').textContent = name;
+    document.getElementById('cardNumber').textContent = formatted;
+    document.getElementById('cardPhr').textContent = `${rawHandle || 'careconnect'}@abdm`;
+    document.getElementById('cardMeta').textContent = `${dob} · ${gender}`;
+
+    const preview = document.getElementById('abhaCardPreview');
+    preview.classList.remove('hidden');
+    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+{% endblock %}

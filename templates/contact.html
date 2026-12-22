@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | CareConnect{% endblock %}
+
+{% block content %}
+<section class="pt-36 pb-20 bg-gradient-to-b from-slate-50 via-white to-slate-50 relative overflow-hidden">
+  <div class="absolute -top-20 -right-20 w-[480px] h-[480px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <div class="container-wide px-6 md:px-8 relative z-10">
+    <div class="max-w-3xl mb-14">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-widest mb-6">
+        <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+        Get in Touch
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-display font-extrabold tracking-tight text-slate-900 leading-[1.05] mb-5">
+        Contact <span class="text-indigo-600">CareConnect</span>
+      </h1>
+      <p class="text-lg text-slate-600 leading-relaxed">
+        Questions about patient onboarding, clinic enterprise plans, FHIR integrations, or technical support? Reach our team directly or send a message below.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-10 items-start">
+      <!-- Contact Info Column -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Support &amp; Patient Care</div>
+          <a href="mailto:support@careconnect.health" class="text-lg font-bold text-slate-900 hover:text-indigo-600 transition-colors block">
+            support@careconnect.health
+          </a>
+          <p class="text-sm text-slate-500 mt-1">Account help, prescription access, and general inquiries.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">Enterprise &amp; Clinic Sales</div>
+          <a href="mailto:enterprise@careconnect.health" class="text-lg font-bold text-slate-900 hover:text-indigo-600 transition-colors block">
+            enterprise@careconnect.health
+          </a>
+          <p class="text-sm text-slate-500 mt-1">Multi-clinic deployments, hospital EHR sync, and custom SLAs.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone &amp; Hours</div>
+          <div class="space-y-1">
+            <a href="tel:+917888139676" class="text-lg font-bold text-slate-900 hover:text-indigo-600 transition-colors block">
+              +91 78881 39676
+            </a>
+            <a href="tel:+918766710455" class="text-lg font-bold text-slate-900 hover:text-indigo-600 transition-colors block">
+              +91 87667 10455
+            </a>
+          </div>
+          <p class="text-sm text-slate-500 mt-1.5">Mon–Fri, 9:00 AM – 8:00 PM IST · 24/7 Clinical Urgency Desk</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-950 text-white shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-2">Headquarters</div>
+          <p class="text-base font-semibold">Care Connect</p>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed">Yeshua Towers, GWX8+X4Q 21/A/51, 21/A/52,<br>Sainikwadi, Wadgaon Sheri,<br>Pune, Maharashtra 411014</p>
+        </div>
+      </div>
+
+      <!-- Contact Form Column -->
+      <div class="lg:col-span-7">
+        <div class="p-8 md:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-xl">
+          <h2 class="text-2xl font-display font-bold text-slate-900 mb-2">Send us a message</h2>
+          <p class="text-sm text-slate-500 mb-8">We typically respond within one business day.</p>
+
+          <form method="POST" action="{{ url_for('contact') }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Full Name *</label>
+                <input id="name" name="name" type="text" required
+                  value="{{ form_data.get('name', g.user.name if g.user else '') }}"
+                  placeholder="Dr. Maya Lin"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+              <div>
+                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Email Address *</label>
+                <input id="email" name="email" type="email" required
+                  value="{{ form_data.get('email', g.user.email if g.user else '') }}"
+                  placeholder="you@clinic.org"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="organization" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Clinic / Organization</label>
+                <input id="organization" name="organization" type="text"
+                  value="{{ form_data.get('organization', g.user.organization if (g.user and g.user.organization) else '') }}"
+                  placeholder="Optional"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+              <div>
+                <label for="topic" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Topic</label>
+                <select id="topic" name="topic"
+                  class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                  {% set selected_topic = form_data.get('topic', 'General Inquiry') %}
+                  {% for opt in ['General Inquiry', 'Patient Support', 'Provider Onboarding', 'Enterprise & Sales', 'Security & Compliance'] %}
+                  <option value="{{ opt }}" {% if selected_topic == opt %}selected{% endif %}>{{ opt }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="message" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Message *</label>
+              <textarea id="message" name="message" rows="5" required
+                placeholder="Tell us how we can help..."
+                class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">{{ form_data.get('message', '') }}</textarea>
+            </div>
+
+            <button type="submit" class="btn-premium btn-primary w-full justify-center py-3.5 text-sm">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

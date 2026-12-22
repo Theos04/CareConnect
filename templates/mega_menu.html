@@ -140,12 +140,12 @@
         </div>
         <div class="grid-col">
           <div class="mega-col-title">Operations & Growth</div>
-          <a href="{{ url_for('feature_stub', feature_slug='clinic-management') }}" class="mega-link">Clinic Management</a>
-          <a href="{{ url_for('feature_stub', feature_slug='billing-invoicing-claims') }}" class="mega-link">Billing, Invoicing & Claims</a>
-          <a href="{{ url_for('feature_stub', feature_slug='appointment-scheduling') }}" class="mega-link">Appointment Scheduling</a>
-          <a href="{{ url_for('feature_stub', feature_slug='staff-inventory-tracking') }}" class="mega-link">Staff & Inventory Tracking</a>
-          <a href="{{ url_for('feature_stub', feature_slug='data-analytics-performance') }}" class="mega-link">Data Analytics & Performance</a>
-          <a href="{{ url_for('feature_stub', feature_slug='clinic-marketing-reviews') }}" class="mega-link">Clinic Marketing & Reviews</a>
+          <a href="{{ url_for('clinic_settings_page') if g.user else url_for('feature_stub', feature_slug='clinic-management') }}" class="mega-link">Clinic Management</a>
+          <a href="{{ url_for('pharmacy_inventory_page') if g.user else url_for('feature_stub', feature_slug='billing-invoicing-claims') }}" class="mega-link">Billing, Invoicing &amp; Pharmacy ERP</a>
+          <a href="{{ url_for('appointment_scheduling') if g.user else url_for('feature_stub', feature_slug='appointment-scheduling') }}" class="mega-link">Appointment Scheduling</a>
+          <a href="{{ url_for('ipd_dashboard') if g.user else url_for('feature_stub', feature_slug='staff-inventory-tracking') }}" class="mega-link">IPD &amp; Inventory Tracking</a>
+          <a href="{{ url_for('analytics_dashboard') if g.user else url_for('feature_stub', feature_slug='data-analytics-performance') }}" class="mega-link">Data Analytics &amp; Performance</a>
+          <a href="{{ url_for('clinical_scribe_page') if g.user else url_for('feature_stub', feature_slug='clinic-marketing-reviews') }}" class="mega-link">CareConnect Scribe (Voice AI)</a>
         </div>
         <div class="grid-col">
           <div class="mega-col-title">Network & Education</div>

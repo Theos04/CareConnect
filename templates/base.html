@@ -23,76 +23,213 @@
   </div>
 
   <!-- Navbar -->
-  <header id="mainNav" class="fixed top-0 inset-x-0 z-50 transition-all duration-500 py-6">
-    <nav class="mx-auto max-w-7xl px-8 flex justify-between items-center glass rounded-full mx-4 md:mx-auto">
+  <header id="mainNav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 py-4">
+    <!-- Top Scroll Progress Bar -->
+    <div id="navProgress" class="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 origin-left z-[60]" style="transform:scaleX(0)"></div>
+
+    <nav class="mx-4 md:mx-auto max-w-7xl px-4 sm:px-6 py-2.5 flex justify-between items-center glass rounded-full shadow-lg border border-white/40">
       {% set home_href = url_for('landing') %}
       {% if g.user %}
       {% if g.user.role == 'Patient' %}
       {% set home_href = url_for('patient_prescriptions') %}
       {% elif g.user.role in ['Licensed provider', 'Doctor'] %}
       {% set home_href = url_for('doctor_home') %}
-      {% elif g.user.role == 'Pathology laboratory' %}
+      {% elif g.user.role in ['Pathology Lab', 'Pathology laboratory'] %}
       {% set home_href = url_for('pathology_lab_home') %}
-      {% elif g.user.role == 'Pharmacy' %}
+      {% elif g.user.role in ['Clinic / Hospital', 'Hospital', 'Pharmacy'] %}
       {% set home_href = url_for('pharmacy_prescriptions') %}
-      {% elif g.user.role == 'Admin' %}
+      {% elif g.user.role in ['Administrator', 'Admin'] %}
       {% set home_href = url_for('admin_home') %}
       {% endif %}
       {% endif %}
 
-      <a href="{{ home_href }}" class="text-2xl font-bold tracking-tight text-gray-900 group flex items-center gap-2">
-        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-sm">C</div>
+      <a href="{{ home_href }}" class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 group flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-black group-hover:scale-105 transition-transform">C</div>
         <span>CareConnect</span>
       </a>
 
-      <div class="hidden lg:flex items-center space-x-8">
+      <!-- Desktop Smart Navigation -->
+      <div class="hidden lg:flex items-center space-x-5">
         {% if not g.user %}
-        <a href="/"
-          class="{% if request.endpoint == 'landing' %}text-indigo-600{% else %}text-gray-500 hover:text-indigo-600{% endif %} transition-colors font-semibold text-sm uppercase tracking-wider">Concept</a>
+        <a href="/" class="{% if request.endpoint == 'landing' %}text-indigo-600{% else %}text-gray-600 hover:text-indigo-600{% endif %} transition-colors font-semibold text-xs uppercase tracking-wider">Concept</a>
+        <a href="{{ url_for('patients_info') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Patients</a>
+        <a href="{{ url_for('providers_info') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Providers</a>
+        <a href="{{ url_for('marketplace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Marketplace</a>
+        {% elif g.user.role == 'Pending' %}
+        <a href="{{ url_for('oauth_choose_role') }}" class="text-amber-600 font-bold text-xs uppercase tracking-wider">Complete Onboarding</a>
+        {% elif g.user.role in ['Licensed provider', 'Doctor', 'Administrator', 'Admin'] %}
+        <a href="{{ home_href }}" class="{% if request.endpoint in ['doctor_home', 'admin_home'] %}text-indigo-600{% else %}text-gray-600 hover:text-indigo-600{% endif %} transition-colors font-semibold text-xs uppercase tracking-wider">Dashboard</a>
+        <a href="{{ url_for('queue_dashboard') }}" class="{% if request.endpoint == 'queue_dashboard' %}text-indigo-600{% else %}text-gray-600 hover:text-indigo-600{% endif %} transition-colors font-semibold text-xs uppercase tracking-wider">Queue</a>
+
+        <!-- GSAP Clinical Suite Dropdown -->
+        <div class="relative" id="suiteDropdownWrap">
+          <button type="button" id="suiteDropdownBtn" class="flex items-center gap-1 text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider py-1">
+            <span>Clinical Suite</span>
+            <svg id="suiteChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="suiteDropdownMenu" class="hidden absolute left-0 top-full mt-3 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/80 p-2.5 z-[70]">
+            <a href="{{ url_for('clinical_scribe_page') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-indigo-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">🎙️</span>
+              <div><div class="text-xs font-bold text-slate-900">CareConnect Scribe</div><div class="text-[11px] text-slate-500">Voice AI &amp; structured notes</div></div>
+            </a>
+            <a href="{{ url_for('pharmacy_inventory_page') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-emerald-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">💊</span>
+              <div><div class="text-xs font-bold text-slate-900">CareConnect Pharmacy</div><div class="text-[11px] text-slate-500">Inventory, GST billing &amp; expenses</div></div>
+            </a>
+            <a href="{{ url_for('ipd_dashboard') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-rose-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🏥</span>
+              <div><div class="text-xs font-bold text-slate-900">IPD Wards</div><div class="text-[11px] text-slate-500">Admissions, vitals &amp; discharge</div></div>
+            </a>
+            <a href="{{ url_for('analytics_dashboard') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-sky-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-sm">📊</span>
+              <div><div class="text-xs font-bold text-slate-900">Practice Analytics</div><div class="text-[11px] text-slate-500">Revenue, Rx trends &amp; exports</div></div>
+            </a>
+            <a href="{{ url_for('clinic_settings_page') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-sm">⚙️</span>
+              <div><div class="text-xs font-bold text-slate-900">Clinic Settings</div><div class="text-[11px] text-slate-500">Rx window, SEO, invites &amp; CSV</div></div>
+            </a>
+            <a href="{{ url_for('doctor_website_builder') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-violet-50 transition-colors">
+              <span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center text-sm">🌐</span>
+              <div><div class="text-xs font-bold text-slate-900">My Website</div><div class="text-[11px] text-slate-500">Public profile &amp; templates</div></div>
+            </a>
+          </div>
+        </div>
+
+        <a href="{{ url_for('workspace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Workspace</a>
+        <a href="{{ url_for('secure_messaging') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Messages</a>
+        <a href="{{ url_for('marketplace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Marketplace</a>
+        {% elif g.user.role == 'Patient' %}
+        <a href="{{ url_for('patient_prescriptions') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Prescriptions</a>
+        <a href="{{ url_for('appointment_scheduling') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Appointments</a>
+        <a href="{{ url_for('adherence_tracking') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Medications</a>
+        <a href="{{ url_for('proms_questionnaire') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Surveys</a>
+        <a href="{{ url_for('secure_messaging') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Messages</a>
+        <a href="{{ url_for('doctors') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Doctors</a>
+        {% elif g.user.role in ['Clinic / Hospital', 'Hospital', 'Pharmacy'] %}
+        <a href="{{ url_for('pharmacy_prescriptions') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Prescriptions</a>
+        <a href="{{ url_for('pharmacy_inventory_page') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Pharmacy ERP</a>
+        <a href="{{ url_for('ipd_dashboard') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">IPD Wards</a>
+        <a href="{{ url_for('analytics_dashboard') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Analytics</a>
+        <a href="{{ url_for('secure_messaging') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Messages</a>
+        <a href="{{ url_for('marketplace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Marketplace</a>
+        {% elif g.user.role in ['Pathology Lab', 'Pathology laboratory'] %}
+        <a href="{{ url_for('pathology_lab_home') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Lab Queue</a>
+        <a href="{{ url_for('secure_messaging') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Messages</a>
+        <a href="{{ url_for('marketplace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Marketplace</a>
+        {% else %}
+        <a href="{{ home_href }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Dashboard</a>
+        <a href="{{ url_for('secure_messaging') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Messages</a>
+        <a href="{{ url_for('marketplace') }}" class="text-gray-600 hover:text-indigo-600 transition-colors font-semibold text-xs uppercase tracking-wider">Marketplace</a>
         {% endif %}
+      </div>
+
+      <!-- Right Controls: Quick Jump + Auth + Mobile Menu Toggle -->
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="cmdOpenBtn" title="Quick Jump (Ctrl+K)"
+          class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/5 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 text-xs font-semibold border border-slate-200/80 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          <span>Quick Jump</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] bg-white rounded border border-slate-200 font-mono">⌘K</kbd>
+        </button>
 
         {% if g.user %}
-        {% if g.user.role != 'Pending' %}
-        <a href="{{ url_for('marketplace') }}"
-          class="text-gray-500 hover:text-indigo-600 transition-colors font-semibold text-sm uppercase tracking-wider">Marketplace</a>
-        <a href="{{ url_for('doctors') }}"
-          class="text-gray-500 hover:text-indigo-600 transition-colors font-semibold text-sm uppercase tracking-wider">Doctors</a>
-        {% endif %}
-
-        <div class="h-4 w-px bg-gray-200"></div>
-
-        {% if g.user.role == 'Pending' %}
-        <a href="{{ url_for('oauth_choose_role') }}"
-          class="text-amber-600 font-bold text-sm uppercase tracking-wider">Onboarding</a>
+        <a href="{{ home_href }}" class="hidden md:inline-block text-[10px] font-black uppercase tracking-[0.18em] text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">{{ g.user.role }}</a>
+        <a href="{{ url_for('logout') }}" class="hidden lg:inline-flex btn-premium btn-primary text-xs px-4 py-2">Logout</a>
         {% else %}
-        <a href="{{ home_href }}"
-          class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 bg-gray-100 px-2 py-1 rounded hover:bg-gray-200 hover:text-gray-600 transition-colors">{{
-          g.user.role }}</a>
+        <a href="{{ url_for('login') }}" class="hidden lg:inline-block text-gray-900 font-bold text-xs uppercase tracking-wider hover:opacity-70 px-2">Login</a>
+        <a href="/getting-started" class="hidden lg:inline-flex btn-premium btn-primary text-xs px-4 py-2">Get Started</a>
         {% endif %}
 
-        <a href="{{ url_for('logout') }}" class="btn-premium btn-primary text-sm">
-          Logout
-        </a>
-        {% else %}
-        <a href="{{ url_for('patients_info') }}"
-          class="text-gray-500 hover:text-indigo-600 transition-colors font-semibold text-sm uppercase tracking-wider">Patients</a>
-        <a href="{{ url_for('providers_info') }}"
-          class="text-gray-500 hover:text-indigo-600 transition-colors font-semibold text-sm uppercase tracking-wider">Providers</a>
-
-        <div class="flex items-center space-x-4 ml-4">
-          <a href="{{ url_for('login') }}"
-            class="text-gray-900 font-bold text-sm uppercase tracking-wider hover:opacity-70 transition-opacity">Login</a>
-          <a href="/getting-started" class="btn-premium btn-primary text-sm">
-            Get Started
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-            </svg>
-          </a>
-        </div>
-        {% endif %}
+        <!-- Mobile Hamburger -->
+        <button type="button" id="mobileNavBtn" aria-label="Open menu"
+          class="lg:hidden w-9 h-9 rounded-full bg-slate-900/5 hover:bg-indigo-50 flex items-center justify-center text-slate-700 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
       </div>
     </nav>
   </header>
+
+  <!-- GSAP Mobile Navigation Drawer -->
+  <div id="mobileDrawer" class="fixed inset-0 z-[80] hidden">
+    <div id="mobileDrawerBackdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm opacity-0"></div>
+    <div id="mobileDrawerPanel" data-lenis-prevent class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto" style="transform:translateX(100%)">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+          <div class="flex items-center gap-2 font-bold text-slate-900">
+            <div class="w-7 h-7 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xs">C</div>
+            <span>CareConnect</span>
+          </div>
+          <button type="button" id="mobileDrawerClose" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900">&times;</button>
+        </div>
+
+        <button type="button" onclick="closeMobileDrawer(); openCmdPalette();" class="w-full mb-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">
+          <span>Search pages &amp; tools...</span>
+          <span class="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border">⌘K</span>
+        </button>
+
+        <div class="space-y-1 text-sm font-semibold">
+          {% if not g.user %}
+          <a href="/" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Concept</a>
+          <a href="{{ url_for('patients_info') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">For Patients</a>
+          <a href="{{ url_for('providers_info') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">For Providers</a>
+          <a href="{{ url_for('marketplace') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Marketplace</a>
+          {% elif g.user.role in ['Licensed provider', 'Doctor', 'Administrator', 'Admin'] %}
+          <a href="{{ home_href }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Dashboard</a>
+          <a href="{{ url_for('queue_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">OPD Queue</a>
+          <a href="{{ url_for('clinical_scribe_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">CareConnect Scribe</a>
+          <a href="{{ url_for('pharmacy_inventory_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">CareConnect Pharmacy</a>
+          <a href="{{ url_for('ipd_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">IPD Wards</a>
+          <a href="{{ url_for('analytics_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Practice Analytics</a>
+          <a href="{{ url_for('clinic_settings_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Clinic Settings</a>
+          <a href="{{ url_for('doctor_website_builder') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">My Website</a>
+          <a href="{{ url_for('workspace') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Workspace</a>
+          <a href="{{ url_for('secure_messaging') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Messages</a>
+          {% elif g.user.role == 'Patient' %}
+          <a href="{{ url_for('patient_prescriptions') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Prescriptions</a>
+          <a href="{{ url_for('appointment_scheduling') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Appointments</a>
+          <a href="{{ url_for('adherence_tracking') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Medications</a>
+          <a href="{{ url_for('proms_questionnaire') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Health Surveys</a>
+          <a href="{{ url_for('secure_messaging') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Messages</a>
+          <a href="{{ url_for('doctors') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Find Doctors</a>
+          {% elif g.user.role in ['Clinic / Hospital', 'Hospital', 'Pharmacy'] %}
+          <a href="{{ url_for('pharmacy_prescriptions') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Prescriptions</a>
+          <a href="{{ url_for('pharmacy_inventory_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Pharmacy ERP</a>
+          <a href="{{ url_for('ipd_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">IPD Wards</a>
+          <a href="{{ url_for('analytics_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Analytics</a>
+          <a href="{{ url_for('secure_messaging') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Messages</a>
+          <a href="{{ url_for('marketplace') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Marketplace</a>
+          {% else %}
+          <a href="{{ home_href }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Dashboard</a>
+          <a href="{{ url_for('secure_messaging') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Messages</a>
+          <a href="{{ url_for('marketplace') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Marketplace</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 space-y-2">
+        {% if g.user %}
+        <div class="text-xs text-slate-400 px-3">Signed in as <strong class="text-slate-700">{{ g.user.name }}</strong> ({{ g.user.role }})</div>
+        <a href="{{ url_for('logout') }}" class="block text-center py-2.5 bg-slate-900 text-white rounded-xl text-sm font-semibold">Logout</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="block text-center py-2.5 border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold">Login</a>
+        <a href="/getting-started" class="block text-center py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP Quick-Jump Command Palette (Ctrl+K / Cmd+K) -->
+  <div id="cmdPalette" class="fixed inset-0 z-[90] hidden flex items-start justify-center pt-24 px-4">
+    <div id="cmdBackdrop" class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm opacity-0"></div>
+    <div id="cmdCard" class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" style="transform:scale(0.95);opacity:0">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-100">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="cmdInput" type="text" placeholder="Jump to any page, tool, or workflow..." class="flex-1 text-sm outline-none text-slate-900 placeholder-slate-400">
+        <kbd class="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-500 font-mono">ESC</kbd>
+      </div>
+      <div id="cmdResults" data-lenis-prevent class="max-h-[60vh] overflow-y-auto overscroll-contain p-2 space-y-1"></div>
+    </div>
+  </div>
 
   <!-- Main content wrapper for Lenis -->
   <div id="contentWrapper">
@@ -144,6 +281,17 @@
               The elite standard for modern healthcare networking. Secure, scalable, and human-centric technology for
               the next generation of medicine.
             </p>
+            <!-- Contact Info -->
+            <div class="space-y-1.5 text-xs text-zinc-400">
+              <div class="font-semibold text-zinc-300">Care Connect</div>
+              <div><a href="mailto:support@careconnect.health" class="hover:text-white transition-colors">support@careconnect.health</a></div>
+              <div class="flex flex-wrap gap-x-2 gap-y-1">
+                <a href="tel:+917888139676" class="hover:text-white transition-colors">+917888139676</a>
+                <span class="text-zinc-600">·</span>
+                <a href="tel:+918766710455" class="hover:text-white transition-colors">+918766710455</a>
+              </div>
+              <div class="text-zinc-500 leading-relaxed">Yeshua Towers, GWX8+X4Q 21/A/51, 21/A/52, Sainikwadi, Wadgaon Sheri, Pune, Maharashtra 411014</div>
+            </div>
             <!-- Trust badges -->
             <div class="flex flex-wrap gap-2 pt-2">
               <span
@@ -167,13 +315,17 @@
             <div class="space-y-5">
               <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Network</h4>
               <ul class="space-y-3">
-                <li><a href="{{ url_for('marketplace') if g.user else '#' }}"
+                <li><a href="{{ url_for('marketplace') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Marketplace</a></li>
-                <li><a href="{{ url_for('doctors') if g.user else '#' }}"
+                <li><a href="{{ url_for('doctors') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Find Doctors</a></li>
-                <li><a href="#"
+                <li><a href="{{ url_for('abha_page') }}"
+                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">ABDM / ABHA ID</a></li>
+                <li><a href="{{ url_for('vaccination') }}"
+                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Easy Book Vaccination</a></li>
+                <li><a href="{{ url_for('insurance') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Insurance</a></li>
-                <li><a href="#" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Labs</a>
+                <li><a href="{{ url_for('pathology_lab_home') if (g.user and g.user.role in ['Pathology Lab', 'Pathology laboratory']) else url_for('getting_started', role='pathology') }}" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Labs</a>
                 </li>
               </ul>
             </div>
@@ -183,11 +335,11 @@
               <ul class="space-y-3">
                 <li><a href="{{ url_for('patients_info') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Overview</a></li>
-                <li><a href="{{ url_for('patient_prescriptions') if g.user else url_for('login') }}"
+                <li><a href="{{ url_for('patient_prescriptions') if (g.user and g.user.role == 'Patient') else (url_for('doctor_prescriptions') if (g.user and g.user.role in ['Licensed provider', 'Doctor']) else url_for('login')) }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Prescriptions</a></li>
-                <li><a href="#" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Health
+                <li><a href="{{ url_for('workspace') if (g.user and g.user.role in ['Licensed provider', 'Doctor']) else (url_for('patient_prescriptions') if (g.user and g.user.role == 'Patient') else url_for('patients_info')) }}" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Health
                     Records</a></li>
-                <li><a href="#"
+                <li><a href="{{ url_for('appointment_scheduling') if (g.user and g.user.role in ['Patient', 'Licensed provider', 'Doctor']) else url_for('login') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Appointments</a></li>
               </ul>
             </div>
@@ -197,11 +349,11 @@
               <ul class="space-y-3">
                 <li><a href="{{ url_for('providers_info') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Overview</a></li>
-                <li><a href="/getting-started?role=doctor"
+                <li><a href="{{ url_for('getting_started', role='doctor') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Clinics</a></li>
-                <li><a href="/getting-started?role=pathology"
+                <li><a href="{{ url_for('getting_started', role='pathology') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Laboratories</a></li>
-                <li><a href="/getting-started?role=hospital"
+                <li><a href="{{ url_for('getting_started', role='hospital') }}"
                     class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Enterprise</a></li>
               </ul>
             </div>
@@ -209,14 +361,18 @@
             <div class="space-y-5">
               <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Company</h4>
               <ul class="space-y-3">
-                <li><a href="#" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">About</a>
+                <li><a href="{{ url_for('about') }}" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">About Us</a>
                 </li>
-                <li><a href="#"
-                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Security</a></li>
-                <li><a href="#" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Legal</a>
+                <li><a href="{{ url_for('contact') }}" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Contact Us</a>
                 </li>
-                <li><a href="{{ url_for('login') }}"
-                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Login</a></li>
+                <li><a href="{{ url_for('legal_page', page='privacy') }}"
+                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Privacy &amp; Security</a></li>
+                <li><a href="{{ url_for('legal_page', page='security') }}"
+                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Security Architecture</a></li>
+                <li><a href="{{ url_for('legal_page', page='legal') }}" class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">Legal</a>
+                </li>
+                <li><a href="{{ url_for('logout') if g.user else url_for('login') }}"
+                    class="text-sm text-zinc-400 hover:text-white transition-colors duration-200">{{ 'Logout' if g.user else 'Login' }}</a></li>
               </ul>
             </div>
 
@@ -228,15 +384,22 @@
           <p class="text-xs text-zinc-600 tracking-widest uppercase">© 2026 CareConnect Health Inc. All rights reserved.
           </p>
           <div class="flex items-center gap-6">
-            <a href="#" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Privacy</a>
-            <a href="#" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Terms</a>
-            <a href="#" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">HIPAA Notice</a>
-            <a href="#" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Accessibility</a>
+            <a href="{{ url_for('legal_page', page='privacy') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Privacy</a>
+            <a href="{{ url_for('legal_page', page='terms') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Terms</a>
+            <a href="{{ url_for('legal_page', page='hipaa') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">HIPAA Notice</a>
+            <a href="{{ url_for('legal_page', page='accessibility') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Accessibility</a>
           </div>
         </div>
 
+      </div> <!-- end .container-wide -->
+
+      <!-- Translucent CareConnect Watermark — bottom-right, large, low opacity -->
+      <div class="absolute bottom-0 right-0 select-none pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div class="text-[clamp(6rem,18vw,16rem)] font-display font-black tracking-tighter leading-none text-white/[0.025] whitespace-nowrap translate-y-[18%] pr-2">
+          CareConnect
+        </div>
       </div>
-    </footer>>
+    </footer>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -340,8 +503,8 @@
 
   <script>
     (function () {
-      // Only show once per session
-      if (sessionStorage.getItem('cc_exit_shown')) return;
+      // Exit-intent popup disabled to keep navigation & scrolling uninterrupted.
+      return;
 
       const popup = document.getElementById('exit-popup');
       const card = document.getElementById('exit-card');
@@ -428,64 +591,240 @@
       }, { once: true });
 
     })();
-  </script> class="fixed bottom-12 right-12 w-12 h-12 bg-white text-secondary rounded-full shadow-2xl flex items-center
-  justify-center transition-all opacity-0 invisible hover:scale-110 active:scale-95 z-50" aria-label="Back to top">
-  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-  </svg>
+  </script>
+
+  <button id="backToTop"
+    class="fixed bottom-12 right-12 w-12 h-12 bg-white text-secondary rounded-full shadow-2xl flex items-center justify-center transition-all opacity-0 invisible hover:scale-110 active:scale-95 z-50"
+    aria-label="Back to top">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+    </svg>
   </button>
 
   <script>
-    // Initialize Lenis Smooth Scroll
-    const lenis = new Lenis();
+    // Initialize Lenis Smooth Scroll — allow native scroll inside modals, drawers & scrollable boxes
+    const lenis = new Lenis({
+      prevent: (node) => {
+        let el = node;
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.hasAttribute && el.hasAttribute('data-lenis-prevent')) return true;
+          const style = window.getComputedStyle(el);
+          if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight) {
+            return true;
+          }
+          if (style.position === 'fixed' && el.id !== 'mainNav' && el.id !== 'backToTop') {
+            return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+    });
+    window.__ccLenis = lenis;
     function raf(time) {
       lenis.raf(time);
       requestAnimationFrame(raf);
     }
     requestAnimationFrame(raf);
 
-    // GSAP Preloader Animation
+    // GSAP Preloader Animation (snappy, never blocks inner pages)
     const preloader = document.getElementById('preloader');
     const counterDisplay = document.getElementById('preloaderCounter');
-    const hasVisited = sessionStorage.getItem('hasVisited');
+    const hasVisited = sessionStorage.getItem('hasVisited') || window.location.pathname !== '/';
 
     if (hasVisited) {
       preloader.style.display = 'none';
-      gsap.set('#mainNav', { opacity: 1, y: 0 }); // Navigation visible immediately
+      gsap.set('#mainNav', { opacity: 1, y: 0 });
     } else {
       let counter = { value: 0 };
       gsap.to(counter, {
         value: 100,
-        duration: 2,
-        ease: "power4.inOut",
-        onUpdate: () => {
-          counterDisplay.innerText = Math.round(counter.value);
-        },
+        duration: 0.75,
+        ease: "power3.inOut",
+        onUpdate: () => { counterDisplay.innerText = Math.round(counter.value); },
         onComplete: () => {
           sessionStorage.setItem('hasVisited', 'true');
           gsap.to('#preloader', {
             opacity: 0,
-            duration: 1,
+            duration: 0.45,
             ease: "power2.inOut",
             onComplete: () => {
               preloader.style.display = 'none';
-              // Global Reveal
-              gsap.from('#mainNav', { y: -100, opacity: 0, duration: 1.5, ease: "expo.out" });
+              gsap.from('#mainNav', { y: -40, opacity: 0, duration: 0.7, ease: "expo.out" });
             }
           });
         }
       });
     }
 
-    // Navbar Scroll Effect
+    // Subtle GSAP Page Entrance
+    gsap.from('main', { opacity: 0, y: 14, duration: 0.55, ease: 'power2.out', clearProps: 'transform,opacity' });
+
+    // Smart Navbar Scroll: Progress Bar + Compact & Auto-Hide/Reveal
+    let lastScrollY = window.scrollY;
     window.addEventListener('scroll', () => {
       const nav = document.getElementById('mainNav');
-      if (window.scrollY > 50) {
-        nav.classList.add('py-4');
-        nav.classList.remove('py-6');
-      } else {
+      const prog = document.getElementById('navProgress');
+      const y = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      if (prog && docH > 0) {
+        gsap.to(prog, { scaleX: Math.min(1, Math.max(0, y / docH)), duration: 0.15, ease: 'none' });
+      }
+      if (y > 50) {
+        nav.classList.add('py-2.5');
         nav.classList.remove('py-4');
-        nav.classList.add('py-6');
+      } else {
+        nav.classList.remove('py-2.5');
+        nav.classList.add('py-4');
+      }
+      if (y > 260 && y > lastScrollY + 12) {
+        gsap.to(nav, { y: -110, duration: 0.35, ease: 'power2.out' });
+      } else if (y < lastScrollY - 8 || y <= 100) {
+        gsap.to(nav, { y: 0, duration: 0.35, ease: 'power2.out' });
+      }
+      lastScrollY = y;
+    }, { passive: true });
+
+    // GSAP Clinical Suite Dropdown
+    (function () {
+      const btn = document.getElementById('suiteDropdownBtn');
+      const menu = document.getElementById('suiteDropdownMenu');
+      const chev = document.getElementById('suiteChevron');
+      if (!btn || !menu) return;
+      let open = false;
+
+      function setOpen(next) {
+        if (open === next) return;
+        open = next;
+        if (open) {
+          menu.classList.remove('hidden');
+          gsap.fromTo(menu, { opacity: 0, y: -10, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(1.6)' });
+          gsap.fromTo(menu.querySelectorAll('.suite-item'), { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.25, stagger: 0.035, ease: 'power2.out' });
+          gsap.to(chev, { rotation: 180, duration: 0.25 });
+        } else {
+          gsap.to(chev, { rotation: 0, duration: 0.2 });
+          gsap.to(menu, { opacity: 0, y: -8, scale: 0.97, duration: 0.18, ease: 'power2.in', onComplete: () => menu.classList.add('hidden') });
+        }
+      }
+
+      btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
+      document.addEventListener('click', (e) => { if (open && !menu.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setOpen(false); });
+    })();
+
+    // GSAP Mobile Drawer
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileBackdrop = document.getElementById('mobileDrawerBackdrop');
+    const mobilePanel = document.getElementById('mobileDrawerPanel');
+    function openMobileDrawer() {
+      lenis.stop();
+      mobileDrawer.classList.remove('hidden');
+      gsap.to(mobileBackdrop, { opacity: 1, duration: 0.25 });
+      gsap.to(mobilePanel, { x: 0, duration: 0.38, ease: 'expo.out' });
+      gsap.fromTo(mobilePanel.querySelectorAll('.mob-link'), { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.03, delay: 0.08, ease: 'power2.out' });
+    }
+    function closeMobileDrawer() {
+      lenis.start();
+      gsap.to(mobileBackdrop, { opacity: 0, duration: 0.2 });
+      gsap.to(mobilePanel, { x: '100%', duration: 0.28, ease: 'power2.in', onComplete: () => mobileDrawer.classList.add('hidden') });
+    }
+    document.getElementById('mobileNavBtn')?.addEventListener('click', openMobileDrawer);
+    document.getElementById('mobileDrawerClose')?.addEventListener('click', closeMobileDrawer);
+    mobileBackdrop?.addEventListener('click', closeMobileDrawer);
+
+    // GSAP Quick-Jump Command Palette (Ctrl+K / Cmd+K)
+    const cmdRoutes = [
+      {% if g.user and g.user.role in ['Licensed provider', 'Doctor', 'Administrator', 'Admin'] %}
+      { title: 'Doctor Dashboard', sub: 'Overview, schedule & pending labs', url: '{{ home_href }}', icon: '🩺' },
+      { title: 'OPD Live Queue', sub: 'Triage, copay & booking links', url: '{{ url_for("queue_dashboard") }}', icon: '👥' },
+      { title: 'CareConnect Scribe', sub: 'Voice AI & structured clinical notes', url: '{{ url_for("clinical_scribe_page") }}', icon: '🎙️' },
+      { title: 'CareConnect Pharmacy', sub: 'Inventory, shortbook, GST & expenses', url: '{{ url_for("pharmacy_inventory_page") }}', icon: '💊' },
+      { title: 'IPD Wards', sub: 'Admissions, vitals & discharge', url: '{{ url_for("ipd_dashboard") }}', icon: '🏥' },
+      { title: 'Practice Analytics', sub: 'KPIs, Rx trends & CSV exports', url: '{{ url_for("analytics_dashboard") }}', icon: '📊' },
+      { title: 'Clinic Settings', sub: 'Rx window, SEO, invites & CSV upload', url: '{{ url_for("clinic_settings_page") }}', icon: '⚙️' },
+      { title: 'My Website Builder', sub: 'Customize & publish /dr/&lt;slug&gt;', url: '{{ url_for("doctor_website_builder") }}', icon: '🌐' },
+      { title: 'New Prescription', sub: 'Write & send Rx', url: '{{ url_for("doctor_prescriptions") }}', icon: '✍️' },
+      { title: 'Clinical Workspace', sub: 'Labs & patient records', url: '{{ url_for("workspace") }}', icon: '🔬' },
+      {% elif g.user and g.user.role == 'Patient' %}
+      { title: 'My Prescriptions', sub: 'View prescriptions & fulfillment', url: '{{ url_for("patient_prescriptions") }}', icon: '💊' },
+      { title: 'Book Appointment', sub: 'Schedule in-clinic or video visit', url: '{{ url_for("appointment_scheduling") }}', icon: '🗓️' },
+      { title: 'Medication Adherence', sub: 'Daily doses & reminders', url: '{{ url_for("adherence_tracking") }}', icon: '⏰' },
+      { title: 'Health Surveys (PROMs)', sub: 'Submit outcome check-ins', url: '{{ url_for("proms_questionnaire") }}', icon: '📋' },
+      {% elif g.user and g.user.role in ['Clinic / Hospital', 'Hospital', 'Pharmacy'] %}
+      { title: 'Pharmacy Prescriptions', sub: 'Incoming Rx queue', url: '{{ url_for("pharmacy_prescriptions") }}', icon: '💊' },
+      { title: 'CareConnect Pharmacy ERP', sub: 'Stock, shortbook, GST & expenses', url: '{{ url_for("pharmacy_inventory_page") }}', icon: '📦' },
+      { title: 'IPD Wards', sub: 'Admissions, vitals & discharge', url: '{{ url_for("ipd_dashboard") }}', icon: '🏥' },
+      { title: 'Practice Analytics', sub: 'Revenue & trend reports', url: '{{ url_for("analytics_dashboard") }}', icon: '📊' },
+      {% elif g.user and g.user.role in ['Pathology Lab', 'Pathology laboratory'] %}
+      { title: 'Pathology Lab Queue', sub: 'Diagnostic orders & lab reports', url: '{{ url_for("pathology_lab_home") }}', icon: '🧪' },
+      {% endif %}
+      {% if g.user %}
+      { title: 'Messages', sub: 'Secure clinical chat', url: '{{ url_for("secure_messaging") }}', icon: '💬' },
+      {% endif %}
+      { title: 'Marketplace', sub: 'Browse clinics, labs & pharmacies', url: '{{ url_for("marketplace") }}', icon: '🏪' },
+      { title: 'Find Doctors', sub: 'Top doctors of Pune', url: '{{ url_for("doctors") }}', icon: '👨‍⚕️' },
+      { title: 'ABHA Health ID (ABDM)', sub: 'Create your 14-digit ABHA card', url: '{{ url_for("abha_page") }}', icon: '🪪' },
+      { title: 'Easy Book Vaccination', sub: 'Pune clinic & home-visit vaccines', url: '{{ url_for("vaccination") }}', icon: '💉' },
+      { title: 'About Us', sub: 'Our mission, platform & story', url: '{{ url_for("about") }}', icon: '🏥' },
+      { title: 'Contact Us', sub: 'Support, sales & headquarters', url: '{{ url_for("contact") }}', icon: '✉️' },
+    ];
+
+    const cmdPalette = document.getElementById('cmdPalette');
+    const cmdBackdrop = document.getElementById('cmdBackdrop');
+    const cmdCard = document.getElementById('cmdCard');
+    const cmdInput = document.getElementById('cmdInput');
+    const cmdResults = document.getElementById('cmdResults');
+    let cmdIdx = 0;
+
+    function renderCmdResults(q = '') {
+      const term = q.trim().toLowerCase();
+      const hits = cmdRoutes.filter(r => !term || r.title.toLowerCase().includes(term) || r.sub.toLowerCase().includes(term));
+      cmdIdx = 0;
+      cmdResults.innerHTML = hits.length ? hits.map((r, i) => `
+        <a href="${r.url}" class="cmd-row flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${i === 0 ? 'bg-indigo-50 text-indigo-900' : 'hover:bg-slate-50 text-slate-800'}">
+          <span class="text-lg">${r.icon}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-semibold truncate">${r.title}</div>
+            <div class="text-xs text-slate-500 truncate">${r.sub}</div>
+          </div>
+          <span class="text-xs text-slate-400">↵</span>
+        </a>
+      `).join('') : '<div class="py-6 text-center text-xs text-slate-400">No matching pages found.</div>';
+    }
+
+    function openCmdPalette() {
+      lenis.stop();
+      cmdPalette.classList.remove('hidden');
+      cmdInput.value = '';
+      renderCmdResults('');
+      gsap.to(cmdBackdrop, { opacity: 1, duration: 0.2 });
+      gsap.to(cmdCard, { scale: 1, opacity: 1, duration: 0.26, ease: 'back.out(1.4)', onComplete: () => cmdInput.focus() });
+    }
+    function closeCmdPalette() {
+      lenis.start();
+      gsap.to(cmdBackdrop, { opacity: 0, duration: 0.16 });
+      gsap.to(cmdCard, { scale: 0.95, opacity: 0, duration: 0.16, ease: 'power2.in', onComplete: () => cmdPalette.classList.add('hidden') });
+    }
+
+    document.getElementById('cmdOpenBtn')?.addEventListener('click', openCmdPalette);
+    cmdBackdrop?.addEventListener('click', closeCmdPalette);
+    cmdResults?.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+    mobilePanel?.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+    cmdInput?.addEventListener('input', (e) => renderCmdResults(e.target.value));
+    cmdInput?.addEventListener('keydown', (e) => {
+      const rows = cmdResults.querySelectorAll('.cmd-row');
+      if (!rows.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); cmdIdx = (cmdIdx + 1) % rows.length; }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIdx = (cmdIdx - 1 + rows.length) % rows.length; }
+      else if (e.key === 'Enter') { e.preventDefault(); rows[cmdIdx].click(); return; }
+      rows.forEach((el, i) => el.classList.toggle('bg-indigo-50', i === cmdIdx));
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        cmdPalette.classList.contains('hidden') ? openCmdPalette() : closeCmdPalette();
+      } else if (e.key === 'Escape' && !cmdPalette.classList.contains('hidden')) {
+        closeCmdPalette();
       }
     });
 

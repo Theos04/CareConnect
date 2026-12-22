@@ -338,10 +338,27 @@
 </style>
 
 <div class="queue-container">
-  <div class="page-header">
+  <div class="page-header" style="flex-wrap: wrap; gap: 12px;">
     <h1>Live Queue & Triage</h1>
-    <span class="status-badge" style="background: #ecfdf5; color: #059669; font-size: 0.8125rem;">Live Sync Active 🟢</span>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <button type="button" onclick="copyBookingLink()" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;">📋 Copy Appointment Link</button>
+      <button type="button" onclick="shareBookingWa()" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; font-size: 0.78rem; font-weight: 600; cursor: pointer;">💬 Share on WhatsApp</button>
+      <a href="{{ url_for('clinic_settings_page') }}" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 0.78rem; font-weight: 600; text-decoration: none;">⭐ Setup Google Review</a>
+      <span class="status-badge" style="background: #ecfdf5; color: #059669; font-size: 0.8125rem;">Live Sync Active 🟢</span>
+    </div>
   </div>
+  <script>
+    function copyBookingLink() {
+      const url = window.location.origin + '/appointments';
+      navigator.clipboard.writeText(url);
+      if (typeof showNotification === 'function') showNotification('Appointment link copied!');
+      else alert('Copied: ' + url);
+    }
+    function shareBookingWa() {
+      const url = window.location.origin + '/appointments';
+      window.open('https://wa.me/?text=' + encodeURIComponent('Book your appointment online: ' + url), '_blank', 'noopener');
+    }
+  </script>
 
   <div class="split-layout">
     

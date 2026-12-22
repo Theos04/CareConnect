@@ -1,79 +1,206 @@
 {% extends "base.html" %}
-{% block title %}Lab dashboard | CareConnect{% endblock %}
+{% block title %}Pathology Lab Dashboard | CareConnect{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
-  <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
-    <div>
-      <p class="text-sm font-semibold text-violet-700 uppercase tracking-wide">Pathology lab</p>
-      <h1 class="text-3xl font-bold text-gray-900">
-        {% if user.organization %}{{ user.organization }}{% else %}Your laboratory{% endif %}
-      </h1>
-      <p class="text-gray-600 mt-1">Requisitions, processing queue, and reports — demo data below.</p>
+<section class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen">
+  <div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Header -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 border border-violet-100 text-violet-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-violet-600"></span>
+          Pathology Laboratory
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-slate-900">
+          {{ user.organization if user.organization else 'Pathology Lab Queue' }}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">
+          Manage incoming diagnostic requisitions, processing status, and lab result notes.
+        </p>
+      </div>
+      <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        LIS Network Active
+      </span>
     </div>
-    <div class="flex flex-wrap gap-2">
-      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Network active</span>
+
+    <!-- Live KPIs -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Intake</p>
+        <p class="text-3xl font-display font-black text-slate-900 mt-1" id="kpiPending">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">In Progress</p>
+        <p class="text-3xl font-display font-black text-amber-600 mt-1" id="kpiProgress">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Completed</p>
+        <p class="text-3xl font-display font-black text-emerald-600 mt-1" id="kpiCompleted">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Urgent Queue</p>
+        <p class="text-3xl font-display font-black text-rose-600 mt-1" id="kpiUrgent">0</p>
+      </div>
+    </div>
+
+    <!-- Requisitions Table -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <button type="button" onclick="setStatusFilter('all')" id="labFilter-all" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700">All</button>
+          <button type="button" onclick="setStatusFilter('Sample received')" id="labFilter-Sample received" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Sample received</button>
+          <button type="button" onclick="setStatusFilter('Processing')" id="labFilter-Processing" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Processing</button>
+          <button type="button" onclick="setStatusFilter('Report ready')" id="labFilter-Report ready" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Report ready</button>
+        </div>
+        <input id="labSearch" type="text" placeholder="Search patient, test, or ref..." oninput="renderOrders()"
+          class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+              <th class="px-6 py-3">Ref</th>
+              <th class="px-6 py-3">Patient</th>
+              <th class="px-6 py-3">Test / Panel</th>
+              <th class="px-6 py-3">Priority</th>
+              <th class="px-6 py-3">Status</th>
+              <th class="px-6 py-3">Ordered</th>
+              <th class="px-6 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="labOrdersBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Result Modal -->
+<div id="resultModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onclick="closeResultModal()"></div>
+  <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+    <h3 class="text-lg font-bold text-slate-900">Complete Lab Report</h3>
+    <p id="resultModalSub" class="text-xs text-slate-500"></p>
+    <textarea id="resultNotesInput" rows="4" placeholder="Enter diagnostic findings / reference values..."
+      class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="closeResultModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+      <button type="button" onclick="submitLabResult()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mark Completed</button>
     </div>
   </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-      <p class="text-sm text-gray-500">Pending intake</p>
-      <p class="text-2xl font-bold text-gray-900 mt-1">7</p>
-    </div>
-    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-      <p class="text-sm text-gray-500">In processing</p>
-      <p class="text-2xl font-bold text-amber-600 mt-1">4</p>
-    </div>
-    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-      <p class="text-sm text-gray-500">Reports today</p>
-      <p class="text-2xl font-bold text-indigo-600 mt-1">12</p>
-    </div>
-    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-      <p class="text-sm text-gray-500">Urgent queue</p>
-      <p class="text-2xl font-bold text-red-600 mt-1">1</p>
-    </div>
-  </div>
-
-  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-      <h2 class="text-lg font-semibold text-gray-900">Recent requisitions</h2>
-      <span class="text-xs text-gray-500">{{ lab_orders | length }} shown</span>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="min-w-full text-sm">
-        <thead>
-          <tr class="bg-gray-50 text-left text-gray-600">
-            <th class="px-6 py-3 font-medium">ID</th>
-            <th class="px-6 py-3 font-medium">Patient</th>
-            <th class="px-6 py-3 font-medium">Test / panel</th>
-            <th class="px-6 py-3 font-medium">Priority</th>
-            <th class="px-6 py-3 font-medium">Status</th>
-            <th class="px-6 py-3 font-medium">Ordered</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          {% for row in lab_orders %}
-          <tr class="hover:bg-gray-50/80">
-            <td class="px-6 py-3 font-mono text-xs text-gray-800">{{ row.id }}</td>
-            <td class="px-6 py-3 text-gray-800">{{ row.patient_name }}</td>
-            <td class="px-6 py-3 text-gray-700">{{ row.test }}</td>
-            <td class="px-6 py-3">
-              {% if row.priority == 'Urgent' %}
-                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800">{{ row.priority }}</span>
-              {% else %}
-                <span class="text-xs text-gray-600">{{ row.priority }}</span>
-              {% endif %}
-            </td>
-            <td class="px-6 py-3 text-gray-700">{{ row.status }}</td>
-            <td class="px-6 py-3 text-gray-500">{{ row.ordered_at }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <p class="text-xs text-gray-500 mt-6">Connect LIS / HL7 integrations in production to replace demo rows.</p>
 </div>
+
+<script>
+  const CSRF_TOKEN = "{{ csrf_token() }}";
+  let orders = {{ lab_orders | tojson }};
+  let statusFilter = 'all';
+  let activeOrderId = null;
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function setStatusFilter(next) {
+    statusFilter = next;
+    ['all', 'Sample received', 'Processing', 'Report ready'].forEach(k => {
+      const b = document.getElementById(`labFilter-${k}`);
+      if (b) b.className = k === next ? 'px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700' : 'px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100';
+    });
+    renderOrders();
+  }
+
+  function updateKpis() {
+    document.getElementById('kpiPending').textContent = orders.filter(o => o.status === 'Sample received' || o.status === 'Pending').length;
+    document.getElementById('kpiProgress').textContent = orders.filter(o => o.status === 'Processing').length;
+    document.getElementById('kpiCompleted').textContent = orders.filter(o => o.status === 'Report ready').length;
+    document.getElementById('kpiUrgent').textContent = orders.filter(o => o.priority === 'Urgent' && o.status !== 'Report ready' && o.status !== 'Cancelled').length;
+  }
+
+  function renderOrders() {
+    updateKpis();
+    const q = (document.getElementById('labSearch').value || '').trim().toLowerCase();
+    const rows = orders.filter(o => {
+      if (statusFilter !== 'all' && o.status !== statusFilter) return false;
+      if (!q) return true;
+      return (o.patient_name || '').toLowerCase().includes(q)
+        || (o.test || '').toLowerCase().includes(q)
+        || String(o.order_ref || o.id).toLowerCase().includes(q);
+    });
+
+    const body = document.getElementById('labOrdersBody');
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="px-6 py-10 text-center text-sm text-slate-400">No lab requisitions match this filter.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(row => {
+      const badge = row.status === 'Report ready'
+        ? 'bg-emerald-50 text-emerald-700'
+        : row.status === 'Processing'
+          ? 'bg-amber-50 text-amber-700'
+          : 'bg-slate-100 text-slate-700';
+      return `
+        <tr class="hover:bg-slate-50/80">
+          <td class="px-6 py-3.5 font-mono text-xs text-slate-700">${escapeHtml(row.order_ref || row.id)}</td>
+          <td class="px-6 py-3.5 font-semibold text-slate-900">${escapeHtml(row.patient_name)}</td>
+          <td class="px-6 py-3.5 text-slate-700">
+            <div>${escapeHtml(row.test)}</div>
+            ${row.notes ? `<div class="text-xs text-emerald-700 mt-0.5">Result: ${escapeHtml(row.notes)}</div>` : ''}
+          </td>
+          <td class="px-6 py-3.5">
+            ${row.priority === 'Urgent'
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">Urgent</span>'
+              : `<span class="text-xs text-slate-600">${escapeHtml(row.priority || 'Routine')}</span>`}
+          </td>
+          <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${escapeHtml(row.status)}</span></td>
+          <td class="px-6 py-3.5 text-xs text-slate-500">${escapeHtml((row.ordered_at || '').slice(0, 10))}</td>
+          <td class="px-6 py-3.5 text-right space-x-2">
+            ${row.status === 'Sample received' ? `<button type="button" onclick="setOrderStatus(${row.id}, 'Processing')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Start</button>` : ''}
+            ${row.status !== 'Report ready' && row.status !== 'Cancelled' ? `<button type="button" onclick="openResultModal(${row.id}, '${escapeHtml(row.patient_name)}', '${escapeHtml(row.test)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Complete</button>` : '<span class="text-xs text-slate-400">Done</span>'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function setOrderStatus(id, status, notes = null) {
+    const payload = { status };
+    if (notes !== null) payload.notes = notes;
+    const res = await fetch(`/api/lab-orders/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return;
+    const updated = await res.json();
+    orders = orders.map(o => o.id === id ? updated : o);
+    renderOrders();
+  }
+
+  function openResultModal(id, patient, test) {
+    activeOrderId = id;
+    document.getElementById('resultModalSub').textContent = `${patient} · ${test}`;
+    document.getElementById('resultNotesInput').value = '';
+    document.getElementById('resultModal').classList.remove('hidden');
+    document.getElementById('resultModal').classList.add('flex');
+  }
+
+  function closeResultModal() {
+    document.getElementById('resultModal').classList.add('hidden');
+    document.getElementById('resultModal').classList.remove('flex');
+  }
+
+  async function submitLabResult() {
+    if (!activeOrderId) return;
+    const notes = document.getElementById('resultNotesInput').value.trim();
+    await setOrderStatus(activeOrderId, 'Report ready', notes);
+    closeResultModal();
+  }
+
+  renderOrders();
+</script>
 {% endblock %}

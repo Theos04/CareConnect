@@ -422,7 +422,7 @@
     </div>
 
     <!-- Action Bar -->
-    <div class="flex flex-wrap gap-4 mb-8">
+    <div class="flex flex-wrap gap-3 mb-8">
       <a href="{{ url_for('queue_dashboard') }}" class="action-button">
         <span>👥</span> View Queue
       </a>
@@ -431,6 +431,24 @@
       </a>
       <a href="{{ url_for('doctor_prescriptions') }}" class="action-button action-button-success">
         <span>✍️</span> New Prescription
+      </a>
+      <a href="{{ url_for('clinical_scribe_page') }}" class="action-button action-button-outline">
+        <span>🎙️</span> CareConnect Scribe
+      </a>
+      <a href="{{ url_for('pharmacy_inventory_page') }}" class="action-button action-button-outline">
+        <span>💊</span> CareConnect Pharmacy
+      </a>
+      <a href="{{ url_for('ipd_dashboard') }}" class="action-button action-button-outline">
+        <span>🏥</span> IPD Wards
+      </a>
+      <a href="{{ url_for('analytics_dashboard') }}" class="action-button action-button-outline">
+        <span>📊</span> Analytics
+      </a>
+      <a href="{{ url_for('clinic_settings_page') }}" class="action-button action-button-outline">
+        <span>⚙️</span> Clinic Settings
+      </a>
+      <a href="{{ url_for('doctor_website_builder') }}" class="action-button action-button-outline">
+        <span>🌐</span> My Website
       </a>
     </div>
 
@@ -529,7 +547,6 @@
           </div>
         </div>
 
-<<<<<<< HEAD
         <!-- Patient Access & Onboarding -->
         <div class="clinical-card">
           <div class="card-header">
@@ -540,7 +557,7 @@
           </div>
           <div class="card-content" style="padding: 16px;">
             <div class="flex flex-col gap-3">
-              <a href="{{ url_for('create_profile') }} class=" list-item"
+              <a href="{{ url_for('create_profile') }}" class="list-item"
                 style="margin: 0; padding: 12px; text-decoration: none;">
                 <div class="item-left">
                   <div class="item-icon"
@@ -562,67 +579,6 @@
                   </div>
                 </div>
               </a>
-=======
-      <!-- Patient Access & Onboarding -->
-      <div class="clinical-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="card-title-icon" style="background: #eff6ff; color: #3b82f6;">👤</div>
-            <h2>Patient Management</h2>
-          </div>
-        </div>
-        <div class="card-content" style="padding: 16px;">
-          <div class="flex flex-col gap-3">
-            <a href="{{ url_for('create_profile') }}" class="list-item" style="margin: 0; padding: 12px; text-decoration: none;">
-              <div class="item-left">
-                <div class="item-icon" style="background: var(--background); width: 36px; height: 36px; font-size: 1rem;">➕</div>
-                <div class="item-info">
-                  <h4>Register New Patient</h4>
-                  <p>Enroll a new patient via clinic portal</p>
-                </div>
-              </div>
-            </a>
-            <a href="{{ url_for('login') }}" class="list-item" style="margin: 0; padding: 12px; text-decoration: none;">
-              <div class="item-left">
-                <div class="item-icon" style="background: var(--background); width: 36px; height: 36px; font-size: 1rem;">🔑</div>
-                <div class="item-info">
-                  <h4>Patient Login Override</h4>
-                  <p>Access terminal for existing patients</p>
-                </div>
-              </div>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Clinical AI & Assistants -->
-      <div class="clinical-card" style="border: 1px solid rgba(139, 92, 246, 0.3);">
-        <div class="card-header" style="background: linear-gradient(to right, rgba(139, 92, 246, 0.05), transparent);">
-          <div class="card-title">
-            <div class="card-title-icon" style="background: #f3e8ff; color: #9333ea;">🤖</div>
-            <h2>Clinical Assistants</h2>
-          </div>
-          <div class="card-badge" style="background: #f3e8ff; color: #9333ea;">AI Layer</div>
-        </div>
-        <div class="card-content" style="padding: 16px;">
-          <div class="flex flex-col gap-3">
-            <div style="padding: 16px; border-radius: 12px; background: #faf5ff; border: 1px solid #e9d5ff;">
-              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-                <div>
-                  <h4 style="font-size: 0.875rem; font-weight: 700; color: #6b21a8; margin-bottom: 2px;">CareConnect AI Agent</h4>
-                  <p style="font-size: 0.75rem; color: #9333ea;">Autonomous prescription & chart sync</p>
-                </div>
-                <label style="position: relative; display: inline-block; width: 44px; height: 24px;">
-                  <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;" onchange="this.nextElementSibling.style.background = this.checked ? '#9333ea' : '#cbd5e1'">
-                  <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #9333ea; transition: .4s; border-radius: 24px;">
-                    <span style="position: absolute; content: ''; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; transition: .4s; border-radius: 50%; transform: translateX(20px);"></span>
-                  </span>
-                </label>
-              </div>
-              <p style="font-size: 0.7rem; color: #7e22ce; display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e;"></span> Active & Listening
-              </p>
->>>>>>> 979d5fec4f329cf9e72c93e3df2275cf510ae2ec
             </div>
           </div>
         </div>

@@ -2,24 +2,46 @@
 {% block title %}Login | CareConnect{% endblock %}
 
 {% block content %}
-<div class="min-h-[80vh] flex items-center justify-center">
-  <div class="max-w-md w-full bg-white p-6 rounded-lg shadow">
-    <h2 class="text-2xl font-bold mb-4">Doctor Login</h2>
+<section class="min-h-screen pt-32 pb-20 px-4 bg-slate-50 flex items-center justify-center">
+  <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl p-8">
+    <div class="mb-6">
+      <span class="inline-block text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-3">Welcome Back</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Sign in to CareConnect</h2>
+      <p class="text-slate-600 text-sm mt-1.5">Access your patient, doctor, lab, or pharmacy portal.</p>
+    </div>
 
-    <form method="post" class="space-y-4">
-      <input type="email" name="email" placeholder="Email" required class="w-full border p-2 rounded">
-
-      <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
+    <form action="{{ url_for('login') }}" method="post" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+        <input type="email" name="email" placeholder="you@clinic.com" required autocomplete="email"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+      </div>
+      <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
         Log In
       </button>
     </form>
 
-    <p class="mt-4 text-sm text-center">
-      No account?
-      <a href="{{ url_for('create_profile') }}" class="text-indigo-600">
-        Create one
-      </a>
-    </p>
+    <div class="mt-6 pt-5 border-t border-slate-100">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Quick Demo Access (Password: <code class="text-slate-600">guest_demo_2026</code>)</div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <a href="{{ url_for('guest_login', role='patient') }}" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 font-semibold text-slate-700 text-center transition">Patient Demo</a>
+        <a href="{{ url_for('guest_login', role='doctor') }}" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 font-semibold text-slate-700 text-center transition">Doctor Demo</a>
+        <a href="{{ url_for('guest_login', role='pathology') }}" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 font-semibold text-slate-700 text-center transition">Pathology Lab</a>
+        <a href="{{ url_for('guest_login', role='hospital') }}" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 font-semibold text-slate-700 text-center transition">Hospital / Pharmacy</a>
+        <a href="{{ url_for('guest_login', role='admin') }}" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 font-semibold text-slate-700 text-center transition">Administrator Demo</a>
+      </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>No account? <a href="{{ url_for('create_profile') }}" class="text-indigo-600 font-semibold hover:underline">Create profile</a></span>
+      <a href="{{ url_for('getting_started') }}" class="text-slate-600 font-semibold hover:underline">Get Started</a>
+    </div>
   </div>
-</div>
+</section>
 {% endblock %}

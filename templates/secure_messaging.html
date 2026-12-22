@@ -1,268 +1,496 @@
-<!-- Add this as a new template: secure_messaging.html -->
 {% extends "base.html" %}
-{% block title %}Secure Messaging | CareConnect EHR{% endblock %}
+{% block title %}Secure Messaging | CareConnect{% endblock %}
 
 {% block content %}
-<style>
-  .messaging-container {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 24px;
-    height: calc(100vh - 120px);
-    background: var(--background);
-    border-radius: 24px;
-    overflow: hidden;
-  }
+<section class="pt-28 pb-10 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen">
+  <div class="max-w-7xl mx-auto">
 
-  .conversations-list {
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-  }
-
-  .conversation-item {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .conversation-item:hover {
-    background: var(--background);
-  }
-
-  .conversation-item.active {
-    background: var(--primary-glow);
-    border-left: 3px solid var(--primary);
-  }
-
-  .conversation-avatar {
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 1.125rem;
-  }
-
-  .conversation-info {
-    flex: 1;
-  }
-
-  .conversation-name {
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 4px;
-  }
-
-  .conversation-last-message {
-    font-size: 0.75rem;
-    color: var(--text-tertiary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .conversation-time {
-    font-size: 0.7rem;
-    color: var(--text-tertiary);
-  }
-
-  .unread-badge {
-    background: var(--primary);
-    color: white;
-    border-radius: 20px;
-    padding: 2px 8px;
-    font-size: 0.7rem;
-    font-weight: 600;
-  }
-
-  .chat-area {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-  }
-
-  .chat-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .chat-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .message {
-    display: flex;
-    gap: 12px;
-    max-width: 70%;
-  }
-
-  .message.sent {
-    align-self: flex-end;
-    flex-direction: row-reverse;
-  }
-
-  .message-bubble {
-    background: var(--background);
-    padding: 12px 16px;
-    border-radius: 18px;
-    font-size: 0.875rem;
-    color: var(--text-primary);
-  }
-
-  .message.sent .message-bubble {
-    background: var(--primary);
-    color: white;
-  }
-
-  .message-time {
-    font-size: 0.7rem;
-    color: var(--text-tertiary);
-    margin-top: 4px;
-  }
-
-  .chat-input-area {
-    padding: 20px 24px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 12px;
-  }
-
-  .chat-input {
-    flex: 1;
-    padding: 12px 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    font-family: inherit;
-    resize: none;
-  }
-
-  .attachment-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: var(--background);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-</style>
-
-<div class="ehr-container">
-  <div class="clinical-header">
-    <div class="header-top">
-      <div class="patient-greeting">
-        <h1>Secure Messaging</h1>
-        <p>HIPAA-compliant communication with your care team</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="messaging-container">
-    <div class="conversations-list" id="conversationsList">
-      <!-- Conversations loaded dynamically -->
-    </div>
-    <div class="chat-area" id="chatArea">
-      <div class="chat-header">
-        <div>
-          <div class="conversation-name" id="activeConversationName">Select a conversation</div>
-          <div class="conversation-last-message" id="activeConversationRole">Provider</div>
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          HIPAA Encrypted Messaging
         </div>
-        <button class="action-button action-button-outline" onclick="startVideoCall()">
-          📹 Start Video Call
+        <h1 class="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-slate-900">
+          Secure Messaging
+        </h1>
+        <p class="text-sm text-slate-500 mt-0.5">
+          Direct clinical chat, telehealth video handoff, and care-team coordination.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openNewChatModal()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          New Message
         </button>
       </div>
-      <div class="chat-messages" id="chatMessages">
-        <!-- Messages loaded dynamically -->
+    </div>
+
+    <!-- Main Two-Pane Messaging Container -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-[340px_1fr] h-[calc(100vh-230px)] min-h-[540px]">
+
+      <!-- Left Sidebar: Conversations -->
+      <aside id="conversationsPane" class="border-r border-slate-200 flex flex-col min-h-0 bg-white">
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input id="convSearchInput" type="text" placeholder="Search conversations..."
+              oninput="renderConversations()"
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+          </div>
+
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <button type="button" id="filterAllBtn" onclick="setConvFilter('all')"
+              class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 transition-colors">All</button>
+            <button type="button" id="filterUnreadBtn" onclick="setConvFilter('unread')"
+              class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors">Unread</button>
+          </div>
+        </div>
+
+        <div id="conversationsList" data-lenis-prevent class="flex-1 overflow-y-auto divide-y divide-slate-100">
+          <div class="p-8 text-center text-sm text-slate-400">Loading conversations...</div>
+        </div>
+      </aside>
+
+      <!-- Right Pane: Active Chat -->
+      <section id="chatPane" class="hidden md:flex flex-col min-h-0 bg-slate-50/50">
+
+        <!-- Chat Header -->
+        <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="showConversationsMobile()"
+              class="md:hidden w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"
+              aria-label="Back to conversations">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <div id="activeAvatar" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">
+              C
+            </div>
+            <div class="min-w-0">
+              <div id="activeConversationName" class="text-sm sm:text-base font-bold text-slate-900 truncate">
+                Select a conversation
+              </div>
+              <div id="activeConversationRole" class="text-xs text-slate-500 truncate">
+                Choose a thread or click New Message
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="urgentToggleBtn" onclick="toggleUrgent()"
+              title="Mark next message as Urgent"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors">
+              <span>⚡</span>
+              <span class="hidden sm:inline">Urgent</span>
+            </button>
+            <button type="button" id="videoCallBtn" onclick="startVideoCall()" disabled
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-colors">
+              <span>📹</span>
+              <span class="hidden sm:inline">Video Call</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="chatMessages" data-lenis-prevent class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+          <div class="h-full flex flex-col items-center justify-center text-center max-w-sm mx-auto py-12">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mb-4">💬</div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Your CareConnect Inbox</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-5">
+              Select an existing conversation on the left, or start a new encrypted thread with a doctor, patient, pharmacy, or lab.
+            </p>
+            <button type="button" onclick="openNewChatModal()"
+              class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+              + Start New Conversation
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Options & Composer -->
+        <div class="bg-white border-t border-slate-200 p-4 space-y-3">
+          <!-- Quick Clinical Templates -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Quick:</span>
+            <button type="button" onclick="applyQuickTemplate('Hello, I would like to request a prescription refill.')"
+              class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-medium transition-colors">
+              Rx Refill
+            </button>
+            <button type="button" onclick="applyQuickTemplate('Could you please share an update on my recent lab results?')"
+              class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-medium transition-colors">
+              Lab Update
+            </button>
+            <button type="button" onclick="applyQuickTemplate('I would like to schedule a follow-up appointment.')"
+              class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-medium transition-colors">
+              Follow-up
+            </button>
+            <button type="button" onclick="applyQuickTemplate('Sharing a quick update on my symptoms and vitals today: ')"
+              class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-medium transition-colors">
+              Vitals / Symptoms
+            </button>
+          </div>
+
+          <!-- Attachment Preview -->
+          <div id="attachmentPreview" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800">
+            <span id="attachmentLabel" class="truncate font-medium"></span>
+            <button type="button" onclick="clearAttachment()" class="text-indigo-600 hover:text-indigo-900 font-bold ml-3">&times;</button>
+          </div>
+
+          <!-- Input Row -->
+          <div class="flex items-end gap-2.5">
+            <input type="file" id="fileInput" class="hidden" onchange="handleFileSelected(event)">
+            <button type="button" onclick="document.getElementById('fileInput').click()"
+              title="Attach a document or report"
+              class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+              </svg>
+            </button>
+
+            <textarea id="messageInput" rows="2"
+              placeholder="Type your encrypted message... (Enter to send, Shift+Enter for new line)"
+              class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+
+            <button type="button" id="sendMsgBtn" onclick="sendMessage()"
+              class="h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0 transition-colors">
+              Send
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- New Conversation Modal -->
+<div id="newChatModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onclick="closeNewChatModal()"></div>
+  <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Start New Conversation</h2>
+        <p class="text-xs text-slate-500">Select a care team member or patient to message.</p>
       </div>
-      <div class="chat-input-area">
-        <textarea class="chat-input" id="messageInput" placeholder="Type your message... (Encrypted & Secure)" rows="2"></textarea>
-        <div class="attachment-btn" onclick="attachFile()">📎</div>
-        <button class="action-button" onclick="sendMessage()">Send →</button>
+      <button type="button" onclick="closeNewChatModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center">&times;</button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <input id="contactSearchInput" type="text" placeholder="Search by name, role, or clinic..."
+        oninput="filterContacts()"
+        class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+      <div id="contactsList" data-lenis-prevent class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-2xl">
+        <div class="p-6 text-center text-sm text-slate-400">Loading contacts...</div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+  const CSRF_TOKEN = "{{ csrf_token() }}";
+  let allConversations = [];
+  let convFilter = 'all';
   let activeConversationId = null;
+  let lastMessageCount = 0;
   let messagePollInterval = null;
+  let isUrgent = false;
+  let pendingAttachment = null;
+  let allContacts = [];
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setConvFilter(next) {
+    convFilter = next;
+    document.getElementById('filterAllBtn').className =
+      next === 'all' ? 'px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 transition-colors' : 'px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors';
+    document.getElementById('filterUnreadBtn').className =
+      next === 'unread' ? 'px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 transition-colors' : 'px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors';
+    renderConversations();
+  }
 
   async function loadConversations() {
-    const response = await fetch('/api/messaging/conversations');
-    const conversations = await response.json();
+    const res = await fetch('/api/messaging/conversations');
+    if (!res.ok) return;
+    allConversations = await res.json();
+    renderConversations();
+  }
+
+  function renderConversations() {
+    const q = (document.getElementById('convSearchInput').value || '').trim().toLowerCase();
     const container = document.getElementById('conversationsList');
-    container.innerHTML = conversations.map(conv => `
-      <div class="conversation-item" onclick="loadConversation(${conv.id})">
-        <div class="conversation-avatar">${conv.provider_name[0]}</div>
-        <div class="conversation-info">
-          <div class="conversation-name">Dr. ${conv.provider_name}</div>
-          <div class="conversation-last-message">${conv.last_message || 'No messages yet'}</div>
+    const filtered = allConversations.filter(c => {
+      if (convFilter === 'unread' && !c.unread_count) return false;
+      if (!q) return true;
+      return (c.peer_name || '').toLowerCase().includes(q)
+        || (c.peer_role || '').toLowerCase().includes(q)
+        || (c.last_message || '').toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = `
+        <div class="p-8 text-center">
+          <div class="text-sm font-semibold text-slate-700 mb-1">No conversations found</div>
+          <p class="text-xs text-slate-400 mb-4">Start a new message to connect with your care team.</p>
+          <button type="button" onclick="openNewChatModal()" class="px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">
+            + New Message
+          </button>
         </div>
-        <div class="conversation-time">${conv.last_message_time || ''}</div>
-        ${conv.unread_count ? `<div class="unread-badge">${conv.unread_count}</div>` : ''}
-      </div>
-    `).join('');
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(conv => {
+      const name = conv.peer_name || conv.provider_name || 'Care Team';
+      const initial = name.trim().charAt(0).toUpperCase() || 'C';
+      const isActive = conv.id === activeConversationId;
+      return `
+        <button type="button" onclick="loadConversation(${conv.id})"
+          class="w-full text-left px-4 py-3.5 flex items-center gap-3 transition-colors ${isActive ? 'bg-indigo-50/80 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-500 text-white font-bold flex items-center justify-center shrink-0">
+            ${escapeHtml(initial)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(name)}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(conv.last_message_time || '')}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-500 truncate">${escapeHtml(conv.last_message || conv.peer_role || 'No messages yet')}</span>
+              ${conv.unread_count ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold shrink-0">${conv.unread_count}</span>` : ''}
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
   }
 
-  async function loadConversation(conversationId) {
+  function showChatMobile() {
+    if (window.innerWidth < 768) {
+      document.getElementById('conversationsPane').classList.add('hidden');
+      document.getElementById('chatPane').classList.remove('hidden');
+      document.getElementById('chatPane').classList.add('flex');
+    }
+  }
+
+  function showConversationsMobile() {
+    document.getElementById('conversationsPane').classList.remove('hidden');
+    document.getElementById('chatPane').classList.add('hidden');
+    document.getElementById('chatPane').classList.remove('flex');
+  }
+
+  async function loadConversation(conversationId, isPoll = false) {
     activeConversationId = conversationId;
-    const response = await fetch(`/api/messaging/conversations/${conversationId}`);
-    const data = await response.json();
-    
-    document.getElementById('activeConversationName').textContent = `Dr. ${data.provider_name}`;
+    showChatMobile();
+    const res = await fetch(`/api/messaging/conversations/${conversationId}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const peerName = data.peer_name || data.provider_name || 'Care Team';
+    document.getElementById('activeConversationName').textContent = peerName;
+    document.getElementById('activeConversationRole').textContent = data.peer_role || 'Encrypted Thread';
+    document.getElementById('activeAvatar').textContent = peerName.trim().charAt(0).toUpperCase() || 'C';
+    document.getElementById('videoCallBtn').disabled = false;
+
     const messagesContainer = document.getElementById('chatMessages');
-    messagesContainer.innerHTML = data.messages.map(msg => `
-      <div class="message ${msg.sender === 'patient' ? 'sent' : 'received'}">
-        <div class="message-bubble">
-          ${msg.content}
-          <div class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</div>
-        </div>
-      </div>
-    `).join('');
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    
+    if (!isPoll || data.messages.length !== lastMessageCount) {
+      lastMessageCount = data.messages.length;
+      if (!data.messages.length) {
+        messagesContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 text-slate-400 text-sm">
+            No messages yet. Say hello or pick a quick template below!
+          </div>
+        `;
+      } else {
+        messagesContainer.innerHTML = data.messages.map(msg => {
+          const mine = Boolean(msg.is_mine);
+          const timeStr = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[78%] sm:max-w-[70%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${mine ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
+                <div class="whitespace-pre-wrap break-words">${escapeHtml(msg.content)}</div>
+                <div class="text-[10px] mt-1.5 ${mine ? 'text-indigo-200 text-right' : 'text-slate-400'}">${escapeHtml(timeStr)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    renderConversations();
+
     if (messagePollInterval) clearInterval(messagePollInterval);
-    messagePollInterval = setInterval(() => loadNewMessages(conversationId), 3000);
+    messagePollInterval = setInterval(() => {
+      if (activeConversationId === conversationId) {
+        loadConversation(conversationId, true);
+      }
+    }, 4000);
   }
 
-  async function loadNewMessages(conversationId) {
-    const response = await fetch(`/api/messaging/conversations/${conversationId}/new`);
-    const newMessages = await response.json();
-    // Append new messages to chat
+  function toggleUrgent() {
+    isUrgent = !isUrgent;
+    const btn = document.getElementById('urgentToggleBtn');
+    btn.className = isUrgent
+      ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-semibold transition-colors'
+      : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors';
+  }
+
+  function applyQuickTemplate(text) {
+    const input = document.getElementById('messageInput');
+    input.value = text;
+    input.focus();
+  }
+
+  function handleFileSelected(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    pendingAttachment = `${file.name} (${sizeKb} KB)`;
+    document.getElementById('attachmentLabel').textContent = `📎 Attached: ${pendingAttachment}`;
+    document.getElementById('attachmentPreview').classList.remove('hidden');
+    document.getElementById('attachmentPreview').classList.add('flex');
+  }
+
+  function clearAttachment() {
+    pendingAttachment = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('attachmentPreview').classList.add('hidden');
+    document.getElementById('attachmentPreview').classList.remove('flex');
   }
 
   async function sendMessage() {
+    if (!activeConversationId) {
+      openNewChatModal();
+      return;
+    }
     const input = document.getElementById('messageInput');
-    const content = input.value.trim();
-    if (!content || !activeConversationId) return;
-    
-    await fetch('/api/messaging/send', {
+    let content = input.value.trim();
+    if (!content && !pendingAttachment) return;
+
+    if (pendingAttachment) {
+      content = content ? `${content}\n[Attachment: ${pendingAttachment}]` : `[Attachment: ${pendingAttachment}]`;
+    }
+    if (isUrgent) {
+      content = `[URGENT] ${content}`;
+    }
+
+    const res = await fetch('/api/messaging/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF_TOKEN,
+      },
       body: JSON.stringify({ conversationId: activeConversationId, content })
     });
-    
+    if (!res.ok) return;
+
     input.value = '';
+    clearAttachment();
+    if (isUrgent) toggleUrgent();
+    await loadConversation(activeConversationId);
+    await loadConversations();
+  }
+
+  async function startVideoCall() {
+    if (!activeConversationId) return;
+    const roomUrl = `/telehealth/cc-msg-${activeConversationId}`;
+    await fetch('/api/messaging/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF_TOKEN,
+      },
+      body: JSON.stringify({
+        conversationId: activeConversationId,
+        content: `📹 Started a Telehealth Video Call. Join room: ${window.location.origin}${roomUrl}`
+      })
+    });
+    window.open(roomUrl, '_blank', 'noopener');
     loadConversation(activeConversationId);
   }
+
+  async function openNewChatModal() {
+    const modal = document.getElementById('newChatModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.getElementById('contactSearchInput').value = '';
+    const res = await fetch('/api/messaging/contacts');
+    if (res.ok) {
+      allContacts = await res.json();
+      filterContacts();
+    }
+    setTimeout(() => document.getElementById('contactSearchInput').focus(), 50);
+  }
+
+  function closeNewChatModal() {
+    const modal = document.getElementById('newChatModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function filterContacts() {
+    const q = (document.getElementById('contactSearchInput').value || '').trim().toLowerCase();
+    const list = document.getElementById('contactsList');
+    const hits = allContacts.filter(c =>
+      !q
+      || (c.name || '').toLowerCase().includes(q)
+      || (c.role || '').toLowerCase().includes(q)
+      || (c.organization || '').toLowerCase().includes(q)
+    );
+    if (!hits.length) {
+      list.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">No matching contacts found.</div>';
+      return;
+    }
+    list.innerHTML = hits.map(c => `
+      <button type="button" onclick="startConversationWith(${c.id})"
+        class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-indigo-50/70 transition-colors">
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.name)}</div>
+          <div class="text-xs text-slate-500 truncate">${escapeHtml(c.role)}${c.organization ? ' · ' + escapeHtml(c.organization) : ''}</div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold shrink-0">Message</span>
+      </button>
+    `).join('');
+  }
+
+  async function startConversationWith(recipientId) {
+    const res = await fetch('/api/messaging/conversations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF_TOKEN,
+      },
+      body: JSON.stringify({ recipient_id: recipientId })
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    closeNewChatModal();
+    await loadConversations();
+    await loadConversation(data.id);
+  }
+
+  document.getElementById('messageInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
 
   loadConversations();
 </script>

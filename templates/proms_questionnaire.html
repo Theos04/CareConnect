@@ -1,164 +1,262 @@
-proms_questionnaire.html
-
-<!-- proms_questionnaire.html -->
 {% extends "base.html" %}
-{% block title %}Health Assessment | CareConnect EHR{% endblock %}
+{% block title %}Health Assessment (PROMs) | CareConnect{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
 
 {% block content %}
-<style>
-  .questionnaire-container {
-    max-width: 800px;
-    margin: 0 auto;
-  }
+<section class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-8">
 
-  .question-card {
-    background: var(--surface);
-    border-radius: 20px;
-    padding: 24px;
-    margin-bottom: 20px;
-  }
-
-  .question-text {
-    font-weight: 600;
-    margin-bottom: 16px;
-    color: var(--text-primary);
-  }
-
-  .rating-scale {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .rating-option {
-    flex: 1;
-    text-align: center;
-    padding: 12px;
-    background: var(--background);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .rating-option.selected {
-    background: var(--primary);
-    color: white;
-  }
-
-  .trend-chart {
-    height: 300px;
-    margin: 24px 0;
-  }
-</style>
-
-<div class="ehr-container">
-  <div class="clinical-header">
-    <div class="header-top">
-      <div class="patient-greeting">
-        <h1>Patient Health Assessment</h1>
-        <p>Track your health outcomes over time</p>
+    <!-- Header -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          Patient-Reported Outcomes
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-slate-900">
+          Health Assessment (PROMIS)
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">
+          Check in on your physical and emotional well-being so your care team can track outcomes over time.
+        </p>
       </div>
-    </div>
-  </div>
 
-  <div class="questionnaire-container">
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">📊</div>
-          <h2>PROMIS-10 Global Health Survey</h2>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Latest Score</div>
+          <div class="text-2xl font-display font-black text-indigo-600 mt-0.5"><span id="latestScore">—</span><span class="text-xs font-semibold text-slate-400">/5</span></div>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Check-ins</div>
+          <div class="text-2xl font-display font-black text-slate-900 mt-0.5" id="totalSubmissions">0</div>
         </div>
       </div>
-      <div class="card-content">
-        <form id="promsForm">
-          <div id="questions">
-            <!-- Questions loaded dynamically -->
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Questionnaire -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">📋</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Global Health Survey</h2>
+              <p class="text-xs text-slate-500">Rate each area from 1 (Poor) to 5 (Excellent)</p>
+            </div>
           </div>
-          <button type="submit" class="action-button" style="width: 100%; margin-top: 24px;">
-            Submit Assessment →
+          <span id="answeredCounter" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 / 6 answered</span>
+        </div>
+
+        <form id="promsForm" class="space-y-5">
+          <div id="questions" class="space-y-5"></div>
+
+          <div>
+            <label for="promNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Additional Notes for Your Doctor (Optional)</label>
+            <textarea id="promNotes" rows="2" placeholder="Any new symptoms, side effects, or context..."
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <button type="submit" id="submitPromBtn"
+            class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            Submit Health Assessment →
           </button>
         </form>
       </div>
-    </div>
 
-    <!-- Historical Trends -->
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">📈</div>
-          <h2>Your Health Trends</h2>
+      <!-- Right: Trends Chart & History -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">📈</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Your Health Trends</h2>
+              <p class="text-xs text-slate-500">Average wellness score over time</p>
+            </div>
+          </div>
+
+          <div id="chartWrap" class="relative h-60">
+            <canvas id="healthTrends"></canvas>
+          </div>
+          <div id="chartEmpty" class="hidden py-10 text-center text-sm text-slate-400">
+            Submit your first assessment to see your trend chart.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Recent Submissions</h3>
+          <div id="historyList" class="space-y-2.5 max-h-64 overflow-y-auto">
+            <div class="text-sm text-slate-400 py-4 text-center">Loading history...</div>
+          </div>
         </div>
       </div>
-      <div class="card-content">
-        <canvas id="healthTrends" class="trend-chart"></canvas>
-      </div>
+
     </div>
   </div>
-</div>
+</section>
+
+<!-- Toast Container -->
+<div id="toastStack" class="fixed bottom-6 right-6 z-[90] space-y-2"></div>
 
 <script>
+  const CSRF_TOKEN = "{{ csrf_token() }}";
   const questions = [
-    { id: 1, text: "In general, would you say your health is:", type: "rating", min: 1, max: 5 },
-    { id: 2, text: "In general, would you say your quality of life is:", type: "rating", min: 1, max: 5 },
-    { id: 3, text: "To what extent are you able to carry out your everyday physical activities?", type: "rating", min: 1, max: 5 },
-    { id: 4, text: "In the past 7 days, how often have you been bothered by emotional problems?", type: "rating", min: 1, max: 5 }
+    { id: 1, label: "Overall Health", text: "In general, would you say your health is:" },
+    { id: 2, label: "Quality of Life", text: "In general, would you say your quality of life is:" },
+    { id: 3, label: "Physical Function", text: "To what extent are you able to carry out your everyday physical activities?" },
+    { id: 4, label: "Emotional Well-being", text: "How would you rate your mental & emotional well-being over the past 7 days?" },
+    { id: 5, label: "Energy & Fatigue", text: "How would you rate your daily energy levels (5 = no fatigue)?" },
+    { id: 6, label: "Social Activities", text: "How well have you been able to participate in your usual social roles?" }
   ];
+  const scaleLabels = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very Good', 5: 'Excellent' };
+  let responses = {};
+  let trendChart = null;
+
+  function showToast(message, type = 'success') {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = `px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center gap-2.5 bg-white ${type === 'error' ? 'border-rose-200 text-rose-700' : 'border-emerald-200 text-slate-800'}`;
+    el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
 
   function renderQuestions() {
     const container = document.getElementById('questions');
-    container.innerHTML = questions.map(q => `
-      <div class="question-card">
-        <div class="question-text">${q.text}</div>
-        <div class="rating-scale" data-question-id="${q.id}">
-          ${[1,2,3,4,5].map(num => `
-            <div class="rating-option" onclick="selectRating(${q.id}, ${num})">
-              ${num === 1 ? 'Poor' : num === 3 ? 'Fair' : num === 5 ? 'Excellent' : ''}
-              <div style="font-size: 0.7rem; margin-top: 4px;">${num}</div>
-            </div>
+    container.innerHTML = questions.map((q, idx) => `
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Q${idx + 1} · ${q.label}</span>
+          <span id="qBadge-${q.id}" class="text-[11px] font-semibold text-slate-400">Not selected</span>
+        </div>
+        <div class="text-sm font-semibold text-slate-900 mb-3">${q.text}</div>
+        <div class="grid grid-cols-5 gap-2" data-question-id="${q.id}">
+          ${[1, 2, 3, 4, 5].map(num => `
+            <button type="button" onclick="selectRating(${q.id}, ${num})"
+              class="rating-btn py-2.5 px-1 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-center transition-all">
+              <div class="text-sm font-extrabold text-slate-800">${num}</div>
+              <div class="text-[10px] text-slate-500 truncate">${scaleLabels[num]}</div>
+            </button>
           `).join('')}
         </div>
       </div>
     `).join('');
   }
 
-  let responses = {};
-
   function selectRating(questionId, value) {
     responses[questionId] = value;
-    // Update UI to show selected
-    document.querySelectorAll(`.rating-scale[data-question-id="${questionId}"] .rating-option`)
-      .forEach((el, idx) => {
-        if (idx + 1 === value) el.classList.add('selected');
-        else el.classList.remove('selected');
-      });
+    const group = document.querySelector(`[data-question-id="${questionId}"]`);
+    group.querySelectorAll('.rating-btn').forEach((btn, idx) => {
+      const selected = idx + 1 === value;
+      btn.className = selected
+        ? 'rating-btn py-2.5 px-1 rounded-xl border border-indigo-600 bg-indigo-600 text-white text-center shadow-sm transition-all'
+        : 'rating-btn py-2.5 px-1 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-center transition-all';
+      btn.querySelector('div:first-child').className = selected ? 'text-sm font-extrabold text-white' : 'text-sm font-extrabold text-slate-800';
+      btn.querySelector('div:last-child').className = selected ? 'text-[10px] text-indigo-100 truncate' : 'text-[10px] text-slate-500 truncate';
+    });
+    document.getElementById(`qBadge-${questionId}`).textContent = `${value}/5 · ${scaleLabels[value]}`;
+    document.getElementById(`qBadge-${questionId}`).className = 'text-[11px] font-bold text-indigo-600';
+    document.getElementById('answeredCounter').textContent = `${Object.keys(responses).length} / ${questions.length} answered`;
   }
 
   document.getElementById('promsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    await fetch('/api/proms/submit', {
+    if (Object.keys(responses).length < questions.length) {
+      showToast(`Please answer all ${questions.length} questions before submitting.`, 'error');
+      return;
+    }
+
+    const payload = {
+      responses: { ...responses },
+      notes: document.getElementById('promNotes').value.trim(),
+      date: new Date().toISOString()
+    };
+
+    const res = await fetch('/api/proms/submit', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ responses, date: new Date() })
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF_TOKEN
+      },
+      body: JSON.stringify(payload)
     });
-    showNotification('Assessment submitted successfully!', 'success');
-    loadTrends();
+    if (!res.ok) {
+      showToast('Could not submit assessment.', 'error');
+      return;
+    }
+
+    showToast('Assessment submitted successfully!');
+    responses = {};
+    document.getElementById('promNotes').value = '';
+    document.getElementById('answeredCounter').textContent = `0 / ${questions.length} answered`;
+    renderQuestions();
+    await loadTrends();
   });
 
   async function loadTrends() {
-    const response = await fetch('/api/proms/history');
-    const data = await response.json();
-    // Render chart with Chart.js
+    const res = await fetch('/api/proms/history');
+    if (!res.ok) return;
+    const data = await res.json();
+    const dates = data.dates || [];
+    const scores = data.scores || [];
+    const raw = data.raw || [];
+
+    document.getElementById('totalSubmissions').textContent = scores.length;
+    document.getElementById('latestScore').textContent = scores.length ? scores[scores.length - 1].toFixed(1) : '—';
+
+    const historyList = document.getElementById('historyList');
+    if (!raw.length) {
+      historyList.innerHTML = '<div class="text-sm text-slate-400 py-4 text-center">No assessments submitted yet.</div>';
+      document.getElementById('chartWrap').classList.add('hidden');
+      document.getElementById('chartEmpty').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('chartWrap').classList.remove('hidden');
+    document.getElementById('chartEmpty').classList.add('hidden');
+
+    historyList.innerHTML = [...raw].reverse().slice(0, 8).map(item => {
+      const sc = Number(item.total_score || 0);
+      const badgeCls = sc >= 4 ? 'bg-emerald-50 text-emerald-700' : sc >= 3 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
+      const dateStr = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString() : '';
+      return `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-xs font-semibold text-slate-600">${dateStr}</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${sc.toFixed(2)} / 5.0</span>
+        </div>
+      `;
+    }).join('');
+
     const ctx = document.getElementById('healthTrends').getContext('2d');
-    new Chart(ctx, {
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: data.dates,
+        labels: dates,
         datasets: [{
           label: 'Overall Health Score',
-          data: data.scores,
-          borderColor: 'var(--primary)',
-          tension: 0.4
+          data: scores,
+          borderColor: '#4f46e5',
+          backgroundColor: 'rgba(79, 70, 229, 0.12)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: '#4f46e5'
         }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+        },
+        plugins: {
+          legend: { display: false }
+        }
       }
     });
   }

@@ -3,9 +3,24 @@
 {% block title %}Pharmacy Dashboard | CareConnect{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto">
-  <h1 class="text-3xl font-bold text-gray-800 mb-2">Pharmacy Prescriptions</h1>
-  <p class="text-gray-600 mb-8">Manage incoming prescriptions to fill.</p>
+<div class="max-w-5xl mx-auto pt-28 pb-16 px-4">
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800 mb-1">Pharmacy Prescriptions</h1>
+      <p class="text-gray-600">Manage incoming prescriptions to fill.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('pharmacy_inventory_page') }}" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm">
+        Pharmacy &amp; GST Billing &rarr;
+      </a>
+      <a href="{{ url_for('ipd_dashboard') }}" class="px-4 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl shadow-sm">
+        IPD Wards
+      </a>
+      <a href="{{ url_for('analytics_dashboard') }}" class="px-4 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl shadow-sm">
+        Analytics
+      </a>
+    </div>
+  </div>
 
   <!-- KPIs using macro -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">

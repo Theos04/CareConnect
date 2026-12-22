@@ -435,6 +435,174 @@
       opacity: 1;
     }
   }
+
+  /* Controls row & pagination */
+  .filter-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  .filter-select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 0.85rem;
+    color: var(--secondary);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .filter-select:focus {
+    border-color: var(--primary);
+  }
+
+  .results-meta {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .alt-btn {
+    padding: 10px 12px;
+    background: #eef2ff;
+    color: var(--primary);
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .alt-btn:hover {
+    background: #e0e7ff;
+  }
+
+  .pagination-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--secondary);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .page-info {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* Generic Alternatives Modal */
+  .alt-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .alt-modal-backdrop.open {
+    display: flex;
+  }
+
+  .alt-modal {
+    background: white;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 85vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  .alt-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .alt-modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--secondary);
+  }
+
+  .alt-modal-sub {
+    margin-top: 4px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .alt-modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+  }
+
+  .alt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+
+  .alt-savings {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #047857;
+    background: #d1fae5;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
 </style>
 {% endblock %}
 
@@ -447,17 +615,34 @@
       <i class="fas fa-store"></i> 
       CareConnect MedMarket
     </h1>
-    <p>Browse 100+ authentic pharmaceutical products from verified Indian manufacturers</p>
+    <p id="catalogSubtitle">Browse authentic pharmaceutical products from verified Indian manufacturers</p>
   </div>
 
   <!-- Filters -->
   <div class="filters-bar">
     <div class="search-box">
       <i class="fas fa-search"></i>
-      <input type="text" id="searchInput" placeholder="Search by medicine name, manufacturer, or generic name...">
+      <input type="text" id="searchInput" placeholder="Search by brand name, salt composition (e.g. Paracetamol), or manufacturer...">
     </div>
     <div class="category-filters" id="categoryFilters">
-      <button class="category-chip active" data-category="all">All Products</button>
+      <button class="category-chip active" data-category="all">All Categories</button>
+    </div>
+    <div class="filter-controls-row">
+      <select id="dosageFilter" class="filter-select" aria-label="Filter by dosage form">
+        <option value="all">All Forms</option>
+      </select>
+      <select id="rxFilter" class="filter-select" aria-label="Filter by prescription requirement">
+        <option value="all">Rx &amp; OTC</option>
+        <option value="false">OTC Only</option>
+        <option value="true">Prescription Required</option>
+      </select>
+      <select id="sortSelect" class="filter-select" aria-label="Sort medicines">
+        <option value="relevance">Sort: Relevance</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="name_asc">Name: A to Z</option>
+      </select>
+      <span class="results-meta" id="resultsMeta"></span>
     </div>
   </div>
 
@@ -467,6 +652,23 @@
       <div class="spinner"></div>
       <p>Loading medicines...</p>
     </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar"></div>
+</div>
+
+<!-- Generic Alternatives Modal -->
+<div class="alt-modal-backdrop" id="altModal">
+  <div class="alt-modal" role="dialog" aria-modal="true" aria-labelledby="altModalTitle">
+    <div class="alt-modal-header">
+      <div>
+        <h3 id="altModalTitle">Same-Composition Alternatives</h3>
+        <div class="alt-modal-sub" id="altModalSub"></div>
+      </div>
+      <button id="closeAltModal" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+    </div>
+    <div class="alt-modal-body" id="altModalBody"></div>
   </div>
 </div>
 
@@ -499,26 +701,77 @@
 </section>
 
 <script>
+  const CSRF_TOKEN = '{{ csrf_token() }}';
   let allProducts = [];
   let cart = [];
   let currentCategory = 'all';
+  let currentDosage = 'all';
+  let currentRx = 'all';
+  let currentSort = 'relevance';
   let currentSearch = '';
+  let currentPage = 1;
+  let totalPages = 1;
+  let facetsLoaded = false;
+  let searchTimer = null;
+  const PER_PAGE = 24;
 
-  // Load products from API
-  async function loadProducts() {
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  // Load products from server-side paginated API
+  async function loadProducts(page = 1) {
+    currentPage = page;
+    const params = new URLSearchParams({
+      page: String(page),
+      per_page: String(PER_PAGE),
+      sort: currentSort,
+    });
+    if (currentSearch) params.set('q', currentSearch);
+    if (currentCategory !== 'all') params.set('category', currentCategory);
+    if (currentDosage !== 'all') params.set('dosage_form', currentDosage);
+    if (currentRx !== 'all') params.set('prescription_required', currentRx);
+
+    const container = document.getElementById('productsContainer');
+    container.innerHTML = `
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Searching medicines...</p>
+      </div>
+    `;
+
     try {
-      const response = await fetch('/api/marketplace/products');
+      const response = await fetch(`/api/marketplace/products?${params.toString()}`);
       const data = await response.json();
-      allProducts = data.products;
-      
-      // Load categories
-      loadCategories(data.categories);
-      
-      // Render products
+      allProducts = data.products || [];
+      totalPages = data.total_pages || 1;
+
+      if (!facetsLoaded) {
+        loadCategories(data.categories || []);
+        loadDosageForms(data.dosage_forms || []);
+        if (data.dataset_total) {
+          const mfrText = data.manufacturers_count
+            ? ` from ${data.manufacturers_count.toLocaleString()} manufacturers`
+            : '';
+          document.getElementById('catalogSubtitle').textContent =
+            `Search ${data.dataset_total.toLocaleString()}+ authentic Indian medicines${mfrText}`;
+        }
+        facetsLoaded = true;
+      }
+
+      const total = data.total ?? allProducts.length;
+      const start = total === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1;
+      const end = Math.min(currentPage * PER_PAGE, total);
+      document.getElementById('resultsMeta').textContent =
+        total === 0 ? '0 matches' : `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${total.toLocaleString()}`;
+
       renderProducts();
+      renderPagination(total);
     } catch (error) {
       console.error('Error loading products:', error);
-      document.getElementById('productsContainer').innerHTML = `
+      container.innerHTML = `
         <div class="empty-state">
           <i class="fas fa-exclamation-triangle"></i>
           <p>Error loading products. Please refresh the page.</p>
@@ -530,104 +783,220 @@
   // Load category filters
   function loadCategories(categories) {
     const container = document.getElementById('categoryFilters');
-    if (categories && categories.length) {
-      categories.forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'category-chip';
-        btn.setAttribute('data-category', cat.toLowerCase());
-        btn.textContent = cat;
-        btn.onclick = () => filterByCategory(cat.toLowerCase());
-        container.appendChild(btn);
-      });
+    const allBtn = container.querySelector('[data-category="all"]');
+    if (allBtn) {
+      allBtn.onclick = () => filterByCategory('all');
     }
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'category-chip';
+      btn.setAttribute('data-category', cat.toLowerCase());
+      btn.textContent = cat;
+      btn.onclick = () => filterByCategory(cat.toLowerCase());
+      container.appendChild(btn);
+    });
+  }
+
+  function loadDosageForms(forms) {
+    const select = document.getElementById('dosageFilter');
+    forms.forEach(form => {
+      const opt = document.createElement('option');
+      opt.value = form.toLowerCase();
+      opt.textContent = form;
+      select.appendChild(opt);
+    });
   }
 
   // Filter by category
   function filterByCategory(category) {
     currentCategory = category;
-    // Update active state
     document.querySelectorAll('.category-chip').forEach(btn => {
-      if (btn.getAttribute('data-category') === category) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      btn.classList.toggle('active', btn.getAttribute('data-category') === category);
     });
-    renderProducts();
+    loadProducts(1);
   }
 
-  // Search products
+  // Debounced search
   document.getElementById('searchInput').addEventListener('input', (e) => {
-    currentSearch = e.target.value.toLowerCase();
-    renderProducts();
+    currentSearch = e.target.value.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadProducts(1), 250);
+  });
+
+  document.getElementById('dosageFilter').addEventListener('change', (e) => {
+    currentDosage = e.target.value;
+    loadProducts(1);
+  });
+
+  document.getElementById('rxFilter').addEventListener('change', (e) => {
+    currentRx = e.target.value;
+    loadProducts(1);
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    loadProducts(1);
   });
 
   // Render products grid
   function renderProducts() {
-    let filtered = allProducts;
-    
-    // Apply category filter
-    if (currentCategory !== 'all') {
-      filtered = filtered.filter(p => 
-        p.category && p.category.toLowerCase() === currentCategory
-      );
-    }
-    
-    // Apply search filter
-    if (currentSearch) {
-      filtered = filtered.filter(p => 
-        p.name.toLowerCase().includes(currentSearch) ||
-        (p.generic_name && p.generic_name.toLowerCase().includes(currentSearch)) ||
-        (p.manufacturer && p.manufacturer.toLowerCase().includes(currentSearch))
-      );
-    }
-    
     const container = document.getElementById('productsContainer');
-    
-    if (filtered.length === 0) {
+
+    if (allProducts.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <i class="fas fa-search"></i>
-          <p>No products found matching your criteria</p>
+          <p>No medicines found matching your criteria</p>
         </div>
       `;
       return;
     }
-    
+
     container.innerHTML = `
       <div class="products-grid">
-        ${filtered.map(product => `
+        ${allProducts.map(product => `
           <div class="product-card">
             <div class="product-image">
               <i class="fas fa-capsules"></i>
-              ${product.prescription_required ? 
-                '<div class="prescription-badge">⚠️ Prescription Required</div>' : 
+              ${product.prescription_required ?
+                '<div class="prescription-badge">⚠️ Prescription Required</div>' :
                 '<div class="prescription-badge otc">✓ OTC Available</div>'
               }
             </div>
             <div class="product-info">
-              <div class="product-name">${product.name}</div>
-              <div class="product-generic">${product.generic_name || 'Generic Medicine'}</div>
+              <div class="product-name">${esc(product.name)}</div>
+              <div class="product-generic">${esc(product.generic_name || 'Standard Formulation')}</div>
               <div class="product-manufacturer">
                 <i class="fas fa-building"></i>
-                ${product.manufacturer || 'Verified Manufacturer'}
+                ${esc(product.manufacturer || 'Verified Manufacturer')}
               </div>
               <div class="product-price">
-                ₹${product.price.toFixed(2)}
-                <small>per ${product.dosage_form || 'unit'}</small>
+                ₹${Number(product.price || 0).toFixed(2)}
+                <small>${esc(product.pack_size_label || ('per ' + (product.dosage_form || 'unit')))}</small>
               </div>
-              <div class="product-description" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px;">
-                ${product.description ? product.description.substring(0, 80) + '...' : 'No description available'}
+              <div class="product-description" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
+                ${esc(product.category || 'General Medicine')} • ${esc(product.dosage_form || 'Unit')}
               </div>
-              <button class="add-to-cart-btn" onclick="addToCart('${product.id}')">
-                <i class="fas fa-cart-plus"></i> Add to Cart
-              </button>
+              <div class="card-actions">
+                <button class="add-to-cart-btn" style="flex:1;" onclick="addToCart('${esc(product.id)}')">
+                  <i class="fas fa-cart-plus"></i> Add
+                </button>
+                ${product.db_id ? `
+                <button class="alt-btn" onclick="openAlternatives(${Number(product.db_id)})" title="Compare same-salt alternatives">
+                  Alternatives
+                </button>` : ''}
+              </div>
             </div>
           </div>
         `).join('')}
       </div>
     `;
   }
+
+  function renderPagination(total) {
+    const bar = document.getElementById('paginationBar');
+    if (total <= PER_PAGE) {
+      bar.innerHTML = '';
+      return;
+    }
+    bar.innerHTML = `
+      <button class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="loadProducts(${currentPage - 1}); window.scrollTo({top:0, behavior:'smooth'});">
+        &larr; Previous
+      </button>
+      <span class="page-info">Page ${currentPage.toLocaleString()} of ${totalPages.toLocaleString()}</span>
+      <button class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="loadProducts(${currentPage + 1}); window.scrollTo({top:0, behavior:'smooth'});">
+        Next &rarr;
+      </button>
+    `;
+  }
+
+  // Same-composition generic alternatives modal
+  async function openAlternatives(medId) {
+    const modal = document.getElementById('altModal');
+    const title = document.getElementById('altModalTitle');
+    const sub = document.getElementById('altModalSub');
+    const body = document.getElementById('altModalBody');
+    title.textContent = 'Loading alternatives...';
+    sub.textContent = '';
+    body.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+    modal.classList.add('open');
+
+    try {
+      const res = await fetch(`/api/medicines/${medId}`);
+      const data = await res.json();
+      if (!res.ok) {
+        body.innerHTML = '<p style="color:var(--danger);">Could not load alternatives.</p>';
+        return;
+      }
+      const med = data.medicine;
+      title.textContent = med.name;
+      sub.textContent = `Composition: ${med.composition || 'N/A'} • Current price: ₹${Number(med.price || 0).toFixed(2)}`;
+
+      if (!data.alternatives || data.alternatives.length === 0) {
+        body.innerHTML = '<p style="color:var(--text-secondary);">No other active brands with this exact composition were found.</p>';
+        return;
+      }
+
+      currentAlternatives = data.alternatives;
+      body.innerHTML = data.alternatives.map((alt, idx) => `
+        <div class="alt-row">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;color:var(--secondary);">${esc(alt.name)}
+              ${alt.savings > 0 ? `<span class="alt-savings">Save ₹${alt.savings.toFixed(2)} (${alt.savings_pct}%)</span>` : ''}
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
+              ${esc(alt.manufacturer || 'Verified Manufacturer')} • ${esc(alt.pack_size_label || alt.dosage_form || '')}
+            </div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-weight:700;color:var(--primary);font-size:1.05rem;">₹${Number(alt.price || 0).toFixed(2)}</div>
+            <button class="alt-btn" style="margin-top:6px;padding:6px 12px;" onclick="addAltToCart(${idx})">+ Add</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      body.innerHTML = '<p style="color:var(--danger);">Network error loading alternatives.</p>';
+    }
+  }
+
+  let currentAlternatives = [];
+
+  function addAltToCart(idx) {
+    const alt = currentAlternatives[idx];
+    if (!alt) return;
+    addDirectToCart({
+      id: 'IND-' + alt.id,
+      name: alt.name,
+      price: Number(alt.price || 0),
+      prescription_required: Boolean(alt.prescription_required)
+    });
+  }
+
+  function addDirectToCart(product) {
+    const existingItem = cart.find(item => item.id === product.id);
+    if (existingItem) {
+      existingItem.quantity++;
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        price: Number(product.price || 0),
+        quantity: 1,
+        prescription_required: Boolean(product.prescription_required)
+      });
+    }
+    updateCartUI();
+    showToast(`${product.name} added to cart`);
+  }
+
+  document.getElementById('closeAltModal').addEventListener('click', () => {
+    document.getElementById('altModal').classList.remove('open');
+  });
+  document.getElementById('altModal').addEventListener('click', (e) => {
+    if (e.target.id === 'altModal') {
+      document.getElementById('altModal').classList.remove('open');
+    }
+  });
 
   // Add to cart
   function addToCart(productId) {
@@ -692,19 +1061,19 @@
     cartItemsContainer.innerHTML = cart.map(item => `
       <div class="cart-item">
         <div style="flex: 1;">
-          <div class="cart-item-name">${item.name}</div>
-          <div class="cart-item-price">₹${item.price.toFixed(2)}</div>
+          <div class="cart-item-name">${esc(item.name)}</div>
+          <div class="cart-item-price">₹${Number(item.price || 0).toFixed(2)}</div>
           <div class="cart-item-quantity">
-            <button onclick="updateQuantity('${item.id}', -1)">-</button>
+            <button onclick="updateQuantity('${esc(item.id)}', -1)">-</button>
             <span>${item.quantity}</span>
-            <button onclick="updateQuantity('${item.id}', 1)">+</button>
-            <button onclick="removeFromCart('${item.id}')" style="margin-left: 8px; background: none; border: none; color: var(--danger); cursor: pointer;">
+            <button onclick="updateQuantity('${esc(item.id)}', 1)">+</button>
+            <button onclick="removeFromCart('${esc(item.id)}')" style="margin-left: 8px; background: none; border: none; color: var(--danger); cursor: pointer;">
               <i class="fas fa-trash"></i>
             </button>
           </div>
         </div>
         <div style="font-weight: 600; color: var(--primary);">
-          ₹${(item.price * item.quantity).toFixed(2)}
+          ₹${(Number(item.price || 0) * item.quantity).toFixed(2)}
         </div>
       </div>
     `).join('');
@@ -719,7 +1088,7 @@
     toast.className = 'toast';
     toast.innerHTML = `
       <i class="fas fa-check-circle" style="color: var(--success); margin-right: 8px;"></i>
-      ${message}
+      ${esc(message)}
     `;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3000);
@@ -748,7 +1117,10 @@
       try {
         const response = await fetch('/api/marketplace/checkout', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': CSRF_TOKEN
+          },
           body: JSON.stringify({
             items: cart,
             total: total,

@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+{% block title %}Clinic Settings & Management | CareConnect{% endblock %}
+
+{% block content %}
+<section class="min-h-screen pt-32 pb-20 px-6 bg-slate-50">
+  <div class="max-w-6xl mx-auto space-y-8">
+
+    <div>
+      <span class="inline-block text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-2">Organization Setup</span>
+      <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Clinic Management &amp; Settings</h1>
+      <p class="text-slate-500 text-sm mt-1">Configure clinic details, Rx edit window policy, payment integration, bulk patient CSV upload, and staff seat invites.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Clinic & Rx Policy -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Clinic Profile &amp; Rx Edit Window</h2>
+        <form id="settingsForm" class="space-y-4 text-sm">
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Clinic Name</label>
+            <input id="cfgName" value="{{ settings.clinic_name }}" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="text-xs font-semibold text-slate-500">Address</label>
+              <input id="cfgAddr" value="{{ settings.address or '' }}" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Pincode</label>
+              <input id="cfgPin" value="{{ settings.pincode or '' }}" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Rx Edit Window (enforced on API)</label>
+              <select id="cfgRxWindow" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+                {% for hrs, lbl in [(1,'1 hour'), (6,'6 hours'), (12,'12 hours (Default)'), (24,'24 hours'), (48,'48 hours'), (72,'72 hours'), (168,'7 days'), (0,'No limit')] %}
+                <option value="{{ hrs }}" {% if settings.rx_edit_window_hours == hrs %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Default Consultation Fee (₹)</label>
+              <input id="cfgFee" type="number" step="1" min="0" value="{{ settings.consultation_fee }}" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-500">Payment Provider</label>
+              <select id="cfgPayProvider" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+                {% for p in ['None', 'Razorpay', 'UPI Direct', 'Stripe'] %}
+                <option value="{{ p }}" {% if settings.payment_provider == p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-500">UPI ID</label>
+              <input id="cfgUpi" value="{{ settings.upi_id or '' }}" placeholder="clinic@upi" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Google Review Link</label>
+            <input id="cfgReview" value="{{ settings.google_review_url or '' }}" placeholder="https://g.page/r/..." class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <input id="cfgAbdm" type="checkbox" {% if settings.abdm_enabled %}checked{% endif %} class="rounded"> Enable ABDM / ABHA readiness flag
+          </label>
+          <div class="flex items-center justify-between pt-2">
+            <span id="cfgMsg" class="text-xs font-semibold text-emerald-600 hidden">Settings saved.</span>
+            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700">Save Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bulk Patient CSV Upload -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 mb-2">Bulk Patient CSV Upload</h2>
+          <p class="text-xs text-slate-500 mb-4">Required columns: <code>name</code>, <code>email</code>, and <code>age_or_dob</code>. Duplicate emails are skipped automatically.</p>
+          <a href="/api/clinic/patients/sample-csv" class="inline-block mb-4 px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Download Sample CSV</a>
+          <form id="uploadForm" class="space-y-3 text-sm">
+            <input id="csvFile" type="file" accept=".csv" required class="w-full px-3 py-2.5 border border-dashed border-slate-300 rounded-xl bg-slate-50">
+            <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">Upload Patients CSV</button>
+          </form>
+          <div id="uploadResult" class="mt-4 text-xs text-slate-600"></div>
+          <div class="mt-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Upload History</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase">
+                  <tr>
+                    <th class="text-left px-3 py-2">File</th>
+                    <th class="text-left px-3 py-2">Uploaded</th>
+                    <th class="text-right px-3 py-2">OK / Fail</th>
+                    <th class="text-left px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="uploadLogsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
+          <strong>Current Active Staff Accounts:</strong> {{ staff|length }} members
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff / Doctor Invite Flow -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Team &amp; Seat Invites</h2>
+          <p class="text-xs text-slate-500">Assign <strong>Premium</strong> seats to prescribing doctors/admins and <strong>Basic</strong> seats to lab/pharmacy/staff users.</p>
+        </div>
+      </div>
+      <form id="inviteForm" class="grid md:grid-cols-4 gap-3 mb-6 text-sm">
+        <input id="invName" placeholder="Full Name" class="px-3 py-2 border border-slate-200 rounded-lg">
+        <input id="invEmail" type="email" required placeholder="member@clinic.com" class="px-3 py-2 border border-slate-200 rounded-lg">
+        <select id="invRole" class="px-3 py-2 border border-slate-200 rounded-lg">
+          <option value="Doctor">Doctor (Premium Seat)</option>
+          <option value="Basic Staff">Reception / Nurse (Basic Seat)</option>
+          <option value="Pathology Lab">Pathology Lab (Basic Seat)</option>
+          <option value="Clinic / Hospital">Pharmacy / Hospital (Basic Seat)</option>
+          <option value="Administrator">Administrator (Premium Seat)</option>
+        </select>
+        <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">Send Invite</button>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="text-left px-4 py-2.5">Name / Email</th>
+              <th class="text-left px-4 py-2.5">Role</th>
+              <th class="text-left px-4 py-2.5">Seat Tier</th>
+              <th class="text-left px-4 py-2.5">Status</th>
+              <th class="text-right px-4 py-2.5">Action</th>
+            </tr>
+          </thead>
+          <tbody id="invitesBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SEO Pages Master Switch & Doctor Links -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">SEO Pages &amp; Online Presence</h2>
+          <p class="text-xs text-slate-500">Control which doctor pages are published for search engines at <code>/dr/&lt;slug&gt;</code>.</p>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="seoMasterToggle" type="checkbox" {% if settings.seo_pages_enabled %}checked{% endif %} class="rounded">
+          <span>Master SEO Switch</span>
+        </label>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="text-left px-4 py-2.5">Doctor</th>
+              <th class="text-left px-4 py-2.5">SEO Page Link</th>
+              <th class="text-left px-4 py-2.5">Status</th>
+              <th class="text-right px-4 py-2.5">Action</th>
+            </tr>
+          </thead>
+          <tbody id="seoPagesBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Questionnaire Workflow Associations -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Questionnaire Assessments</h2>
+        <p class="text-xs text-slate-500 mb-4">Manage business-level pre-visit &amp; intake questionnaire workflow associations.</p>
+        <form id="questForm" class="grid grid-cols-2 gap-2 mb-4 text-sm">
+          <input id="qName" required placeholder="Name (e.g. PHQ-9 Intake)" class="px-3 py-2 border border-slate-200 rounded-lg">
+          <input id="qWorkflow" required placeholder="Workflow ID (e.g. WF-101)" class="px-3 py-2 border border-slate-200 rounded-lg">
+          <input id="qDesc" placeholder="Description" class="col-span-2 px-3 py-2 border border-slate-200 rounded-lg">
+          <button type="submit" class="col-span-2 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs">+ Add Association</button>
+        </form>
+        <div id="questList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Custom Attributes & Security / API Token -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Custom Attribute Values (OPD &amp; IPD)</h2>
+          <p class="text-xs text-slate-500 mb-4">Create color-coded patient/visit tags for OPD queues and IPD wards.</p>
+          <form id="attrForm" class="flex gap-2 mb-4 text-sm">
+            <select id="attrScope" class="px-2.5 py-2 border border-slate-200 rounded-lg text-xs">
+              <option value="OPD">OPD</option>
+              <option value="IPD">IPD</option>
+              <option value="Patient">Patient</option>
+            </select>
+            <input id="attrLabel" required placeholder="Tag (e.g. VIP, Diabetic)" class="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-xs">
+            <input id="attrColor" type="color" value="#4f46e5" class="w-10 h-9 p-0.5 border border-slate-200 rounded-lg">
+            <button type="submit" class="px-3.5 py-2 bg-indigo-600 text-white font-semibold rounded-lg text-xs">Add</button>
+          </form>
+          <div id="attrList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Security, 2FA &amp; Clinic API Token</h2>
+          <p class="text-xs text-slate-500 mb-4">Enforce two-factor authentication and manage integration API keys.</p>
+          <div class="space-y-3 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input id="cfg2fa" type="checkbox" {% if settings.require_2fa %}checked{% endif %} class="rounded">
+              <span>Require 2FA for clinic staff logins</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="apiTokenInput" readonly value="{{ settings.api_token or 'Not generated yet' }}" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs text-slate-700">
+              <button type="button" onclick="rotateApiToken()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg">Generate / Rotate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const CSRF = '{{ csrf_token() }}';
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/clinic/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        clinic_name: document.getElementById('cfgName').value,
+        address: document.getElementById('cfgAddr').value,
+        pincode: document.getElementById('cfgPin').value,
+        rx_edit_window_hours: Number(document.getElementById('cfgRxWindow').value),
+        consultation_fee: Number(document.getElementById('cfgFee').value),
+        payment_provider: document.getElementById('cfgPayProvider').value,
+        payment_connected: document.getElementById('cfgPayProvider').value !== 'None',
+        upi_id: document.getElementById('cfgUpi').value,
+        google_review_url: document.getElementById('cfgReview').value,
+        abdm_enabled: document.getElementById('cfgAbdm').checked,
+      }),
+    });
+    if (res.ok) {
+      const msg = document.getElementById('cfgMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 3000);
+    } else {
+      const err = await res.json();
+      alert(err.error || 'Could not save settings.');
+    }
+  });
+
+  document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.append('file', document.getElementById('csvFile').files[0]);
+    const res = await fetch('/api/clinic/patients/upload', {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd});
+    const data = await res.json();
+    const box = document.getElementById('uploadResult');
+    if (!res.ok) {
+      box.innerHTML = `<span class="text-rose-600 font-semibold">${esc(data.error)}</span>`;
+      return;
+    }
+    box.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 font-medium">Imported <strong>${data.created}</strong> new patients. Skipped: <strong>${data.skipped}</strong>.</div>`
+      + (data.errors && data.errors.length ? `<ul class="mt-2 list-disc list-inside text-rose-600">${data.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+    e.target.reset();
+    loadUploadLogs();
+  });
+
+  async function loadInvites() {
+    const res = await fetch('/api/clinic/invites');
+    const data = await res.json();
+    const rows = data.invites || [];
+    document.getElementById('invitesBody').innerHTML = rows.length ? rows.map(i => `
+      <tr>
+        <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(i.name || '—')}</div><div class="text-xs text-slate-500">${esc(i.email)}</div></td>
+        <td class="px-4 py-3 text-xs">${esc(i.role)}</td>
+        <td class="px-4 py-3 text-xs font-semibold ${i.seat_tier === 'Premium' ? 'text-indigo-600' : 'text-slate-600'}">${esc(i.seat_tier)}</td>
+        <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${esc(i.status)}</span></td>
+        <td class="px-4 py-3 text-right">
+          ${i.status !== 'Revoked' ? `<button onclick="setInvite(${i.id},'Revoked')" class="text-xs text-rose-600 font-semibold hover:underline">Revoke</button>` : ''}
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" class="text-center py-6 text-slate-400 text-xs">No invites sent yet.</td></tr>';
+  }
+
+  async function setInvite(id, status) {
+    await fetch(`/api/clinic/invites/${id}`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({status}),
+    });
+    loadInvites();
+  }
+
+  document.getElementById('inviteForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/clinic/invites', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        name: document.getElementById('invName').value,
+        email: document.getElementById('invEmail').value,
+        role: document.getElementById('invRole').value,
+      }),
+    });
+    if (res.ok) {
+      e.target.reset();
+      loadInvites();
+    }
+  });
+
+  async function loadUploadLogs() {
+    const res = await fetch('/api/clinic/patients/uploads');
+    const data = await res.json();
+    const rows = data.uploads || [];
+    document.getElementById('uploadLogsBody').innerHTML = rows.length ? rows.map(u => `
+      <tr>
+        <td class="px-3 py-2 font-semibold text-slate-800">${esc(u.filename)}</td>
+        <td class="px-3 py-2 text-slate-500">${esc(u.created_at)}</td>
+        <td class="px-3 py-2 text-right"><span class="text-emerald-600 font-semibold">${u.success_count}</span> / <span class="text-rose-600">${u.failed_count}</span></td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${esc(u.status)}</span></td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="text-center py-4 text-slate-400">No uploads yet.</td></tr>';
+  }
+
+  async function loadSeoPages() {
+    const res = await fetch('/api/clinic/seo-pages');
+    const data = await res.json();
+    document.getElementById('seoMasterToggle').checked = !!data.master_enabled;
+    const rows = data.sites || [];
+    document.getElementById('seoPagesBody').innerHTML = rows.length ? rows.map(s => `
+      <tr>
+        <td class="px-4 py-3 font-semibold text-slate-900">${esc(s.doctor_name)}</td>
+        <td class="px-4 py-3 text-xs"><a href="${esc(s.public_url)}" target="_blank" class="text-indigo-600 hover:underline">${esc(s.public_url)}</a></td>
+        <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full font-semibold ${s.is_published ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${s.is_published ? 'Enabled' : 'Draft'}</span></td>
+        <td class="px-4 py-3 text-right"><button onclick="toggleSeoSite(${s.id})" class="text-xs font-semibold text-indigo-600 hover:underline">${s.is_published ? 'Turn Off' : 'Turn On'}</button></td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="text-center py-6 text-slate-400 text-xs">No doctor websites created yet.</td></tr>';
+  }
+
+  async function toggleSeoSite(id) {
+    await fetch(`/api/clinic/seo-pages/${id}/toggle`, {method: 'POST', headers: {'X-CSRFToken': CSRF}});
+    loadSeoPages();
+  }
+
+  document.getElementById('seoMasterToggle').addEventListener('change', async (e) => {
+    await fetch('/api/clinic/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({seo_pages_enabled: e.target.checked}),
+    });
+  });
+
+  document.getElementById('cfg2fa').addEventListener('change', async (e) => {
+    await fetch('/api/clinic/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({require_2fa: e.target.checked}),
+    });
+  });
+
+  async function rotateApiToken() {
+    const res = await fetch('/api/clinic/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({rotate_api_token: true}),
+    });
+    const data = await res.json();
+    if (res.ok) document.getElementById('apiTokenInput').value = data.api_token;
+  }
+
+  async function loadQuestionnaires() {
+    const res = await fetch('/api/clinic/questionnaires');
+    const data = await res.json();
+    const rows = data.questionnaires || [];
+    document.getElementById('questList').innerHTML = rows.length ? rows.map(q => `
+      <div class="p-3 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
+        <div>
+          <div class="font-bold text-slate-900">${esc(q.name)} <span class="text-slate-400 font-mono">(${esc(q.workflow_id)})</span></div>
+          <div class="text-slate-500">${esc(q.description || 'No description')}</div>
+        </div>
+        <button onclick="deleteQuest(${q.id})" class="text-rose-500 font-semibold hover:underline">Remove</button>
+      </div>
+    `).join('') : '<p class="text-slate-400">No questionnaire associations found.</p>';
+  }
+
+  async function deleteQuest(id) {
+    await fetch(`/api/clinic/questionnaires/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+    loadQuestionnaires();
+  }
+
+  document.getElementById('questForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/clinic/questionnaires', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        name: document.getElementById('qName').value,
+        workflow_id: document.getElementById('qWorkflow').value,
+        description: document.getElementById('qDesc').value,
+      }),
+    });
+    if (res.ok) { e.target.reset(); loadQuestionnaires(); }
+  });
+
+  async function loadAttributes() {
+    const res = await fetch('/api/clinic/attributes');
+    const data = await res.json();
+    const rows = data.attributes || [];
+    document.getElementById('attrList').innerHTML = rows.length ? rows.map(a => `
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white" style="background:${esc(a.color)}">
+        <span>[${esc(a.scope)}] ${esc(a.label)}</span>
+        <button onclick="deleteAttr(${a.id})" class="opacity-80 hover:opacity-100">&times;</button>
+      </span>
+    `).join('') : '<p class="text-xs text-slate-400">No custom attributes yet.</p>';
+  }
+
+  async function deleteAttr(id) {
+    await fetch(`/api/clinic/attributes/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+    loadAttributes();
+  }
+
+  document.getElementById('attrForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/clinic/attributes', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({
+        scope: document.getElementById('attrScope').value,
+        label: document.getElementById('attrLabel').value,
+        color: document.getElementById('attrColor').value,
+      }),
+    });
+    if (res.ok) { e.target.reset(); loadAttributes(); }
+  });
+
+  loadInvites();
+  loadUploadLogs();
+  loadSeoPages();
+  loadQuestionnaires();
+  loadAttributes();
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}About Us | CareConnect{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative pt-36 pb-20 overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white">
+  <div class="absolute -top-24 -right-24 w-[520px] h-[520px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-0 -left-24 w-[420px] h-[420px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <div class="container-wide px-6 md:px-8 relative z-10">
+    <div class="max-w-4xl">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-widest mb-6">
+        <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+        About CareConnect
+      </div>
+      <h1 class="text-4xl sm:text-6xl md:text-7xl font-display font-extrabold tracking-tight text-slate-900 leading-[1.03] mb-6">
+        Connecting Every Layer of <span class="text-indigo-600">Modern Healthcare.</span>
+      </h1>
+      <p class="text-lg md:text-xl text-slate-600 max-w-2xl leading-relaxed mb-10">
+        CareConnect unifies patients, physicians, pharmacies, and pathology laboratories on a single, secure clinical network—eliminating fragmented records and accelerating care delivery.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a href="{{ url_for('getting_started') }}" class="btn-premium btn-primary">Join the Network</a>
+        <a href="{{ url_for('contact') }}" class="btn-premium bg-white text-slate-800 border border-slate-200 hover:border-indigo-300">Contact Our Team</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Key Metrics -->
+<section class="border-y border-slate-200/80 bg-white">
+  <div class="container-wide px-6 md:px-8 py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div>
+        <div class="text-3xl md:text-4xl font-display font-black text-indigo-600 mb-1">250K+</div>
+        <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Patients Connected</div>
+      </div>
+      <div>
+        <div class="text-3xl md:text-4xl font-display font-black text-indigo-600 mb-1">4,200+</div>
+        <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Verified Clinicians</div>
+      </div>
+      <div>
+        <div class="text-3xl md:text-4xl font-display font-black text-indigo-600 mb-1">99.9%</div>
+        <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Platform Uptime</div>
+      </div>
+      <div>
+        <div class="text-3xl md:text-4xl font-display font-black text-indigo-600 mb-1">FHIR R4</div>
+        <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Native Interoperability</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mission & Story -->
+<section class="py-20 bg-slate-950 text-white relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-emerald-600/10 pointer-events-none"></div>
+  <div class="container-wide px-6 md:px-8 relative z-10">
+    <div class="grid lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-5">
+        <div class="text-xs font-bold uppercase tracking-[0.25em] text-indigo-400 mb-4">Our Mission</div>
+        <h2 class="text-3xl md:text-5xl font-display font-bold tracking-tight leading-tight mb-6">
+          Healthcare shouldn't feel disconnected.
+        </h2>
+        <p class="text-slate-400 leading-relaxed mb-6">
+          Too often, patients carry paper folders between clinics while doctors, labs, and pharmacies operate in isolated silos. CareConnect was built to give every care participant real-time, permissioned access to the exact clinical context they need.
+        </p>
+        <p class="text-slate-400 leading-relaxed">
+          From AI-assisted clinical scribing and electronic prescribing to patient adherence tracking and diagnostic lab integration, our platform turns complex coordination into a calm, reliable workflow.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+        <div class="p-7 rounded-3xl bg-white/5 border border-white/10">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg font-bold mb-4">01</div>
+          <h3 class="text-lg font-bold mb-2">Patient Sovereignty</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Patients own their health timeline—prescriptions, appointments, lab reports, and medication reminders in one place.</p>
+        </div>
+        <div class="p-7 rounded-3xl bg-white/5 border border-white/10">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg font-bold mb-4">02</div>
+          <h3 class="text-lg font-bold mb-2">Clinician Velocity</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Voice-powered SOAP notes, OPD queue triage, IPD ward tracking, and instant Rx routing save hours every day.</p>
+        </div>
+        <div class="p-7 rounded-3xl bg-white/5 border border-white/10">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-lg font-bold mb-4">03</div>
+          <h3 class="text-lg font-bold mb-2">Pharmacy &amp; Lab Sync</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Direct prescription fulfillment, GST-ready pharmacy ERP, and live diagnostic order status updates.</p>
+        </div>
+        <div class="p-7 rounded-3xl bg-white/5 border border-white/10">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg font-bold mb-4">04</div>
+          <h3 class="text-lg font-bold mb-2">Security by Design</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">HIPAA-aligned architecture, AES-256 encryption, role-based access controls, and full audit logging.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ecosystem CTA -->
+<section class="py-20 bg-white">
+  <div class="container-wide px-6 md:px-8">
+    <div class="rounded-[2.5rem] bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-10 md:p-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-2xl">
+      <div class="max-w-2xl">
+        <h2 class="text-3xl md:text-4xl font-display font-extrabold tracking-tight mb-4">
+          Ready to bring CareConnect to your practice or care journey?
+        </h2>
+        <p class="text-indigo-100 text-base md:text-lg leading-relaxed">
+          Whether you're a patient seeking seamless care or a clinic modernizing operations, our team is here to help.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-4 shrink-0">
+        <a href="{{ url_for('contact') }}" class="px-7 py-3.5 rounded-full bg-white text-slate-900 font-bold text-sm hover:bg-indigo-50 transition-colors">
+          Contact Us
+        </a>
+        <a href="{{ url_for('doctors') }}" class="px-7 py-3.5 rounded-full bg-white/15 border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition-colors">
+          Browse Doctors
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

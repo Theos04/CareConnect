@@ -1,258 +1,314 @@
-<!-- adherence_tracking.html -->
 {% extends "base.html" %}
-{% block title %}Medication Adherence | CareConnect EHR{% endblock %}
+{% block title %}Medication Adherence | CareConnect{% endblock %}
 
 {% block content %}
-<style>
-  .adherence-dashboard {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
+<section class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen">
+  <div class="max-w-7xl mx-auto space-y-8">
 
-  @media (max-width: 768px) {
-    .adherence-dashboard { grid-template-columns: 1fr; }
-  }
-
-  .adherence-timeline {
-    background: var(--surface);
-    border-radius: 24px;
-    padding: 24px;
-  }
-
-  .week-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 12px;
-    margin: 20px 0;
-  }
-
-  .day-card {
-    text-align: center;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--background);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .day-card.taken {
-    background: var(--success);
-    color: white;
-  }
-
-  .day-card.missed {
-    background: var(--danger);
-    color: white;
-  }
-
-  .reminder-settings {
-    margin-top: 24px;
-    padding: 20px;
-    background: var(--background);
-    border-radius: 16px;
-  }
-
-  .reminder-time {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 12px 0;
-  }
-
-  .notification-banner {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--surface);
-    border-radius: 16px;
-    padding: 16px 20px;
-    box-shadow: var(--shadow-xl);
-    border-left: 4px solid var(--primary);
-    animation: slideIn 0.3s ease;
-    z-index: 1000;
-  }
-
-  @keyframes slideIn {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-</style>
-
-<div class="ehr-container">
-  <div class="clinical-header">
-    <div class="header-top">
-      <div class="patient-greeting">
-        <h1>Medication Adherence Tracker</h1>
-        <p>Track your progress and earn rewards for consistent medication taking</p>
-      </div>
-      <div class="header-stats">
-        <div class="header-stat">
-          <div class="header-stat-label">Current Streak</div>
-          <div class="header-stat-value" id="streakDays">12</div>
+    <!-- Header & KPI Bar -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          Daily Care Routine
         </div>
-        <div class="header-stat">
-          <div class="header-stat-label">Points Earned</div>
-          <div class="header-stat-value" id="rewardPoints">2,450</div>
+        <h1 class="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-slate-900">
+          Medication Adherence Tracker
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">
+          Log daily doses, manage reminder schedules, and track your weekly consistency.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+        <div class="px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Streak</div>
+          <div class="text-2xl font-display font-black text-indigo-600 mt-0.5"><span id="streakDays">0</span>d</div>
+        </div>
+        <div class="px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Weekly</div>
+          <div class="text-2xl font-display font-black text-emerald-600 mt-0.5"><span id="weeklyPctHeader">0</span>%</div>
+        </div>
+        <div class="px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Points</div>
+          <div class="text-2xl font-display font-black text-amber-600 mt-0.5" id="rewardPoints">0</div>
         </div>
       </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Today's Medications -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 flex flex-col">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">💊</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Today's Medications</h2>
+              <p class="text-xs text-slate-500">Click a dose to mark it as taken</p>
+            </div>
+          </div>
+          <span id="todayProgress" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">0/0 taken</span>
+        </div>
+
+        <div id="todaysMedications" class="space-y-3 flex-1">
+          <div class="py-10 text-center text-sm text-slate-400">Loading today's schedule...</div>
+        </div>
+      </div>
+
+      <!-- Add Medication Reminder -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">⏰</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Add Medication Reminder</h2>
+              <p class="text-xs text-slate-500">Schedule a dose for today</p>
+            </div>
+          </div>
+          <button type="button" onclick="enableBrowserAlerts()"
+            class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 text-xs font-semibold transition-colors">
+            Enable Alerts
+          </button>
+        </div>
+
+        <form id="addReminderForm" onsubmit="addReminder(event)" class="space-y-4">
+          <div>
+            <label for="medName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Medication Name *</label>
+            <input id="medName" type="text" required placeholder="e.g. Metformin"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="medDosage" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Dosage</label>
+              <input id="medDosage" type="text" placeholder="e.g. 500mg"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="medTime" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Time *</label>
+              <input id="medTime" type="time" required value="09:00"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            + Add Reminder
+          </button>
+        </form>
+      </div>
+
+      <!-- Weekly Adherence Calendar -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">📅</div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">7-Day Adherence</h2>
+              <p class="text-xs text-slate-500">Rolling weekly dose completion</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold text-emerald-600"><span id="weeklyPercentage">0</span>%</span>
+        </div>
+
+        <div id="weekGrid" class="grid grid-cols-7 gap-2 sm:gap-3 mb-5"></div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="weeklyProgress" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg">🏆</div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Milestones</h2>
+            <p class="text-xs text-slate-500">Earned automatically from logged doses</p>
+          </div>
+        </div>
+
+        <div id="achievementsList" class="grid grid-cols-2 gap-3"></div>
+      </div>
+
     </div>
   </div>
+</section>
 
-  <div class="adherence-dashboard">
-    <!-- Medication Schedule -->
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">💊</div>
-          <h2>Today's Medications</h2>
-        </div>
-        <div class="card-badge" id="todayProgress">0/4 taken</div>
-      </div>
-      <div class="card-content">
-        <div id="todaysMedications">
-          <!-- Dynamic medication list -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Weekly Adherence Calendar -->
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">📅</div>
-          <h2>This Week's Adherence</h2>
-        </div>
-      </div>
-      <div class="card-content">
-        <div class="week-grid" id="weekGrid">
-          <!-- Week days rendered here -->
-        </div>
-        <div class="adherence-bar" style="margin: 20px 0;">
-          <div class="adherence-progress" id="weeklyProgress" style="width: 0%"></div>
-        </div>
-        <div style="text-align: center; font-size: 0.875rem; color: var(--text-secondary);">
-          Weekly adherence: <span id="weeklyPercentage">0</span>%
-        </div>
-      </div>
-    </div>
-
-    <!-- Reminder Settings -->
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">⏰</div>
-          <h2>Medication Reminders</h2>
-        </div>
-      </div>
-      <div class="card-content">
-        <div id="reminderList">
-          <!-- Reminder settings -->
-        </div>
-        <button class="action-button" style="width: 100%; margin-top: 16px;" onclick="addReminder()">
-          + Add Reminder Time
-        </button>
-      </div>
-    </div>
-
-    <!-- Rewards & Achievements -->
-    <div class="clinical-card">
-      <div class="card-header">
-        <div class="card-title">
-          <div class="card-title-icon">🏆</div>
-          <h2>Achievements</h2>
-        </div>
-      </div>
-      <div class="card-content">
-        <div id="achievementsList">
-          <!-- Badges and achievements -->
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- Toast Container -->
+<div id="toastStack" class="fixed bottom-6 right-6 z-[90] space-y-2"></div>
 
 <script>
+  const CSRF_TOKEN = "{{ csrf_token() }}";
   let medications = [];
-  let reminderTimes = ['09:00', '18:00'];
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(message, type = 'success') {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = `px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center gap-2.5 bg-white ${type === 'error' ? 'border-rose-200 text-rose-700' : 'border-emerald-200 text-slate-800'}`;
+    el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${escapeHtml(message)}</span>`;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
 
   async function loadTodaysMedications() {
-    const response = await fetch('/api/medications/today');
-    medications = await response.json();
+    const res = await fetch('/api/medications/today');
+    if (!res.ok) return;
+    medications = await res.json();
     const container = document.getElementById('todaysMedications');
     const takenCount = medications.filter(m => m.taken).length;
-    
-    container.innerHTML = medications.map(med => `
-      <div class="medication-list-item">
-        <div class="medication-list-info">
-          <div class="medication-list-name">${med.name} - ${med.dosage}</div>
-          <div class="medication-list-time">${med.scheduled_time}</div>
+    document.getElementById('todayProgress').textContent = `${takenCount}/${medications.length} taken`;
+
+    if (!medications.length) {
+      container.innerHTML = `
+        <div class="py-10 px-4 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70">
+          <div class="text-2xl mb-2">💊</div>
+          <div class="text-sm font-bold text-slate-700">No reminders scheduled for today</div>
+          <p class="text-xs text-slate-500 mt-1">Use the form on the right to add your first medication reminder.</p>
         </div>
-        <div class="medication-list-status ${med.taken ? 'taken' : 'upcoming'}" 
-             onclick="markAsTaken(${med.id})">
-          ${med.taken ? '✓' : '⏰'}
+      `;
+      return;
+    }
+
+    container.innerHTML = medications.map(med => `
+      <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${med.taken ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50/70 border-slate-200/80'} transition-colors">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(med.medication_name)}</span>
+            ${med.dosage ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">${escapeHtml(med.dosage)}</span>` : ''}
+          </div>
+          <div class="text-xs text-slate-500 mt-1">
+            Scheduled: <strong>${escapeHtml(med.scheduled_time)}</strong>
+            ${med.taken && med.taken_at ? ` · Taken at ${new Date(med.taken_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          ${med.taken
+            ? `<span class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Taken</span>`
+            : `<button type="button" onclick="markAsTaken(${med.id})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">Mark Taken</button>`
+          }
+          <button type="button" onclick="deleteReminder(${med.id})" title="Remove reminder"
+            class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 text-slate-400 flex items-center justify-center text-sm transition-colors">
+            &times;
+          </button>
         </div>
       </div>
     `).join('');
-    
-    document.getElementById('todayProgress').textContent = `${takenCount}/${medications.length} taken`;
+  }
+
+  async function loadSummary() {
+    const res = await fetch('/api/medications/summary');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    document.getElementById('streakDays').textContent = data.streak_days ?? 0;
+    document.getElementById('rewardPoints').textContent = (data.points ?? 0).toLocaleString();
+    document.getElementById('weeklyPercentage').textContent = data.weekly_percentage ?? 0;
+    document.getElementById('weeklyPctHeader').textContent = data.weekly_percentage ?? 0;
+    document.getElementById('weeklyProgress').style.width = `${data.weekly_percentage ?? 0}%`;
+
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = (data.week || []).map(d => {
+      let cls = 'bg-slate-50 border-slate-200 text-slate-500';
+      let icon = '—';
+      if (d.status === 'taken') { cls = 'bg-emerald-500 border-emerald-500 text-white'; icon = '✓'; }
+      else if (d.status === 'missed') { cls = 'bg-rose-500 border-rose-500 text-white'; icon = '✕'; }
+      else if (d.status === 'partial') { cls = 'bg-amber-100 border-amber-300 text-amber-800'; icon = `${d.taken}/${d.total}`; }
+      else if (d.status === 'pending') { cls = 'bg-indigo-50 border-indigo-200 text-indigo-700'; icon = `${d.total}`; }
+      return `
+        <div class="rounded-2xl border p-2.5 sm:p-3 text-center ${cls} ${d.is_today ? 'ring-2 ring-indigo-500 ring-offset-1' : ''}">
+          <div class="text-[10px] font-bold uppercase opacity-80">${escapeHtml(d.day)}</div>
+          <div class="text-sm font-black my-1">${escapeHtml(d.day_num)}</div>
+          <div class="text-xs font-bold">${escapeHtml(icon)}</div>
+        </div>
+      `;
+    }).join('');
+
+    const badges = [
+      { title: 'First Dose', desc: 'Log 1+ dose', unlocked: data.total_taken >= 1, icon: '🌟' },
+      { title: '3-Day Streak', desc: '3 days in a row', unlocked: data.streak_days >= 3, icon: '🔥' },
+      { title: 'Week Warrior', desc: '80%+ weekly rate', unlocked: data.weekly_percentage >= 80, icon: '🛡️' },
+      { title: '500 Club', desc: 'Earn 500+ points', unlocked: data.points >= 500, icon: '🏅' },
+    ];
+    document.getElementById('achievementsList').innerHTML = badges.map(b => `
+      <div class="p-3.5 rounded-2xl border ${b.unlocked ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200/70 opacity-60'}">
+        <div class="text-xl mb-1">${b.icon}</div>
+        <div class="text-xs font-bold text-slate-900">${b.title}</div>
+        <div class="text-[11px] text-slate-500">${b.desc}</div>
+      </div>
+    `).join('');
   }
 
   async function markAsTaken(medicationId) {
-    await fetch('/api/medications/take', {
+    const res = await fetch('/api/medications/take', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
       body: JSON.stringify({ medicationId })
     });
-    
-    showNotification('✓ Medication marked as taken! +50 points', 'success');
-    loadTodaysMedications();
-    updateStreak();
+    if (!res.ok) {
+      showToast('Could not mark medication as taken.', 'error');
+      return;
+    }
+    showToast('Medication marked as taken! +50 points');
+    await Promise.all([loadTodaysMedications(), loadSummary()]);
   }
 
-  // Browser Notification support
-  async function requestNotificationPermission() {
-    if ('Notification' in window) {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        scheduleReminders();
-      }
+  async function addReminder(event) {
+    event.preventDefault();
+    const medication_name = document.getElementById('medName').value.trim();
+    const dosage = document.getElementById('medDosage').value.trim();
+    const scheduled_time = document.getElementById('medTime').value;
+    if (!medication_name) return;
+
+    const res = await fetch('/api/medications/reminders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+      body: JSON.stringify({ medication_name, dosage, scheduled_time })
+    });
+    if (!res.ok) {
+      showToast('Could not add reminder.', 'error');
+      return;
+    }
+    document.getElementById('addReminderForm').reset();
+    document.getElementById('medTime').value = '09:00';
+    showToast('Medication reminder added.');
+    await Promise.all([loadTodaysMedications(), loadSummary()]);
+  }
+
+  async function deleteReminder(medId) {
+    const res = await fetch(`/api/medications/reminders/${medId}`, {
+      method: 'DELETE',
+      headers: { 'X-CSRFToken': CSRF_TOKEN }
+    });
+    if (!res.ok) return;
+    showToast('Reminder removed.');
+    await Promise.all([loadTodaysMedications(), loadSummary()]);
+  }
+
+  async function enableBrowserAlerts() {
+    if (!('Notification' in window)) {
+      showToast('Browser notifications are not supported on this device.', 'error');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      showToast('Browser medication alerts enabled.');
+    } else {
+      showToast('Notification permission was declined.', 'error');
     }
   }
 
-  function scheduleReminders() {
-    reminderTimes.forEach(time => {
-      const [hours, minutes] = time.split(':');
-      const now = new Date();
-      const reminderTime = new Date();
-      reminderTime.setHours(hours, minutes, 0);
-      
-      if (reminderTime > now) {
-        const timeUntil = reminderTime - now;
-        setTimeout(() => {
-          new Notification('Medication Reminder', {
-            body: 'Time to take your medication!',
-            icon: '/static/icon.png'
-          });
-        }, timeUntil);
-      }
-    });
-  }
-
-  function showNotification(message, type) {
-    const notification = document.createElement('div');
-    notification.className = 'notification-banner';
-    notification.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span>${type === 'success' ? '✅' : 'ℹ️'}</span>
-        <span>${message}</span>
-      </div>
-    `;
-    document.body.appendChild(notification);
-    setTimeout(() => notification.remove(), 3000);
-  }
-
-  requestNotificationPermission();
-  loadTodaysMedications();
+  Promise.all([loadTodaysMedications(), loadSummary()]);
 </script>
 {% endblock %}

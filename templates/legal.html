@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ info.title }} | CareConnect{% endblock %}
+
+{% block content %}
+<section class="pt-36 pb-24 bg-gradient-to-b from-slate-50 via-white to-white">
+  <div class="container-wide px-6 md:px-8 max-w-4xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-widest mb-6">
+      {{ info.badge }}
+    </div>
+
+    <h1 class="text-4xl sm:text-5xl font-display font-extrabold tracking-tight text-slate-900 mb-4">
+      {{ info.title }}
+    </h1>
+    <p class="text-lg text-slate-600 leading-relaxed mb-12">
+      {{ info.subtitle }}
+    </p>
+
+    <div class="space-y-6">
+      {% for heading, body in info.sections %}
+      <div class="p-7 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2">{{ heading }}</h2>
+        <p class="text-slate-600 leading-relaxed text-sm sm:text-base">{{ body }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <p class="text-sm text-slate-500">Questions about this policy? Contact our compliance and support desk.</p>
+      <div class="flex gap-3">
+        <a href="{{ url_for('about') }}" class="px-5 py-2.5 rounded-full border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">About Us</a>
+        <a href="{{ url_for('contact') }}" class="px-5 py-2.5 rounded-full bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

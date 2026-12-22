@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+{% block title %}Website Builder | CareConnect{% endblock %}
+
+{% block extra_head %}
+<style>
+  .builder-shell { max-width: 1480px; margin: 0 auto; padding: 112px 24px 72px; }
+  .tpl-card { transition: all 0.2s ease; cursor: pointer; }
+  .tpl-card:hover { transform: translateY(-2px); border-color: #818cf8; }
+  .tpl-radio:checked + .tpl-card {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14), 0 12px 28px rgba(15, 23, 42, 0.06);
+    background: #fafaff;
+  }
+  .tpl-radio:checked + .tpl-card .tpl-check { opacity: 1; transform: scale(1); }
+  .tpl-check { opacity: 0; transform: scale(0.8); transition: all 0.2s ease; }
+  .tab-btn.active { background: #0f172a; color: #ffffff; }
+  .preview-frame-wrap { transition: max-width 0.3s ease; margin: 0 auto; }
+  .preview-frame-wrap.mobile { max-width: 390px; }
+  .field-input {
+    width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;
+    background: #ffffff; padding: 10px 14px; font-size: 0.9rem; color: #0f172a;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+  .field-label { display: block; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+  .field-hint { font-size: 0.74rem; color: #64748b; margin-top: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="builder-shell">
+  <!-- Header -->
+  <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+        <span>Doctor Website Studio</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Build your personal medical website</h1>
+      <p class="text-slate-600 text-sm mt-1.5 max-w-2xl">
+        Pick a template, enter your practice details once, preview it live, and publish a shareable page for your patients — no coding required.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      {% if is_saved %}
+        {% if site.is_published %}
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Draft
+          </span>
+        {% endif %}
+        <button type="button" id="copyUrlBtn" data-url="{{ public_url }}"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+          Copy Link
+        </button>
+        <a href="{{ url_for('doctor_public_site', slug=site.slug) }}" target="_blank" rel="noopener noreferrer"
+           class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+          View Live Site &nearr;
+        </a>
+      {% endif %}
+      <a href="{{ url_for('doctor_home') }}"
+         class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:text-slate-900 hover:bg-slate-50 transition">
+        &larr; Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- Left Column: Form -->
+    <form id="websiteForm" method="post" action="{{ url_for('doctor_website_builder') }}" class="xl:col-span-6 space-y-6">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- Step 1: Template Selection -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. Choose a template</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Switch anytime — your information automatically adapts to each layout.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {% for tpl in templates %}
+          <label class="block relative">
+            <input type="radio" name="template_name" value="{{ tpl.id }}" class="sr-only tpl-radio"
+                   data-default-accent="{{ tpl.default_accent }}"
+                   {% if site.template_name == tpl.id %}checked{% endif %}>
+            <div class="tpl-card border-2 border-slate-200 rounded-2xl p-3 bg-white h-full flex flex-col">
+              <!-- Mini wireframe preview -->
+              {% if tpl.id == 'classic_clinical' %}
+              <div class="h-24 rounded-xl bg-slate-50 border border-slate-200 p-2.5 mb-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <div class="w-10 h-1.5 rounded bg-slate-300"></div>
+                  <div class="w-6 h-2 rounded" style="background: {{ tpl.default_accent }}"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 items-center my-auto">
+                  <div class="col-span-2 space-y-1.5">
+                    <div class="w-full h-2 rounded bg-slate-800"></div>
+                    <div class="w-3/4 h-1.5 rounded bg-slate-300"></div>
+                    <div class="w-10 h-2.5 rounded-md mt-1" style="background: {{ tpl.default_accent }}"></div>
+                  </div>
+                  <div class="h-12 rounded-lg bg-teal-100 border border-teal-200"></div>
+                </div>
+              </div>
+              {% elif tpl.id == 'modern_editorial' %}
+              <div class="h-24 rounded-xl border border-stone-200 p-2.5 mb-3 flex flex-col justify-between" style="background:#faf7f2">
+                <div class="flex items-center justify-between border-b border-stone-200 pb-1">
+                  <div class="w-12 h-1.5 rounded bg-stone-800"></div>
+                  <div class="w-6 h-1.5 rounded-full border border-stone-400"></div>
+                </div>
+                <div class="grid grid-cols-5 gap-2 items-center my-auto">
+                  <div class="col-span-3 space-y-1.5">
+                    <div class="w-8 h-1 rounded" style="background: {{ tpl.default_accent }}"></div>
+                    <div class="w-full h-2.5 rounded bg-stone-900"></div>
+                    <div class="w-2/3 h-1 rounded bg-stone-400"></div>
+                  </div>
+                  <div class="col-span-2 h-12 rounded-t-full bg-stone-200 border border-stone-300"></div>
+                </div>
+              </div>
+              {% else %}
+              <div class="h-24 rounded-xl border border-slate-700 p-2.5 mb-3 flex flex-col justify-between" style="background:#070b14">
+                <div class="flex items-center justify-between">
+                  <div class="w-8 h-1.5 rounded bg-slate-600"></div>
+                  <div class="w-6 h-2 rounded" style="background: {{ tpl.default_accent }}"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 items-center my-auto">
+                  <div class="col-span-2 space-y-1.5">
+                    <div class="w-full h-2 rounded bg-white"></div>
+                    <div class="w-4/5 h-1.5 rounded bg-slate-500"></div>
+                    <div class="w-10 h-2.5 rounded-md mt-1" style="background: {{ tpl.default_accent }}"></div>
+                  </div>
+                  <div class="h-12 rounded-lg border border-indigo-500/40 bg-indigo-500/20"></div>
+                </div>
+              </div>
+              {% endif %}
+
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <span class="text-sm font-bold text-slate-900 leading-tight">{{ tpl.name }}</span>
+                <span class="tpl-check w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] flex items-center justify-center shrink-0">✓</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-2 flex-1">{{ tpl.description }}</p>
+              <a href="{{ url_for('doctor_website_template_demo', template_id=tpl.id) }}" target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] font-semibold text-indigo-600 hover:underline self-start" onclick="event.stopPropagation();">
+                View sample &nearr;
+              </a>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+
+        <!-- Accent Color -->
+        <div class="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-slate-700 block">Accent color</span>
+            <span class="text-[11px] text-slate-500">Used for buttons, badges, and highlights</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {% for preset in accent_presets %}
+            <button type="button" class="accent-preset w-7 h-7 rounded-full border-2 border-white shadow ring-1 ring-slate-200 hover:scale-110 transition"
+                    style="background: {{ preset.hex }}" title="{{ preset.name }}" data-hex="{{ preset.hex }}"></button>
+            {% endfor %}
+            <label class="inline-flex items-center gap-2 ml-2 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono text-slate-700 cursor-pointer">
+              <input type="color" id="accentColorInput" name="accent_color" value="{{ site.accent_color or '#0f766e' }}" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0">
+              <span id="accentHexLabel">{{ site.accent_color or '#0f766e' }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Tabbed Detail Form -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <h2 class="text-base font-bold text-slate-900">2. Enter your details</h2>
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
+            <button type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition" data-tab="tab-identity">Identity</button>
+            <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition" data-tab="tab-about">About &amp; Services</button>
+            <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition" data-tab="tab-contact">Contact &amp; Hours</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Identity & Hero -->
+        <div id="tab-identity" class="tab-panel space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="full_name">Full name <span class="text-rose-500">*</span></label>
+              <input class="field-input" id="full_name" name="full_name" type="text" required value="{{ site.full_name or '' }}" placeholder="Dr. Maya Patel">
+            </div>
+            <div>
+              <label class="field-label" for="credentials">Credentials / Degrees</label>
+              <input class="field-input" id="credentials" name="credentials" type="text" value="{{ site.credentials or '' }}" placeholder="MD, FACC, Board Certified">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="specialty">Primary specialty <span class="text-rose-500">*</span></label>
+              <input class="field-input" id="specialty" name="specialty" type="text" required value="{{ site.specialty or '' }}" placeholder="e.g. Cardiology, Pediatrics">
+            </div>
+            <div>
+              <label class="field-label" for="clinic_name">Clinic or practice name</label>
+              <input class="field-input" id="clinic_name" name="clinic_name" type="text" value="{{ site.clinic_name or '' }}" placeholder="Harborview Heart & Wellness">
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="tagline">Short headline / tagline</label>
+            <input class="field-input" id="tagline" name="tagline" type="text" maxlength="220" value="{{ site.tagline or '' }}" placeholder="Compassionate, evidence-based care tailored to every patient.">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="experience_years">Years of experience</label>
+              <input class="field-input" id="experience_years" name="experience_years" type="number" min="0" max="80" value="{{ site.experience_years if site.experience_years is not none else '' }}" placeholder="12">
+            </div>
+            <div>
+              <label class="field-label" for="languages">Languages spoken</label>
+              <input class="field-input" id="languages" name="languages" type="text" value="{{ site.languages or '' }}" placeholder="English, Spanish, Hindi">
+              <p class="field-hint">Separate with commas.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="photo_url">Profile photo URL</label>
+            <input class="field-input" id="photo_url" name="photo_url" type="url" value="{{ site.photo_url or '' }}" placeholder="https://example.com/doctor-portrait.jpg">
+            <p class="field-hint">Optional — leave blank to show a clean monogram portrait automatically.</p>
+          </div>
+
+          <div>
+            <label class="field-label" for="slug">Website URL link</label>
+            <div class="flex items-stretch rounded-xl border border-slate-200 overflow-hidden focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-100">
+              <span class="px-3 bg-slate-50 border-r border-slate-200 text-xs font-mono text-slate-500 flex items-center">/dr/</span>
+              <input id="slug" name="slug" type="text" value="{{ site.slug or '' }}" placeholder="dr-maya-patel" class="flex-1 px-3 py-2.5 text-sm font-mono text-slate-900 focus:outline-none">
+            </div>
+            <p class="field-hint">Letters, numbers, and hyphens only. Patients visit this link directly.</p>
+          </div>
+        </div>
+
+        <!-- TAB 2: About & Services -->
+        <div id="tab-about" class="tab-panel hidden space-y-4">
+          <div>
+            <label class="field-label" for="bio">About you / biography</label>
+            <textarea class="field-input" id="bio" name="bio" rows="4" placeholder="Share your background, clinical philosophy, and how you partner with patients...">{{ site.bio or '' }}</textarea>
+          </div>
+
+          <div>
+            <label class="field-label" for="services">Services offered</label>
+            <textarea class="field-input" id="services" name="services" rows="4" placeholder="Preventive Screening: Full checkup and risk assessment.&#10;Telehealth Follow-Up: Convenient video consultations.">{{ site.services or '' }}</textarea>
+            <p class="field-hint">One service per line. Use <strong>Title: Description</strong> for a clean card layout.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="education">Education &amp; training</label>
+              <textarea class="field-input" id="education" name="education" rows="3" placeholder="MD, Johns Hopkins University&#10;Residency, Massachusetts General">{{ site.education or '' }}</textarea>
+              <p class="field-hint">One item per line.</p>
+            </div>
+            <div>
+              <label class="field-label" for="certifications">Board certifications</label>
+              <textarea class="field-input" id="certifications" name="certifications" rows="3" placeholder="American Board of Internal Medicine&#10;Fellow, ACC">{{ site.certifications or '' }}</textarea>
+              <p class="field-hint">One item per line.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="conditions_treated">Conditions treated</label>
+              <input class="field-input" id="conditions_treated" name="conditions_treated" type="text" value="{{ site.conditions_treated or '' }}" placeholder="Hypertension, Diabetes, Asthma">
+              <p class="field-hint">Comma-separated tags.</p>
+            </div>
+            <div>
+              <label class="field-label" for="insurance_accepted">Insurance accepted</label>
+              <input class="field-input" id="insurance_accepted" name="insurance_accepted" type="text" value="{{ site.insurance_accepted or '' }}" placeholder="Aetna, BlueCross, Cigna, Medicare">
+              <p class="field-hint">Comma-separated list.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="testimonials">Patient testimonials (optional)</label>
+            <textarea class="field-input" id="testimonials" name="testimonials" rows="3" placeholder="Dr. Patel explained everything clearly and never rushed my visit. | Robert M.">{{ site.testimonials or '' }}</textarea>
+            <p class="field-hint">One per line formatted as <strong>Quote | Patient Name</strong>.</p>
+          </div>
+        </div>
+
+        <!-- TAB 3: Contact & Hours -->
+        <div id="tab-contact" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="phone">Clinic phone</label>
+              <input class="field-input" id="phone" name="phone" type="text" value="{{ site.phone or '' }}" placeholder="(415) 555-0194">
+            </div>
+            <div>
+              <label class="field-label" for="email">Public email</label>
+              <input class="field-input" id="email" name="email" type="email" value="{{ site.email or '' }}" placeholder="care@yourclinic.com">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="address">Street address</label>
+              <input class="field-input" id="address" name="address" type="text" value="{{ site.address or '' }}" placeholder="420 Bay Street, Suite 300">
+            </div>
+            <div>
+              <label class="field-label" for="city">City &amp; state</label>
+              <input class="field-input" id="city" name="city" type="text" value="{{ site.city or '' }}" placeholder="San Francisco, CA">
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="clinic_hours">Clinic hours</label>
+            <textarea class="field-input" id="clinic_hours" name="clinic_hours" rows="3" placeholder="Mon – Fri: 9:00 AM – 5:00 PM&#10;Saturday: 9:00 AM – 1:00 PM&#10;Sunday: Closed">{{ site.clinic_hours or '' }}</textarea>
+            <p class="field-hint">One row per line, e.g. <strong>Mon – Fri: 9:00 AM – 5:00 PM</strong>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="consultation_fee">Consultation fee</label>
+              <input class="field-input" id="consultation_fee" name="consultation_fee" type="text" value="{{ site.consultation_fee or '' }}" placeholder="$180">
+            </div>
+            <div>
+              <label class="field-label" for="booking_url">Online booking link</label>
+              <input class="field-input" id="booking_url" name="booking_url" type="text" value="{{ site.booking_url or '' }}" placeholder="https://calendly.com/... or /appointments">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label" for="social_linkedin">LinkedIn URL</label>
+              <input class="field-input" id="social_linkedin" name="social_linkedin" type="url" value="{{ site.social_linkedin or '' }}" placeholder="https://linkedin.com/in/...">
+            </div>
+            <div>
+              <label class="field-label" for="social_twitter">X / Twitter URL</label>
+              <input class="field-input" id="social_twitter" name="social_twitter" type="url" value="{{ site.social_twitter or '' }}" placeholder="https://x.com/...">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publish Bar -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" name="is_published" value="on" {% if site.is_published %}checked{% endif %}
+                 class="w-5 h-5 rounded accent-indigo-600">
+          <div>
+            <span class="block text-sm font-bold text-slate-900">Publish website publicly</span>
+            <span class="block text-xs text-slate-500">Uncheck to keep it as a private draft</span>
+          </div>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="refreshPreviewBtn"
+                  class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            Refresh Preview
+          </button>
+          <button type="submit"
+                  class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+            Save Website
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Right Column: Live Split Preview -->
+    <div class="xl:col-span-6 xl:sticky xl:top-24">
+      <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="previewUrlBar" class="ml-2 px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-500 truncate max-w-[260px]">
+              /dr/{{ site.slug or 'your-name' }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="vp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-mode="desktop">Desktop</button>
+            <button type="button" class="vp-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200" data-mode="mobile">Mobile</button>
+            <button type="button" id="openFullPreviewBtn" class="ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+              Full tab &nearr;
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-200/70 p-3">
+          <div id="previewFrameWrap" class="preview-frame-wrap bg-white rounded-xl overflow-hidden shadow-lg border border-slate-200">
+            <iframe name="livePreviewFrame" id="livePreviewFrame" title="Doctor Website Live Preview"
+                    class="w-full bg-white" style="height: 680px; border: 0;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const form = document.getElementById('websiteForm');
+  const previewUrl = "{{ url_for('doctor_website_preview') }}";
+  const saveUrl = "{{ url_for('doctor_website_builder') }}";
+  const slugInput = document.getElementById('slug');
+  const nameInput = document.getElementById('full_name');
+  const urlBar = document.getElementById('previewUrlBar');
+  const accentInput = document.getElementById('accentColorInput');
+  const accentLabel = document.getElementById('accentHexLabel');
+  let slugEditedManually = {{ 'true' if is_saved else 'false' }};
+  let previewTimer = null;
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('text-slate-600');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-slate-600');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(btn.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  // Slug helper
+  function slugify(str) {
+    return (str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  }
+  function updateUrlBar() {
+    urlBar.textContent = '/dr/' + (slugify(slugInput.value) || 'your-name');
+  }
+  slugInput.addEventListener('input', () => {
+    slugEditedManually = true;
+    updateUrlBar();
+  });
+  nameInput.addEventListener('input', () => {
+    if (!slugEditedManually) {
+      slugInput.value = slugify(nameInput.value);
+      updateUrlBar();
+    }
+  });
+
+  // Submit form to preview iframe without affecting saved DB record
+  function submitPreview(targetName) {
+    const prevAction = form.action;
+    const prevTarget = form.target;
+    const prevNoValidate = form.noValidate;
+    form.action = previewUrl;
+    form.target = targetName;
+    form.noValidate = true;
+    form.submit();
+    form.action = prevAction;
+    form.target = prevTarget;
+    form.noValidate = prevNoValidate;
+  }
+
+  function schedulePreview(delay = 450) {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => submitPreview('livePreviewFrame'), delay);
+  }
+
+  // Template switch -> update default accent & refresh preview immediately
+  document.querySelectorAll('.tpl-radio').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const defAccent = radio.dataset.defaultAccent;
+      if (defAccent) {
+        accentInput.value = defAccent;
+        accentLabel.textContent = defAccent;
+      }
+      schedulePreview(60);
+    });
+  });
+
+  // Accent color presets + picker
+  document.querySelectorAll('.accent-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      accentInput.value = btn.dataset.hex;
+      accentLabel.textContent = btn.dataset.hex;
+      schedulePreview(80);
+    });
+  });
+  accentInput.addEventListener('input', () => {
+    accentLabel.textContent = accentInput.value;
+    schedulePreview(220);
+  });
+
+  // Live debounced refresh on field edits
+  form.addEventListener('input', (e) => {
+    if (e.target === accentInput) return;
+    schedulePreview(550);
+  });
+
+  document.getElementById('refreshPreviewBtn').addEventListener('click', () => submitPreview('livePreviewFrame'));
+  document.getElementById('openFullPreviewBtn').addEventListener('click', () => submitPreview('_blank'));
+
+  // Viewport toggle
+  const frameWrap = document.getElementById('previewFrameWrap');
+  document.querySelectorAll('.vp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.vp-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('text-slate-600');
+      });
+      btn.classList.add('bg-slate-900', 'text-white');
+      btn.classList.remove('text-slate-600');
+      frameWrap.classList.toggle('mobile', btn.dataset.mode === 'mobile');
+    });
+  });
+
+  // Copy public link
+  const copyBtn = document.getElementById('copyUrlBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyBtn.dataset.url);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = orig, 1800);
+      } catch (err) {
+        prompt('Copy your website link:', copyBtn.dataset.url);
+      }
+    });
+  }
+
+  // Ensure form submits normally on Save
+  form.addEventListener('submit', () => {
+    form.action = saveUrl;
+    form.target = '_self';
+  });
+
+  // Initial live preview render
+  submitPreview('livePreviewFrame');
+})();
+</script>
+{% endblock %}

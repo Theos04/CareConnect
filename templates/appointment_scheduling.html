@@ -1,260 +1,438 @@
-<!-- appointment_scheduling.html -->
 {% extends "base.html" %}
-{% block title %}Appointment Scheduling | CareConnect EHR{% endblock %}
+{% block title %}Appointments | CareConnect{% endblock %}
 
 {% block content %}
-<style>
-  .scheduling-container {
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    gap: 24px;
-  }
+<section class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen">
+  <div class="max-w-7xl mx-auto space-y-8">
 
-  .booking-form {
-    background: var(--surface);
-    border-radius: 24px;
-    padding: 24px;
-  }
-
-  .calendar-container {
-    background: var(--surface);
-    border-radius: 24px;
-    padding: 24px;
-  }
-
-  .calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-  }
-
-  .calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 8px;
-  }
-
-  .calendar-day {
-    aspect-ratio: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: var(--background);
-  }
-
-  .calendar-day:hover {
-    background: var(--primary-glow);
-    transform: scale(1.05);
-  }
-
-  .calendar-day.selected {
-    background: var(--primary);
-    color: white;
-  }
-
-  .calendar-day.has-appointment {
-    border: 2px solid var(--primary);
-  }
-
-  .time-slots {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 24px;
-  }
-
-  .time-slot {
-    padding: 12px;
-    text-align: center;
-    background: var(--background);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .time-slot:hover {
-    background: var(--primary);
-    color: white;
-  }
-
-  .time-slot.booked {
-    opacity: 0.5;
-    cursor: not-allowed;
-    text-decoration: line-through;
-  }
-
-  .appointment-type {
-    margin: 20px 0;
-  }
-
-  .appointment-type label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-
-  .appointment-type input:checked + label {
-    border-color: var(--primary);
-    background: var(--primary-glow);
-  }
-</style>
-
-<div class="ehr-container">
-  <div class="clinical-header">
-    <div class="header-top">
-      <div class="patient-greeting">
-        <h1>Schedule an Appointment</h1>
-        <p>Book, reschedule, or manage your upcoming visits</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="scheduling-container">
-    <div class="booking-form">
-      <h3 style="margin-bottom: 20px;">Appointment Details</h3>
-      
-      <div class="appointment-type">
-        <h4 style="margin-bottom: 12px;">Appointment Type</h4>
-        <input type="radio" name="appointmentType" id="virtual" value="virtual" checked hidden>
-        <label for="virtual">
-          <span>📹</span>
-          <div>
-            <strong>Virtual Visit</strong>
-            <div style="font-size: 0.75rem; color: var(--text-tertiary);">Video consultation from anywhere</div>
-          </div>
-        </label>
-        
-        <input type="radio" name="appointmentType" id="inperson" value="inperson" hidden>
-        <label for="inperson">
-          <span>🏥</span>
-          <div>
-            <strong>In-Person Visit</strong>
-            <div style="font-size: 0.75rem; color: var(--text-tertiary);">At our clinic location</div>
-          </div>
-        </label>
-      </div>
-
+    <!-- Header -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
       <div>
-        <h4 style="margin-bottom: 12px;">Select Provider</h4>
-        <select id="providerSelect" class="chat-input" style="width: 100%;">
-          <option value="">Choose a provider</option>
-          <option value="1">Dr. Sarah Johnson - Primary Care</option>
-          <option value="2">Dr. Michael Chen - Cardiology</option>
-          <option value="3">Dr. Emily Rodriguez - Endocrinology</option>
-        </select>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          Care Coordination
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-slate-900">
+          {{ 'Patient Appointments' if user.role == 'Doctor' else 'Schedule an Appointment' }}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1">
+          {{ 'Manage upcoming consultations, launch telehealth rooms, and update visit status.' if user.role == 'Doctor' else 'Book virtual or in-person visits and manage your upcoming care schedule.' }}
+        </p>
       </div>
 
-      <div>
-        <h4 style="margin-bottom: 12px; margin-top: 20px;">Reason for Visit</h4>
-        <textarea class="chat-input" rows="3" placeholder="Describe your symptoms or reason for appointment..."></textarea>
+      <div class="grid grid-cols-2 gap-3 shrink-0">
+        <div class="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Upcoming</div>
+          <div class="text-2xl font-display font-black text-indigo-600 mt-0.5" id="upcomingCount">0</div>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Visits</div>
+          <div class="text-2xl font-display font-black text-slate-900 mt-0.5" id="totalApptsCount">0</div>
+        </div>
       </div>
-
-      <button class="action-button" style="width: 100%; margin-top: 24px;" onclick="confirmBooking()">
-        Confirm Appointment →
-      </button>
     </div>
 
-    <div class="calendar-container">
-      <div class="calendar-header">
-        <button class="action-button-outline" onclick="previousMonth()">←</button>
-        <h3 id="currentMonth">January 2024</h3>
-        <button class="action-button-outline" onclick="nextMonth()">→</button>
+    {% if user.role == 'Patient' %}
+    <!-- Patient Booking Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Booking Form -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-5">
+        <div class="pb-4 border-b border-slate-100">
+          <h2 class="text-lg font-bold text-slate-900">Appointment Details</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Choose visit format, provider, and reason</p>
+        </div>
+
+        <!-- Visit Type -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Visit Type</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="appointmentType" value="virtual" checked class="peer sr-only">
+              <div class="p-3.5 rounded-2xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 transition-all">
+                <div class="text-lg mb-1">📹</div>
+                <div class="text-sm font-bold text-slate-900">Virtual Visit</div>
+                <div class="text-[11px] text-slate-500">HD Video Consult</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="appointmentType" value="inperson" class="peer sr-only">
+              <div class="p-3.5 rounded-2xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 transition-all">
+                <div class="text-lg mb-1">🏥</div>
+                <div class="text-sm font-bold text-slate-900">In-Person</div>
+                <div class="text-[11px] text-slate-500">Clinic Location</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Provider Select -->
+        <div>
+          <label for="providerSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Select Provider *</label>
+          <select id="providerSelect" onchange="onProviderOrDateChange()"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Choose a doctor...</option>
+            {% for p in providers %}
+            <option value="{{ p.id }}">
+              {{ p.name }}{% if p.organization %} — {{ p.organization }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+          {% if not providers %}
+          <p class="text-xs text-amber-600 mt-1.5">No doctors are registered yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Reason -->
+        <div>
+          <label for="visitReason" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Reason for Visit</label>
+          <textarea id="visitReason" rows="3" placeholder="Describe your symptoms, follow-up, or questions..."
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+
+        <!-- Selected Summary -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-center justify-between">
+          <span>Selected slot:</span>
+          <strong id="selectedSummary" class="text-slate-900">Pick a date &amp; time →</strong>
+        </div>
+
+        <button type="button" id="confirmBtn" onclick="confirmBooking()"
+          class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+          Confirm Appointment →
+        </button>
       </div>
-      
-      <div class="calendar-grid" id="calendarGrid">
-        <!-- Calendar days rendered here -->
+
+      <!-- Right: Calendar & Time Slots -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="currentMonth" class="text-lg font-bold text-slate-900"></h2>
+            <p class="text-xs text-slate-500">Select a date to view available 30-minute slots</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="previousMonth()" aria-label="Previous month"
+              class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center justify-center font-bold transition-colors">←</button>
+            <button type="button" onclick="nextMonth()" aria-label="Next month"
+              class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center justify-center font-bold transition-colors">→</button>
+          </div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">
+              Available Times <span id="slotDateLabel" class="text-indigo-600 font-semibold"></span>
+            </h3>
+            <span class="text-[11px] text-slate-400">09:00 – 17:00</span>
+          </div>
+          <div id="timeSlots" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+        </div>
       </div>
-      
-      <div class="time-slots" id="timeSlots">
-        <!-- Available time slots -->
+
+    </div>
+    {% endif %}
+
+    <!-- Upcoming & Past Appointments List -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Your Visits</h2>
+          <p class="text-xs text-slate-500">Live schedule, telehealth rooms, and visit status</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <button type="button" onclick="setApptFilter('all')" id="apptFilter-all" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700">All</button>
+          <button type="button" onclick="setApptFilter('scheduled')" id="apptFilter-scheduled" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Scheduled</button>
+          <button type="button" onclick="setApptFilter('completed')" id="apptFilter-completed" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Completed</button>
+          <button type="button" onclick="setApptFilter('cancelled')" id="apptFilter-cancelled" class="px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100">Cancelled</button>
+        </div>
+      </div>
+
+      <div id="appointmentsList" class="space-y-3">
+        <div class="py-8 text-center text-sm text-slate-400">Loading appointments...</div>
       </div>
     </div>
+
   </div>
-</div>
+</section>
+
+<!-- Toast Container -->
+<div id="toastStack" class="fixed bottom-6 right-6 z-[90] space-y-2"></div>
 
 <script>
+  const CSRF_TOKEN = "{{ csrf_token() }}";
+  const USER_ROLE = "{{ user.role }}";
   let currentDate = new Date();
-  let selectedDate = null;
+  let selectedDateStr = toLocalDateStr(new Date());
+  let selectedTimeSlot = null;
+  let allAppointments = [];
+  let apptFilter = 'all';
+
+  function toLocalDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(message, type = 'success') {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = `px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center gap-2.5 bg-white ${type === 'error' ? 'border-rose-200 text-rose-700' : 'border-emerald-200 text-slate-800'}`;
+    el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${escapeHtml(message)}</span>`;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function updateSummaryLabel() {
+    const el = document.getElementById('selectedSummary');
+    if (!el) return;
+    el.textContent = selectedTimeSlot ? `${selectedDateStr} at ${selectedTimeSlot}` : `${selectedDateStr} (select a time)`;
+  }
 
   function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    if (!grid) return;
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
     const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDayOfWeek = firstDay.getDay();
-    
-    const calendarGrid = document.getElementById('calendarGrid');
-    calendarGrid.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-      .map(day => `<div style="text-align: center; font-weight: 600; color: var(--text-tertiary);">${day}</div>`).join('');
-    
-    for (let i = 0; i < startingDayOfWeek; i++) {
-      calendarGrid.innerHTML += '<div></div>';
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startDow = firstDay.getDay();
+    const todayStr = toLocalDateStr(new Date());
+
+    const apptDates = new Set(
+      allAppointments
+        .filter(a => a.status !== 'cancelled' && a.appointment_date)
+        .map(a => a.appointment_date.slice(0, 10))
+    );
+
+    let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      .map(d => `<div class="text-center text-[11px] font-bold uppercase text-slate-400 py-1">${d}</div>`)
+      .join('');
+
+    for (let i = 0; i < startDow; i++) {
+      html += '<div></div>';
     }
-    
+
     for (let day = 1; day <= daysInMonth; day++) {
-      const isSelected = selectedDate?.getDate() === day && 
-                        selectedDate?.getMonth() === month && 
-                        selectedDate?.getFullYear() === year;
-      calendarGrid.innerHTML += `
-        <div class="calendar-day ${isSelected ? 'selected' : ''}" onclick="selectDate(${year}, ${month}, ${day})">
-          ${day}
-        </div>
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const isSelected = selectedDateStr === dateStr;
+      const isPast = dateStr < todayStr;
+      const hasAppt = apptDates.has(dateStr);
+      let cls = 'bg-slate-50 text-slate-800 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer';
+      if (isPast) cls = 'bg-slate-50/50 text-slate-300 cursor-not-allowed';
+      if (isSelected) cls = 'bg-indigo-600 text-white shadow-sm cursor-pointer';
+
+      html += `
+        <button type="button" ${isPast ? 'disabled' : `onclick="selectDate('${dateStr}')"`}
+          class="relative aspect-square rounded-xl flex flex-col items-center justify-center text-sm font-bold transition-all ${cls}">
+          <span>${day}</span>
+          ${hasAppt ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-indigo-500'}"></span>` : ''}
+        </button>
       `;
     }
-    
-    document.getElementById('currentMonth').textContent = 
+
+    grid.innerHTML = html;
+    document.getElementById('currentMonth').textContent =
       currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
   }
 
-  function selectDate(year, month, day) {
-    selectedDate = new Date(year, month, day);
+  function previousMonth() {
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
     renderCalendar();
-    loadTimeSlots(selectedDate);
   }
 
-  async function loadTimeSlots(date) {
-    const response = await fetch(`/api/appointments/slots?date=${date.toISOString()}`);
-    const slots = await response.json();
+  function nextMonth() {
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+    renderCalendar();
+  }
+
+  function selectDate(dateStr) {
+    selectedDateStr = dateStr;
+    selectedTimeSlot = null;
+    updateSummaryLabel();
+    renderCalendar();
+    loadTimeSlots();
+  }
+
+  function onProviderOrDateChange() {
+    selectedTimeSlot = null;
+    updateSummaryLabel();
+    loadTimeSlots();
+  }
+
+  async function loadTimeSlots() {
     const container = document.getElementById('timeSlots');
-    container.innerHTML = slots.map(slot => `
-      <div class="time-slot ${slot.booked ? 'booked' : ''}" onclick="${!slot.booked ? `selectTimeSlot('${slot.time}')` : ''}">
-        ${slot.time}
-      </div>
-    `).join('');
+    if (!container) return;
+    document.getElementById('slotDateLabel').textContent = `· ${selectedDateStr}`;
+    const providerId = document.getElementById('providerSelect')?.value || '';
+    const qs = new URLSearchParams({ date: selectedDateStr });
+    if (providerId) qs.set('provider_id', providerId);
+
+    const res = await fetch(`/api/appointments/slots?${qs.toString()}`);
+    if (!res.ok) return;
+    const slots = await res.json();
+
+    container.innerHTML = slots.map(slot => {
+      const isSel = selectedTimeSlot === slot.time;
+      if (slot.booked) {
+        return `<div class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold text-center line-through cursor-not-allowed">${slot.time}</div>`;
+      }
+      return `
+        <button type="button" onclick="selectTimeSlot('${slot.time}')"
+          class="py-2.5 px-2 rounded-xl border text-xs font-bold text-center transition-all ${isSel ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}">
+          ${slot.time}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function selectTimeSlot(timeStr) {
+    selectedTimeSlot = timeStr;
+    updateSummaryLabel();
+    loadTimeSlots();
   }
 
   async function confirmBooking() {
-    const appointmentData = {
-      date: selectedDate,
-      time: selectedTimeSlot,
-      type: document.querySelector('input[name="appointmentType"]:checked').value,
-      providerId: document.getElementById('providerSelect').value,
-      reason: document.querySelector('textarea').value
-    };
-    
-    const response = await fetch('/api/appointments/book', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(appointmentData)
-    });
-    
-    if (response.ok) {
-      showNotification('Appointment booked successfully!', 'success');
-      // Redirect to calendar view
+    const providerId = document.getElementById('providerSelect').value;
+    const type = document.querySelector('input[name="appointmentType"]:checked').value;
+    const reason = document.getElementById('visitReason').value.trim();
+
+    if (!providerId) {
+      showToast('Please select a provider.', 'error');
+      return;
     }
+    if (!selectedDateStr || !selectedTimeSlot) {
+      showToast('Please select a date and time slot.', 'error');
+      return;
+    }
+
+    const res = await fetch('/api/appointments/book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+      body: JSON.stringify({ providerId, date: selectedDateStr, time: selectedTimeSlot, type, reason })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || 'Could not book appointment.', 'error');
+      return;
+    }
+
+    showToast('Appointment booked successfully!');
+    selectedTimeSlot = null;
+    document.getElementById('visitReason').value = '';
+    updateSummaryLabel();
+    await Promise.all([loadAppointments(), loadTimeSlots()]);
   }
 
-  renderCalendar();
+  function setApptFilter(next) {
+    apptFilter = next;
+    ['all', 'scheduled', 'completed', 'cancelled'].forEach(k => {
+      const btn = document.getElementById(`apptFilter-${k}`);
+      if (btn) {
+        btn.className = k === next
+          ? 'px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700'
+          : 'px-3 py-1.5 rounded-lg text-slate-500 hover:bg-slate-100';
+      }
+    });
+    renderAppointments();
+  }
+
+  async function loadAppointments() {
+    const res = await fetch('/api/appointments');
+    if (!res.ok) return;
+    allAppointments = await res.json();
+    const upcoming = allAppointments.filter(a => a.status === 'scheduled').length;
+    document.getElementById('upcomingCount').textContent = upcoming;
+    document.getElementById('totalApptsCount').textContent = allAppointments.length;
+    renderAppointments();
+    renderCalendar();
+  }
+
+  function renderAppointments() {
+    const list = document.getElementById('appointmentsList');
+    const filtered = allAppointments.filter(a => apptFilter === 'all' || a.status === apptFilter);
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="py-8 text-center text-sm text-slate-400">No appointments match this filter.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(a => {
+      const dt = a.appointment_date ? new Date(a.appointment_date) : null;
+      const dateLabel = dt ? dt.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      const timeLabel = dt ? dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      const peerLabel = USER_ROLE === 'Doctor' ? (a.patient_name || 'Patient') : (a.provider_name || 'Provider');
+      const statusColors = {
+        scheduled: 'bg-indigo-50 text-indigo-700',
+        completed: 'bg-emerald-50 text-emerald-700',
+        cancelled: 'bg-rose-50 text-rose-700',
+        'no-show': 'bg-amber-50 text-amber-700',
+      };
+      const badgeCls = statusColors[a.status] || 'bg-slate-100 text-slate-700';
+
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(peerLabel)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${badgeCls}">${escapeHtml(a.status)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
+                ${a.appt_type === 'virtual' ? '📹 Virtual' : '🏥 In-Person'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-500">
+              <strong>${escapeHtml(dateLabel)}</strong> at <strong>${escapeHtml(timeLabel)}</strong>
+              ${a.reason ? ` · ${escapeHtml(a.reason)}` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${a.status === 'scheduled' && a.appt_type === 'virtual' && a.video_room_id ? `
+              <a href="/telehealth/${encodeURIComponent(a.video_room_id)}" target="_blank" rel="noopener"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+                Join Video
+              </a>` : ''}
+            ${USER_ROLE === 'Doctor' && a.status === 'scheduled' ? `
+              <button type="button" onclick="updateApptStatus(${a.id}, 'completed')"
+                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                Complete
+              </button>` : ''}
+            ${a.status === 'scheduled' ? `
+              <button type="button" onclick="updateApptStatus(${a.id}, 'cancelled')"
+                class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-semibold transition-colors">
+                Cancel
+              </button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function updateApptStatus(apptId, status) {
+    const res = await fetch(`/api/appointments/${apptId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+      body: JSON.stringify({ status })
+    });
+    if (!res.ok) {
+      showToast('Could not update appointment.', 'error');
+      return;
+    }
+    showToast(`Appointment marked as ${status}.`);
+    await Promise.all([loadAppointments(), loadTimeSlots()]);
+  }
+
+  updateSummaryLabel();
+  loadAppointments();
+  loadTimeSlots();
 </script>
 {% endblock %}
