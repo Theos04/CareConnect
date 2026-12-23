@@ -102,6 +102,7 @@
   }
 
   .tab-btn {
+    flex-shrink: 0;
     padding: 10px 20px;
     border-radius: 10px;
     font-size: 0.875rem;
@@ -193,6 +194,7 @@
   /* Data Table */
   .data-table-wrapper {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .data-table {
@@ -312,6 +314,261 @@
     opacity: 0.8;
   }
   .empty-state h3 { font-size: 1.125rem; color: var(--text-primary); margin-bottom: 8px; }
+
+  /* Row action groups */
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .patient-vitals-mini { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vital-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .patient-labs-mini { display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; }
+  .patient-labs-mini .ready-count { color: #166534; font-weight: 700; }
+  .patient-labs-mini .pending-count { color: #92400e; }
+  .muted-text { color: var(--text-tertiary); font-size: 0.75rem; }
+
+  .header-actions .btn-add-patient {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .header-actions .btn-add-patient:hover { background: #059669; }
+
+  .patient-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .patient-modal-overlay.open { display: flex; }
+  .patient-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+  }
+  .patient-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .patient-modal-head h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .patient-modal-head p { font-size: 0.8125rem; color: var(--text-secondary); }
+  .modal-close {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--background); color: var(--text-secondary); font-size: 1.25rem; line-height: 1;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .modal-close:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+  .patient-field { margin-bottom: 14px; }
+  .patient-field label {
+    display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary);
+  }
+  .patient-field input {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--background); font-size: 0.875rem; color: var(--text-primary); font-family: inherit;
+  }
+  .patient-field input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px var(--primary-glow); }
+  .patient-form-msg {
+    display: none; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px;
+    font-size: 0.8125rem; line-height: 1.4;
+  }
+  .patient-form-msg.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .patient-success {
+    margin-bottom: 14px; padding: 14px; border-radius: 12px; background: #ecfdf5;
+    border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8125rem;
+  }
+  .patient-success strong { display: block; margin-bottom: 4px; font-size: 0.875rem; }
+  .patient-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .patient-modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .patient-modal-actions .modal-cancel {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+    color: var(--text-secondary); font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  }
+  .patient-modal-actions .btn-primary { flex: 1; text-align: center; cursor: pointer; border: none; }
+  .patient-modal-actions .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .ehr-container {
+      padding: 16px;
+    }
+
+    .workspace-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 24px 20px;
+      border-radius: 20px;
+    }
+
+    .header-content h1 {
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .header-actions .btn-primary {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .header-actions .btn-add-patient {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .workspace-tabs {
+      padding: 6px;
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      font-size: 0.8125rem;
+    }
+
+    .board-toolbar {
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .toolbar-search {
+      width: 100%;
+    }
+
+    .data-table {
+      min-width: 680px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .workspace-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow-x: visible;
+    }
+
+    .tab-btn {
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      padding: 10px 8px;
+      gap: 6px;
+    }
+
+    .tab-badge {
+      padding: 1px 6px;
+    }
+
+    /* Turn each table row into a readable card on small screens */
+    .data-table-wrapper {
+      overflow-x: visible;
+    }
+
+    .data-table {
+      min-width: 0;
+      display: block;
+    }
+
+    .data-table thead {
+      display: none;
+    }
+
+    .data-table tbody {
+      display: block;
+    }
+
+    .data-table tr {
+      display: block;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table tbody tr:hover {
+      background-color: transparent;
+    }
+
+    .data-table td {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 5px 0;
+      border: none;
+      font-size: 0.8125rem;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .data-table td::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      text-align: left;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding-top: 2px;
+    }
+
+    .data-table td[colspan] {
+      display: block;
+      padding: 0;
+    }
+
+    .data-table td[colspan]::before {
+      content: none;
+    }
+
+    .data-table td .row-actions {
+      justify-content: flex-end;
+    }
+
+    .patient-vitals-mini { justify-content: flex-end; }
+    .patient-labs-mini { align-items: flex-end; }
+
+    .data-table .empty-state {
+      padding: 28px 10px;
+    }
+  }
   
 </style>
 
@@ -325,8 +582,9 @@
         <p>Master Data Grid for Dr. {{ user.name }}</p>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn-add-patient" onclick="openPatientModal()">+ Add Patient</button>
         <a href="{{ url_for('doctor_prescriptions') }}" class="btn-primary">+ New Prescription</a>
-        <a href="{{ url_for('queue_dashboard') }}" class="btn-primary" style="background: var(--surface); color: var(--primary);">Live Queue</a>
+        <a href="{{ url_for('queue_dashboard') }}" class="btn-primary" style="background: var(--surface) !important; color: var(--primary) !important; border: 1px solid var(--border); text-shadow: none; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06), 0 10px 20px -14px rgba(15, 23, 42, 0.3);">Live Queue</a>
       </div>
     </div>
 
@@ -334,6 +592,9 @@
     <div class="workspace-tabs" id="workspaceTabs">
       <button class="tab-btn active" data-target="appointments">
         🗓️ Appointments <span class="tab-badge">{{ appointments|length }}</span>
+      </button>
+      <button class="tab-btn" data-target="patients">
+        👥 Patients <span class="tab-badge" id="workspacePatientCount">{{ patients|length }}</span>
       </button>
       <button class="tab-btn" data-target="lab_orders">
         🧪 Lab Requisitions <span class="tab-badge">{{ lab_orders|length }}</span>
@@ -367,11 +628,11 @@
           <tbody>
             {% for appt in appointments %}
             <tr>
-              <td style="font-family: monospace; color: var(--text-tertiary);">#APT-{{ appt.id }}</td>
-              <td class="td-highlight">{{ appt.patient.name if appt.patient else 'Unknown' }}</td>
-              <td>{{ appt.appointment_date.strftime('%b %d, %Y - %I:%M %p') }}</td>
-              <td style="text-transform: capitalize;">{{ appt.appt_type }}</td>
-              <td>
+              <td data-label="ID" style="font-family: monospace; color: var(--text-tertiary);">#APT-{{ appt.id }}</td>
+              <td data-label="Patient" class="td-highlight">{{ appt.patient.name if appt.patient else 'Unknown' }}</td>
+              <td data-label="Date & Time">{{ appt.appointment_date.strftime('%b %d, %Y - %I:%M %p') }}</td>
+              <td data-label="Type" style="text-transform: capitalize;">{{ appt.appt_type }}</td>
+              <td data-label="Status">
                 <span class="status-badge 
                   {% if appt.status == 'completed' %}status-completed
                   {% elif appt.status == 'cancelled' %}status-cancelled
@@ -379,8 +640,10 @@
                   <span class="status-dot"></span> {{ appt.status }}
                 </span>
               </td>
-              <td>
-                <button class="btn-action">View Chart</button>
+              <td data-label="Actions">
+                <div class="row-actions">
+                  <a class="btn-action" href="{{ url_for('doctor_prescriptions', patient_id=appt.patient_id) if appt.patient else url_for('doctor_prescriptions') }}">Write Rx</a>
+                </div>
               </td>
             </tr>
             {% else %}
@@ -390,6 +653,93 @@
                   <div class="empty-icon">🗓️</div>
                   <h3>No Appointments</h3>
                   <p class="text-gray-500">Your appointment registry is currently empty.</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Patients Board -->
+    <div id="patients" class="data-board">
+      <div class="board-toolbar">
+        <div>
+          <h3 class="font-semibold text-gray-800">Patient Directory</h3>
+          <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px;">Open any patient's complete dashboard for vitals, lab reports, prescriptions, notes, and visits.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <div class="toolbar-search">
+            <span style="position: absolute; left: 12px; top: 8px; font-size: 0.8rem; opacity: 0.5;">🔍</span>
+            <input type="text" id="patientSearch" placeholder="Search patients..." oninput="filterPatients()">
+          </div>
+          <button type="button" class="btn-primary" onclick="openPatientModal()" style="background: var(--success); border: none; cursor: pointer; white-space: nowrap;">+ Add Patient</button>
+        </div>
+      </div>
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Patient Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Latest Vitals</th>
+              <th>Lab Reports</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patientsBody">
+            {% for p in patients %}
+            {% set lv = p.latest_vitals or {} %}
+            <tr data-patient-id="{{ p.id }}" data-patient-name="{{ p.name|lower }}" data-patient-email="{{ p.email|lower }}" data-patient-phone="{{ p.phone or '' }}">
+              <td data-label="Patient ID" style="font-family: monospace; color: var(--text-tertiary);">#PT-{{ p.id }}</td>
+              <td data-label="Patient Name" class="td-highlight">{{ p.name }}</td>
+              <td data-label="Email">{{ p.email }}</td>
+              <td data-label="Phone">{{ p.phone or '—' }}</td>
+              <td data-label="Latest Vitals">
+                {% if lv.bp or lv.hr or lv.temp or lv.spo2 or lv.weight or lv.height or lv.bmi %}
+                <div class="patient-vitals-mini">
+                  {% if lv.bp %}<span class="vital-pill">BP {{ lv.bp }}</span>{% endif %}
+                  {% if lv.hr %}<span class="vital-pill">HR {{ lv.hr }}</span>{% endif %}
+                  {% if lv.temp %}<span class="vital-pill">Temp {{ lv.temp }}</span>{% endif %}
+                  {% if lv.spo2 %}<span class="vital-pill">SpO2 {{ lv.spo2 }}%</span>{% endif %}
+                  {% if lv.bmi %}<span class="vital-pill">BMI {{ lv.bmi }}</span>{% elif lv.weight %}<span class="vital-pill">Wt {{ lv.weight }} kg</span>{% endif %}
+                </div>
+                {% else %}
+                <span class="muted-text">No vitals recorded</span>
+                {% endif %}
+              </td>
+              <td data-label="Lab Reports">
+                {% if p.lab_total %}
+                <div class="patient-labs-mini">
+                  <span class="ready-count">{{ p.lab_ready }} ready</span>
+                  <span class="pending-count">{{ p.lab_total - p.lab_ready }} pending / other</span>
+                </div>
+                {% else %}
+                <span class="muted-text">No lab reports</span>
+                {% endif %}
+              </td>
+              <td data-label="Actions">
+                <div class="row-actions">
+                  <a class="btn-action" href="{{ url_for('patient_dashboard', patient_id=p.id) }}" style="background: var(--primary); color: #fff; border-color: var(--primary);">Dashboard</a>
+                  <a class="btn-action" href="{{ url_for('doctor_prescriptions', patient_id=p.id) }}">Write Rx</a>
+                  <button type="button" class="btn-action" data-email="{{ p.email }}" onclick="copyPatientEmail(this)">Copy Email</button>
+                  {% if p.phone %}<a class="btn-action" href="tel:{{ p.phone }}">Call</a>{% endif %}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr class="patients-empty-row">
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon">👥</div>
+                  <h3>No Patients Yet</h3>
+                  <p class="text-gray-500">Add your first patient to start issuing prescriptions.</p>
+                  <div style="margin-top: 16px;">
+                    <button type="button" class="btn-primary" onclick="openPatientModal()" style="background: var(--success); border: none; cursor: pointer;">+ Add Your First Patient</button>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -424,13 +774,13 @@
           <tbody>
             {% for lab in lab_orders %}
             <tr>
-              <td style="font-family: monospace; color: var(--text-tertiary);">{{ lab.order_ref }}</td>
-              <td class="td-highlight">{{ lab.patient_name }}</td>
-              <td>{{ lab.test }}</td>
-              <td>
+              <td data-label="Ref ID" style="font-family: monospace; color: var(--text-tertiary);">{{ lab.order_ref }}</td>
+              <td data-label="Patient" class="td-highlight">{{ lab.patient_name }}</td>
+              <td data-label="Test" >{{ lab.test }}</td>
+              <td data-label="Priority">
                 {% if lab.priority == 'Urgent' %}<span style="color: var(--danger); font-weight: 600;">🔴 Urgent</span>{% else %}Routine{% endif %}
               </td>
-              <td>
+              <td data-label="Status">
                 <span class="status-badge 
                   {% if lab.status == 'Completed' %}status-completed
                   {% elif lab.status == 'Cancelled' %}status-cancelled
@@ -438,9 +788,11 @@
                   <span class="status-dot"></span> {{ lab.status }}
                 </span>
               </td>
-              <td>{{ lab.ordered_at.strftime('%b %d, %Y') }}</td>
-              <td>
-                <button class="btn-action">Manage</button>
+              <td data-label="Ordered">{{ lab.ordered_at.strftime('%b %d, %Y') }}</td>
+              <td data-label="Actions">
+                <div class="row-actions">
+                  <a class="btn-action" href="{{ url_for('doctor_prescriptions', patient_name=lab.patient_name) }}">Write Rx</a>
+                </div>
               </td>
             </tr>
             {% else %}
@@ -484,11 +836,11 @@
           <tbody>
             {% for rx in prescriptions %}
             <tr>
-              <td style="font-family: monospace; color: var(--text-tertiary);">#RX-{{ rx.id }}</td>
-              <td class="td-highlight">{{ rx.patient_name }}</td>
-              <td style="font-weight: 500;">{{ rx.medication }}</td>
-              <td>{{ rx.dosage }}</td>
-              <td>
+              <td data-label="Rx ID" style="font-family: monospace; color: var(--text-tertiary);">#RX-{{ rx.id }}</td>
+              <td data-label="Patient" class="td-highlight">{{ rx.patient_name }}</td>
+              <td data-label="Medication" style="font-weight: 500;">{{ rx.medication }}</td>
+              <td data-label="Dosage">{{ rx.dosage }}</td>
+              <td data-label="Status">
                 <span class="status-badge 
                   {% if rx.status == 'Filled' or rx.status == 'Completed' %}status-completed
                   {% elif rx.status == 'Cancelled' %}status-cancelled
@@ -497,9 +849,11 @@
                   <span class="status-dot"></span> {{ rx.status }}
                 </span>
               </td>
-              <td>{{ rx.created_at.strftime('%b %d, %Y') }}</td>
-              <td>
-                <button class="btn-action">Update</button>
+              <td data-label="Date">{{ rx.created_at.strftime('%b %d, %Y') }}</td>
+              <td data-label="Actions">
+                <div class="row-actions">
+                  <a class="btn-action" href="{{ url_for('doctor_prescriptions', patient_name=rx.patient_name, patient_email=rx.patient_email or '') }}">Re-prescribe</a>
+                </div>
               </td>
             </tr>
             {% else %}
@@ -521,23 +875,291 @@
   </div>
 </section>
 
+<!-- Quick Add Patient Modal -->
+<div id="patientModalOverlay" class="patient-modal-overlay" onclick="if (event.target === this) closePatientModal()" aria-hidden="true">
+  <div class="patient-modal" role="dialog" aria-modal="true" aria-labelledby="wsPatientModalTitle">
+    <div class="patient-modal-head">
+      <div>
+        <h3 id="wsPatientModalTitle">Add New Patient</h3>
+        <p>Save a patient to the directory and prescribe immediately.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closePatientModal()" aria-label="Close">&times;</button>
+    </div>
+    <form id="wsPatientForm" onsubmit="submitWorkspacePatient(event)" autocomplete="off">
+      <div class="patient-field">
+        <label for="wsPatientName">Patient full name *</label>
+        <input id="wsPatientName" name="name" type="text" placeholder="e.g. Priya Nair" required minlength="2" maxlength="100">
+      </div>
+      <div class="patient-field">
+        <label for="wsPatientEmail">Email address *</label>
+        <input id="wsPatientEmail" name="email" type="email" placeholder="patient@example.com" required maxlength="120">
+      </div>
+      <div class="patient-field">
+        <label for="wsPatientPhone">Phone number *</label>
+        <input id="wsPatientPhone" name="phone" type="tel" placeholder="+1 555 000 0000" required minlength="7" maxlength="30">
+      </div>
+      <div id="wsPatientMsg" class="patient-form-msg" role="alert"></div>
+      <div id="wsPatientSuccess" class="patient-success" style="display: none;">
+        <strong id="wsPatientSuccessTitle">Patient saved</strong>
+        <span id="wsPatientSuccessText"></span>
+        <div class="patient-success-actions">
+          <a id="wsPatientRxLink" href="{{ url_for('doctor_prescriptions') }}" class="btn-primary" style="display: inline-block; padding: 9px 14px; font-size: 0.8125rem;">✍️ Write Prescription</a>
+          <button type="button" class="btn-action" onclick="openPatientModal()">+ Add Another</button>
+        </div>
+      </div>
+      <div id="wsPatientActions" class="patient-modal-actions">
+        <button type="button" class="modal-cancel" onclick="closePatientModal()">Cancel</button>
+        <button type="submit" id="wsPatientSubmit" class="btn-primary">Save Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
+  const WS_PATIENT_CSRF = '{{ csrf_token() }}';
+  const WS_RX_BASE_URL = {{ url_for('doctor_prescriptions')|tojson }};
+  const WS_DASHBOARD_BASE_URL = {{ url_for('patient_dashboard', patient_id=0)|tojson }};
+
+  function resetPatientModal() {
+    document.getElementById('wsPatientForm').reset();
+    const msg = document.getElementById('wsPatientMsg');
+    msg.className = 'patient-form-msg';
+    msg.textContent = '';
+    document.getElementById('wsPatientSuccess').style.display = 'none';
+    document.getElementById('wsPatientActions').style.display = 'flex';
+    document.querySelectorAll('#wsPatientForm .patient-field').forEach(f => { f.style.display = 'block'; });
+  }
+
+  function openPatientModal() {
+    resetPatientModal();
+    const overlay = document.getElementById('patientModalOverlay');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => document.getElementById('wsPatientName').focus(), 50);
+  }
+
+  function closePatientModal() {
+    const overlay = document.getElementById('patientModalOverlay');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function appendPatientRow(pd) {
+    const tbody = document.getElementById('patientsBody');
+    const existing = tbody.querySelector(`tr[data-patient-id="${pd.id}"]`);
+    if (existing) return existing;
+
+    const emptyRow = tbody.querySelector('.patients-empty-row');
+    if (emptyRow) emptyRow.remove();
+
+    const tr = document.createElement('tr');
+    tr.dataset.patientId = pd.id;
+    tr.dataset.patientName = (pd.name || '').toLowerCase();
+    tr.dataset.patientEmail = (pd.email || '').toLowerCase();
+    tr.dataset.patientPhone = pd.phone || '';
+
+    const idTd = document.createElement('td');
+    idTd.dataset.label = 'Patient ID';
+    idTd.style.cssText = 'font-family: monospace; color: var(--text-tertiary);';
+    idTd.textContent = `#PT-${pd.id}`;
+
+    const nameTd = document.createElement('td');
+    nameTd.dataset.label = 'Patient Name';
+    nameTd.className = 'td-highlight';
+    nameTd.textContent = pd.name;
+
+    const emailTd = document.createElement('td');
+    emailTd.dataset.label = 'Email';
+    emailTd.textContent = pd.email;
+
+    const phoneTd = document.createElement('td');
+    phoneTd.dataset.label = 'Phone';
+    phoneTd.textContent = pd.phone || '—';
+
+    const vitalsTd = document.createElement('td');
+    vitalsTd.dataset.label = 'Latest Vitals';
+    const vitalsEmpty = document.createElement('span');
+    vitalsEmpty.className = 'muted-text';
+    vitalsEmpty.textContent = 'No vitals recorded';
+    vitalsTd.appendChild(vitalsEmpty);
+
+    const labsTd = document.createElement('td');
+    labsTd.dataset.label = 'Lab Reports';
+    const labsEmpty = document.createElement('span');
+    labsEmpty.className = 'muted-text';
+    labsEmpty.textContent = 'No lab reports';
+    labsTd.appendChild(labsEmpty);
+
+    const actionTd = document.createElement('td');
+    actionTd.dataset.label = 'Actions';
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    const dashboardLink = document.createElement('a');
+    dashboardLink.className = 'btn-action';
+    dashboardLink.href = WS_DASHBOARD_BASE_URL.replace('/0/', `/${encodeURIComponent(pd.id)}/`);
+    dashboardLink.textContent = 'Dashboard';
+    dashboardLink.style.cssText = 'background: var(--primary); color: #fff; border-color: var(--primary);';
+
+    const rxLink = document.createElement('a');
+    rxLink.className = 'btn-action';
+    rxLink.href = `${WS_RX_BASE_URL}?patient_id=${encodeURIComponent(pd.id)}`;
+    rxLink.textContent = 'Write Rx';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn-action';
+    copyBtn.dataset.email = pd.email;
+    copyBtn.textContent = 'Copy Email';
+    copyBtn.addEventListener('click', function () { copyPatientEmail(this); });
+
+    actions.append(dashboardLink, rxLink, copyBtn);
+    if (pd.phone) {
+      const callLink = document.createElement('a');
+      callLink.className = 'btn-action';
+      callLink.href = `tel:${pd.phone}`;
+      callLink.textContent = 'Call';
+      actions.appendChild(callLink);
+    }
+
+    actionTd.appendChild(actions);
+    tr.append(idTd, nameTd, emailTd, phoneTd, vitalsTd, labsTd, actionTd);
+    tbody.appendChild(tr);
+    return tr;
+  }
+
+  async function submitWorkspacePatient(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('wsPatientName');
+    const emailEl = document.getElementById('wsPatientEmail');
+    const phoneEl = document.getElementById('wsPatientPhone');
+    const btn = document.getElementById('wsPatientSubmit');
+    const msg = document.getElementById('wsPatientMsg');
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const phone = phoneEl.value.trim();
+
+    msg.className = 'patient-form-msg';
+    msg.textContent = '';
+
+    if (name.length < 2) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter the patient\'s full name.';
+      nameEl.focus();
+      return;
+    }
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter a valid patient email address.';
+      emailEl.focus();
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!/^[+()\-.\s\d]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter a valid phone number (7–15 digits).';
+      phoneEl.focus();
+      return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const res = await fetch('/api/clinic/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': WS_PATIENT_CSRF },
+        body: JSON.stringify({ name, email, phone })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.className = 'patient-form-msg error';
+        msg.textContent = data.error || 'Could not add patient. Please try again.';
+        return;
+      }
+
+      const pd = data.patient;
+      appendPatientRow(pd);
+      const countEl = document.getElementById('workspacePatientCount');
+      countEl.textContent = document.querySelectorAll('#patientsBody tr[data-patient-id]').length;
+      document.getElementById('patientSearch').value = '';
+      filterPatients();
+
+      document.getElementById('wsPatientSuccessTitle').textContent =
+        data.existing ? 'Patient already in directory' : 'Patient added successfully';
+      document.getElementById('wsPatientSuccessText').textContent =
+        data.message || `${pd.name} (${pd.email}) is ready for prescriptions.`;
+      document.getElementById('wsPatientRxLink').href = `${WS_RX_BASE_URL}?patient_id=${encodeURIComponent(pd.id)}`;
+      document.getElementById('wsPatientSuccess').style.display = 'block';
+      document.getElementById('wsPatientActions').style.display = 'none';
+      document.querySelectorAll('#wsPatientForm .patient-field').forEach(f => { f.style.display = 'none'; });
+    } catch (err) {
+      console.error(err);
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Network error while adding patient. Please try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+
+  function filterPatients() {
+    const term = (document.getElementById('patientSearch')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('#patientsBody tr[data-patient-id]').forEach(row => {
+      const haystack = `${row.dataset.patientName || ''} ${row.dataset.patientEmail || ''} ${row.dataset.patientPhone || ''}`;
+      row.style.display = !term || haystack.includes(term) ? '' : 'none';
+    });
+  }
+
+  async function copyPatientEmail(btn) {
+    const email = btn.dataset.email || '';
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = email;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    } catch (err) {
+      window.prompt('Copy patient email:', email);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePatientModal();
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     const tabs = document.querySelectorAll('.tab-btn');
     const boards = document.querySelectorAll('.data-board');
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        // Remove active class from all
-        tabs.forEach(t => t.classList.remove('active'));
-        boards.forEach(b => b.classList.remove('active'));
+    function activateTab(tab) {
+      tabs.forEach(t => t.classList.remove('active'));
+      boards.forEach(b => b.classList.remove('active'));
+      tab.classList.add('active');
+      const targetId = tab.getAttribute('data-target');
+      document.getElementById(targetId).classList.add('active');
+    }
 
-        // Add active class to clicked tab and corresponding board
-        tab.classList.add('active');
-        const targetId = tab.getAttribute('data-target');
-        document.getElementById(targetId).classList.add('active');
-      });
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => activateTab(tab));
     });
+
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab) {
+      const target = document.querySelector(`.tab-btn[data-target="${requestedTab}"]`);
+      if (target) activateTab(target);
+    }
   });
 </script>
 {% endblock %}

@@ -3,97 +3,97 @@
 
 {% block content %}
 <!-- ==================== ELITE HERO SECTION ==================== -->
-<section class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden snap-section">
+<section class="relative min-h-screen flex items-center pt-28 sm:pt-32 pb-16 sm:pb-20 overflow-hidden snap-section bg-gradient-to-br from-slate-50 via-white to-indigo-50">
   <!-- Enhanced Branding Elements -->
   <div
-    class="absolute -top-20 -right-20 w-[650px] h-[650px] bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent rounded-full blur-[130px] branding-parallax"
+    class="absolute -top-20 -right-20 w-[min(650px,140vw)] h-[min(650px,140vw)] bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent rounded-full blur-[130px] branding-parallax"
     data-depth="0.1"></div>
-  <div class="absolute top-1/4 left-12 w-36 h-36 border border-indigo-400/20 rounded-full branding-parallax"
+  <div class="absolute top-1/4 left-4 sm:left-12 w-24 h-24 sm:w-36 sm:h-36 border border-indigo-400/20 rounded-full branding-parallax"
     data-depth="0.25"></div>
-  <div class="absolute bottom-24 right-1/4 w-52 h-52 border border-white/10 rounded-full branding-parallax blur-sm"
+  <div class="absolute bottom-24 right-1/4 w-32 h-32 sm:w-52 sm:h-52 border border-indigo-200/60 rounded-full branding-parallax blur-sm"
     data-depth="0.15"></div>
 
-  <div class="container-wide px-8 relative z-10">
-    <div class="grid lg:grid-cols-2 gap-16 items-center">
+  <div class="container-wide px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
       <!-- Left Content -->
-      <div class="max-w-4xl">
+      <div class="max-w-4xl min-w-0">
         <div
-          class="inline-flex items-center gap-3 px-5 py-2.5 bg-white/5 backdrop-blur-xl border border-white/10 text-emerald-400 rounded-full text-xs font-bold uppercase tracking-[0.125em] mb-10 opacity-0 hero-fade">
-          <span class="relative flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          class="inline-flex max-w-full items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-2.5 bg-indigo-50 backdrop-blur-xl border border-indigo-100 text-indigo-700 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.125em] mb-6 sm:mb-8 lg:mb-10 opacity-0 hero-fade">
+          <span class="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 bg-indigo-600"></span>
           </span>
           THE NEW STANDARD OF CARE
         </div>
 
         <h1
-          class="text-6xl md:text-7xl lg:text-[5.8rem] font-display font-black leading-[0.92] tracking-[-0.04em] text-black mb-10">
-          A Unified Ecosystem for<br>
+          class="text-4xl sm:text-5xl md:text-6xl lg:text-[5.8rem] font-display font-black leading-[1.02] sm:leading-[0.95] lg:leading-[0.92] tracking-[-0.03em] sm:tracking-[-0.04em] text-slate-950 mb-6 sm:mb-8 lg:mb-10">
+          A Unified Ecosystem for<br class="hidden sm:block">
           <span
-            class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-300">Hyper-Connected
+            class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 sm:from-indigo-500 sm:via-violet-500 sm:to-fuchsia-500">Hyper-Connected
             Health.</span>
         </h1>
 
-        <p class="text-2xl text-zinc-300 font-medium max-w-2xl leading-relaxed mb-14 opacity-0 hero-fade">
+        <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-slate-600 font-medium max-w-2xl leading-relaxed mb-8 sm:mb-10 lg:mb-14 opacity-0 hero-fade">
           CareConnect is a decentralized infrastructure uniting patients, providers, and labs through elite intelligence
           and seamless, secure connectivity.
         </p>
 
-        <div class="flex flex-wrap gap-5 opacity-0 hero-fade">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 opacity-0 hero-fade">
           <a href="/getting-started"
-            class="btn-premium btn-primary magnetic-btn group flex items-center justify-center gap-3 text-lg font-semibold px-10 py-6 rounded-2xl">
+            class="btn-premium btn-primary magnetic-btn group flex w-full sm:w-auto items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base font-semibold px-6 sm:px-8 lg:px-10 py-3.5 sm:py-4 lg:py-5 rounded-xl sm:rounded-2xl">
             Join the Network
-            <svg class="w-6 h-6 transition-transform duration-300 group-hover:translate-x-1" fill="none"
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none"
               stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3">
               </path>
             </svg>
           </a>
           <a href="#concept"
-            class="btn-premium bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/30 text-amber-400 font-semibold px-10 py-6 rounded-2xl magnetic-btn transition-all">
+            class="btn-premium bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-semibold w-full sm:w-auto px-6 sm:px-8 lg:px-10 py-3.5 sm:py-4 lg:py-5 rounded-xl sm:rounded-2xl magnetic-btn transition-all">
             Explore Concept
           </a>
         </div>
       </div>
 
       <!-- Hero Visual -->
-      <div class="relative opacity-0 hero-fade hidden lg:block">
+      <div class="relative opacity-0 hero-fade mt-4 lg:mt-0 min-w-0">
         <div class="absolute inset-0 bg-indigo-500/15 blur-[120px] rounded-[5rem] translate-x-10 translate-y-10"></div>
         <div
-          class="glass-premium p-5 rounded-[3.5rem] border border-white/30 shadow-2xl relative overflow-hidden group">
+          class="glass-premium p-3 sm:p-5 rounded-[2rem] sm:rounded-[3.5rem] border border-white/60 shadow-2xl relative overflow-hidden group">
           <img src="{{ url_for('static', filename='images/hero_image.png') }}" alt="CareConnect Elite Vision"
-            class="w-full h-auto rounded-[2.75rem] object-cover shadow-inner group-hover:scale-105 transition-transform duration-1000"
+            class="w-full h-auto max-h-[420px] sm:max-h-[520px] lg:max-h-none object-cover rounded-[1.5rem] sm:rounded-[2.75rem] shadow-inner group-hover:scale-105 transition-transform duration-1000"
             loading="eager">
-          <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent pointer-events-none rounded-[2rem] sm:rounded-[3.5rem]">
           </div>
         </div>
       </div>
     </div>
 
     <!-- Hero Stats -->
-    <div class="mt-24 grid grid-cols-2 md:grid-cols-4 gap-12 opacity-0 hero-fade">
-      <div class="stat-item">
-        <div class="text-6xl font-display font-black text-black tracking-tighter stat-num" data-target="12400">0</div>
-        <div class="text-sm font-semibold uppercase tracking-widest text-zinc-300 mt-3">Verified Doctors</div>
+    <div class="mt-14 sm:mt-20 lg:mt-24 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 md:gap-8 lg:gap-12 opacity-0 hero-fade">
+      <div class="stat-item min-w-0">
+        <div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-slate-950 tracking-tighter stat-num" data-target="12400">0</div>
+        <div class="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-wider sm:tracking-widest text-slate-500 mt-2 sm:mt-3">Verified Doctors</div>
       </div>
-      <div class="stat-item">
-        <div class="text-6xl font-display font-black text-black tracking-tighter stat-num" data-target="285000">0</div>
-        <div class="text-sm font-semibold uppercase tracking-widest text-zinc-300 mt-3">Patient Records</div>
+      <div class="stat-item min-w-0">
+        <div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-slate-950 tracking-tighter stat-num" data-target="285000">0</div>
+        <div class="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-wider sm:tracking-widest text-slate-500 mt-2 sm:mt-3">Patient Records</div>
       </div>
-      <div class="stat-item">
-        <div class="text-6xl font-display font-black text-black tracking-tighter stat-num" data-target="999">99.9%</div>
-        <div class="text-sm font-semibold uppercase tracking-widest text-zinc-300 mt-3">Uptime Reliability</div>
+      <div class="stat-item min-w-0">
+        <div class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-slate-950 tracking-tighter stat-num" data-target="999">99.9%</div>
+        <div class="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-wider sm:tracking-widest text-slate-500 mt-2 sm:mt-3">Uptime Reliability</div>
       </div>
-      <div class="stat-item">
-        <div class="text-5xl font-display font-black text-amber-400 tracking-tighter">AES-256 + PQ</div>
-        <div class="text-sm font-semibold uppercase tracking-widest text-zinc-300 mt-3">Military Encryption</div>
+      <div class="stat-item min-w-0">
+        <div class="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-display font-black text-amber-500 tracking-tighter">AES-256 + PQ</div>
+        <div class="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-wider sm:tracking-widest text-slate-500 mt-2 sm:mt-3">Military Encryption</div>
       </div>
     </div>
   </div>
 
   <!-- Scroll Indicator -->
-  <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center opacity-0 hero-fade">
-    <svg class="w-6 h-6 text-zinc-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <div class="hidden sm:flex absolute bottom-6 lg:bottom-12 left-1/2 -translate-x-1/2 flex-col items-center opacity-0 hero-fade">
+    <svg class="w-6 h-6 text-slate-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
     </svg>
   </div>
@@ -110,31 +110,31 @@
   <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
   <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
   <div
-    class="absolute -left-40 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none">
+    class="absolute -left-40 top-1/2 -translate-y-1/2 w-[min(500px,120vw)] h-[min(500px,120vw)] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none">
   </div>
 
-  <div class="container-wide px-8 py-28 relative z-10 w-full">
+  <div class="container-wide px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28 relative z-10 w-full">
 
     <!-- Section label + heading -->
-    <div class="text-center mb-20 reveal-trigger">
+    <div class="text-center mb-12 sm:mb-16 lg:mb-20 reveal-trigger">
       <div
-        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs font-bold uppercase tracking-[0.2em] text-zinc-400 mb-8">
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs font-bold uppercase tracking-[0.2em] text-zinc-400 mb-6 sm:mb-8">
         Choose Your Path
       </div>
       <h2
-        class="text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-tighter leading-none text-white mb-6">
+        class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-display font-black tracking-tighter leading-[1.05] sm:leading-none text-white mb-5 sm:mb-6">
         Two Worlds.<br>
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">One Seamless
           Flow.</span>
       </h2>
-      <p class="text-lg text-zinc-400 max-w-lg mx-auto leading-relaxed">
+      <p class="text-base sm:text-lg text-zinc-400 max-w-lg mx-auto leading-relaxed px-2">
         Whether you're seeking care or providing it, CareConnect streamlines every interaction with professional
         precision.
       </p>
     </div>
 
     <!-- Cards -->
-    <div class="grid lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-5xl mx-auto">
 
       <!-- Patient Card -->
       <div onclick="window.location.href='{{ url_for('patient_prescriptions') }}';"
@@ -144,17 +144,17 @@
         <div
           class="absolute -bottom-20 -right-20 w-64 h-64 bg-white/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700">
         </div>
-        <div class="relative z-10 p-10 lg:p-12 flex flex-col h-full min-h-[380px]">
-          <div class="flex items-start justify-between mb-10">
+        <div class="relative z-10 p-6 sm:p-8 lg:p-12 flex flex-col h-full sm:min-h-[340px] lg:min-h-[380px]">
+          <div class="flex items-start justify-between gap-3 mb-6 sm:mb-10">
             <div
-              class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 group-hover:bg-white/15 transition-all duration-300">
+              class="w-12 h-12 sm:w-14 sm:h-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl group-hover:scale-110 group-hover:bg-white/15 transition-all duration-300 flex-shrink-0">
               &#x1F91D;</div>
-            <div class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 pt-1">For Patients</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] text-zinc-500 pt-1 text-right">For Patients</div>
           </div>
-          <h3 class="text-3xl lg:text-4xl font-display font-black tracking-tight text-white mb-4">Patient Path</h3>
-          <p class="text-zinc-400 leading-relaxed text-base flex-grow">Own your health data. Find experts instantly.
+          <h3 class="text-2xl sm:text-3xl lg:text-4xl font-display font-black tracking-tight text-white mb-3 sm:mb-4">Patient Path</h3>
+          <p class="text-zinc-400 leading-relaxed text-sm sm:text-base flex-grow">Own your health data. Find experts instantly.
             Access a global marketplace of wellness — all in one place.</p>
-          <div class="flex flex-wrap gap-2 mt-8 mb-10">
+          <div class="flex flex-wrap gap-2 mt-6 sm:mt-8 mb-6 sm:mb-10">
             <span
               class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300 font-medium">Health
               Records</span>
@@ -190,17 +190,17 @@
         <div
           class="absolute -bottom-20 -right-20 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700">
         </div>
-        <div class="relative z-10 p-10 lg:p-12 flex flex-col h-full min-h-[380px]">
-          <div class="flex items-start justify-between mb-10">
+        <div class="relative z-10 p-6 sm:p-8 lg:p-12 flex flex-col h-full sm:min-h-[340px] lg:min-h-[380px]">
+          <div class="flex items-start justify-between gap-3 mb-6 sm:mb-10">
             <div
-              class="w-14 h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 group-hover:bg-indigo-500/30 transition-all duration-300">
+              class="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl group-hover:scale-110 group-hover:bg-indigo-500/30 transition-all duration-300 flex-shrink-0">
               &#x1FA7A;</div>
-            <div class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-500/70 pt-1">For Providers</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] text-indigo-400/80 pt-1 text-right">For Providers</div>
           </div>
-          <h3 class="text-3xl lg:text-4xl font-display font-black tracking-tight text-white mb-4">Provider Hub</h3>
-          <p class="text-zinc-400 leading-relaxed text-base flex-grow">Next-gen practice management. Lab integration.
+          <h3 class="text-2xl sm:text-3xl lg:text-4xl font-display font-black tracking-tight text-white mb-3 sm:mb-4">Provider Hub</h3>
+          <p class="text-zinc-400 leading-relaxed text-sm sm:text-base flex-grow">Next-gen practice management. Lab integration.
             Automated secure billing — built for modern clinicians.</p>
-          <div class="flex flex-wrap gap-2 mt-8 mb-10">
+          <div class="flex flex-wrap gap-2 mt-6 sm:mt-8 mb-6 sm:mb-10">
             <span
               class="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-300 font-medium">Practice
               Mgmt</span>
@@ -233,28 +233,28 @@
 </section>
 <!-- ==================== DETAILED INFRASTRUCTURE SECTION ==================== -->
 <section class="section-padding min-h-screen flex items-center bg-white overflow-hidden relative snap-section">
-  <div class="container-wide">
-    <div class="max-w-3xl mb-24 reveal-trigger">
-      <div class="text-xs font-bold uppercase tracking-[0.4em] text-indigo-600 mb-6">TECHNOLOGICAL CORE</div>
-      <h2 class="text-5xl md:text-7xl font-display font-black tracking-tighter mb-8 text-zinc-950">Architectural
+  <div class="container-wide px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12 sm:mb-16 lg:mb-24 reveal-trigger">
+      <div class="text-xs font-bold uppercase tracking-[0.3em] sm:tracking-[0.4em] text-indigo-600 mb-4 sm:mb-6">TECHNOLOGICAL CORE</div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-display font-black tracking-tighter mb-5 sm:mb-8 text-zinc-950">Architectural
         Integrity.</h2>
-      <p class="text-2xl text-zinc-600 leading-relaxed">A detailed look into the decentralized infrastructure that
+      <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-zinc-600 leading-relaxed">A detailed look into the decentralized infrastructure that
         powers the CareConnect ecosystem, ensuring absolute security and zero friction.</p>
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
       <!-- Card 1 -->
       <div class="card-premium reveal-trigger">
         <div class="flex flex-col h-full">
-          <div class="mb-10 p-4 bg-indigo-50 w-fit rounded-2xl">
+          <div class="mb-6 sm:mb-8 lg:mb-10 p-4 bg-indigo-50 w-fit rounded-2xl">
             <svg class="w-9 h-9 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
               </path>
             </svg>
           </div>
-          <h3 class="text-3xl font-display font-bold mb-5 text-zinc-900">Decentralized Security</h3>
-          <p class="text-zinc-600 leading-relaxed mb-10 flex-grow">We utilize a distributed ledger protocol to ensure
+          <h3 class="text-2xl sm:text-3xl font-display font-bold mb-4 sm:mb-5 text-zinc-900">Decentralized Security</h3>
+          <p class="text-zinc-600 leading-relaxed mb-6 sm:mb-10 flex-grow">We utilize a distributed ledger protocol to ensure
             that patient records are immutable and only decipherable by authorized nodes. No single point of failure.
           </p>
           <div class="mt-auto pt-8 border-t border-zinc-200">
@@ -269,14 +269,14 @@
       <!-- Card 2 -->
       <div class="card-premium reveal-trigger" style="transition-delay: 0.1s">
         <div class="flex flex-col h-full">
-          <div class="mb-10 p-4 bg-rose-50 w-fit rounded-2xl">
+          <div class="mb-6 sm:mb-8 lg:mb-10 p-4 bg-rose-50 w-fit rounded-2xl">
             <svg class="w-9 h-9 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
               </path>
             </svg>
           </div>
-          <h3 class="text-3xl font-display font-bold mb-5 text-zinc-900">Atomic Connectivity</h3>
-          <p class="text-zinc-600 leading-relaxed mb-10 flex-grow">CareConnect's API fabric enables sub-100ms data
+          <h3 class="text-2xl sm:text-3xl font-display font-bold mb-4 sm:mb-5 text-zinc-900">Atomic Connectivity</h3>
+          <p class="text-zinc-600 leading-relaxed mb-6 sm:mb-10 flex-grow">CareConnect's API fabric enables sub-100ms data
             transfers between independent labs and clinic dashboards, ensuring real-time care coordination.</p>
           <div class="mt-auto pt-8 border-t border-zinc-200">
             <div class="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
@@ -290,15 +290,15 @@
       <!-- Card 3 -->
       <div class="card-premium reveal-trigger" style="transition-delay: 0.2s">
         <div class="flex flex-col h-full">
-          <div class="mb-10 p-4 bg-emerald-50 w-fit rounded-2xl">
+          <div class="mb-6 sm:mb-8 lg:mb-10 p-4 bg-emerald-50 w-fit rounded-2xl">
             <svg class="w-9 h-9 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
               </path>
             </svg>
           </div>
-          <h3 class="text-3xl font-display font-bold mb-5 text-zinc-900">AI Triage Core</h3>
-          <p class="text-zinc-600 leading-relaxed mb-10 flex-grow">Integrated large language models assist in report
+          <h3 class="text-2xl sm:text-3xl font-display font-bold mb-4 sm:mb-5 text-zinc-900">AI Triage Core</h3>
+          <p class="text-zinc-600 leading-relaxed mb-6 sm:mb-10 flex-grow">Integrated large language models assist in report
             summarization and predictive diagnostics, empowering doctors with augmented intelligence.</p>
           <div class="mt-auto pt-8 border-t border-zinc-200">
             <div class="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
@@ -311,21 +311,21 @@
     </div>
 
     <!-- Security & Cloud Infrastructure -->
-    <div class="mt-16 grid lg:grid-cols-2 gap-8">
+    <div class="mt-10 sm:mt-12 lg:mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
       <div class="card-premium bg-zinc-950 text-white border-white/10 reveal-trigger">
         <div class="flex flex-col h-full">
-          <div class="mb-10 p-4 bg-white/10 w-fit rounded-2xl">
+          <div class="mb-6 sm:mb-8 lg:mb-10 p-4 bg-white/10 w-fit rounded-2xl">
             <svg class="w-9 h-9 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M12 15v2m-6-4h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2zm10-4V8a4 4 0 00-8 0v3h8z">
               </path>
             </svg>
           </div>
-          <h3 class="text-3xl font-display font-bold mb-6">Quantum-Resistant Vaults</h3>
-          <p class="text-zinc-400 leading-relaxed mb-12">Beyond standard AES-256, we employ post-quantum cryptographic
+          <h3 class="text-2xl sm:text-3xl font-display font-bold mb-4 sm:mb-6">Quantum-Resistant Vaults</h3>
+          <p class="text-zinc-400 leading-relaxed mb-8 sm:mb-12">Beyond standard AES-256, we employ post-quantum cryptographic
             wrappers for long-term data sustainability. All "at-rest" data is sharded across multiple regional private
             clouds.</p>
-          <div class="grid grid-cols-2 gap-6 pt-10 border-t border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-8 sm:pt-10 border-t border-white/10">
             <div>
               <div class="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-1">Encryption</div>
               <div class="text-white font-semibold">PQ-WRAPPER v2</div>
@@ -340,17 +340,17 @@
 
       <div class="card-premium bg-zinc-900 text-white border-white/10 reveal-trigger" style="transition-delay: 0.1s">
         <div class="flex flex-col h-full">
-          <div class="mb-10 p-4 bg-white/10 w-fit rounded-2xl">
+          <div class="mb-6 sm:mb-8 lg:mb-10 p-4 bg-white/10 w-fit rounded-2xl">
             <svg class="w-9 h-9 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
               </path>
             </svg>
           </div>
-          <h3 class="text-3xl font-display font-bold mb-6">Real-Time Sync Mesh</h3>
-          <p class="text-zinc-400 leading-relaxed mb-12">Our proprietary mesh network synchronizes prescription data and
+          <h3 class="text-2xl sm:text-3xl font-display font-bold mb-4 sm:mb-6">Real-Time Sync Mesh</h3>
+          <p class="text-zinc-400 leading-relaxed mb-8 sm:mb-12">Our proprietary mesh network synchronizes prescription data and
             lab orders across provider dashboards with zero propagation delay.</p>
-          <div class="grid grid-cols-2 gap-6 pt-10 border-t border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-8 sm:pt-10 border-t border-white/10">
             <div>
               <div class="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-1">Sync Delay</div>
               <div class="text-emerald-400 font-semibold">0.02ms</div>
@@ -368,13 +368,13 @@
 
 <!-- ==================== TEXT FILL SCROLL SECTION ==================== -->
 <section
-  class="min-h-screen flex items-center justify-center bg-gradient-to-b from-zinc-950 to-zinc-900 relative overflow-hidden snap-section">
+  class="min-h-[70vh] sm:min-h-screen flex items-center justify-center bg-gradient-to-b from-zinc-950 to-zinc-900 relative overflow-hidden snap-section py-16 sm:py-0">
   <div
     class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-950/40 via-transparent to-transparent">
   </div>
-  <div class="container-wide px-8 relative z-10 text-center">
+  <div class="container-wide px-4 sm:px-6 lg:px-8 relative z-10 text-center">
     <div class="max-w-4xl mx-auto">
-      <p class="js-fill fill-text">
+      <p class="js-fill fill-text text-base sm:text-xl md:text-2xl lg:text-3xl leading-relaxed">
         <span>CareConnect isn't just another healthcare platform. It's a paradigm shift — where cutting-edge
           cryptography meets compassionate care, where milliseconds matter as much as decades of medical expertise.
           We're building the infrastructure that will power healthcare for the next century.</span>
@@ -384,20 +384,20 @@
 </section>
 
 <!-- ==================== STACKING CARDS SECTION ==================== -->
-<section class="stacking relative bg-gradient-to-b from-zinc-950 to-zinc-900 snap-section">
-  <div class="container-wide px-8 pt-32 pb-16 relative z-10">
-    <div class="text-center max-w-3xl mx-auto mb-24 reveal-trigger">
-      <div class="text-xs font-bold uppercase tracking-[0.4em] text-indigo-300 mb-6">THE EXPERIENCE</div>
-      <h2 class="text-5xl md:text-7xl font-display font-black tracking-tighter text-white mb-6">Scroll Through
+<section class="stacking relative bg-gradient-to-b from-zinc-950 to-zinc-900 snap-section overflow-hidden">
+  <div class="container-wide px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 lg:pt-32 pb-10 sm:pb-16 relative z-10">
+    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-16 lg:mb-24 reveal-trigger">
+      <div class="text-xs font-bold uppercase tracking-[0.3em] sm:tracking-[0.4em] text-indigo-300 mb-4 sm:mb-6">THE EXPERIENCE</div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-display font-black tracking-tighter text-white mb-4 sm:mb-6">Scroll Through
         Innovation</h2>
-      <p class="text-xl text-zinc-400">Watch how CareConnect transforms every touchpoint into a seamless journey</p>
+      <p class="text-base sm:text-lg lg:text-xl text-zinc-400">Watch how CareConnect transforms every touchpoint into a seamless journey</p>
     </div>
   </div>
 
   <!-- Sticky scroll story wrapper -->
   <div class="stacking__story-wrap" id="stackStoryWrap">
     <div class="stacking__story-pin" id="stackStoryPin">
-      <div class="container-wide px-8 w-full">
+      <div class="container-wide px-4 sm:px-6 lg:px-8 w-full">
         <div class="max-w-4xl mx-auto">
 
           <!-- Progress track -->
@@ -415,12 +415,12 @@
             <div class="stacking__card glass-premium rounded-[3rem] overflow-hidden border border-white/15 active"
               data-stack="0">
               <div class="grid md:grid-cols-2 gap-0">
-                <div class="p-12 md:p-14 flex flex-col justify-center relative">
+                <div class="p-5 sm:p-8 md:p-14 flex flex-col justify-center relative">
                   <div class="stack-step-num">01</div>
                   <div
                     class="w-14 h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center text-3xl mb-5 relative z-10">
                     &#x1F510;</div>
-                  <h3 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 relative z-10">Military-Grade
+                  <h3 class="text-xl sm:text-2xl md:text-4xl font-display font-bold text-white mb-3 sm:mb-4 relative z-10">Military-Grade
                     Security</h3>
                   <p class="text-zinc-300 leading-relaxed relative z-10">Every transaction, record, and message is
                     protected by end-to-end encryption that exceeds global healthcare standards.</p>
@@ -432,7 +432,7 @@
                     </svg>
                   </div>
                 </div>
-                <div class="bg-gradient-to-br from-indigo-600/20 to-transparent flex items-center justify-center p-12">
+                <div class="hidden sm:flex bg-gradient-to-br from-indigo-600/20 to-transparent items-center justify-center p-6 md:p-12">
                   <div class="w-44 h-44 rounded-full bg-indigo-500/10 flex items-center justify-center">
                     <svg class="w-28 h-28 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -447,12 +447,12 @@
             <div class="stacking__card glass-premium rounded-[3rem] overflow-hidden border border-white/15"
               data-stack="1">
               <div class="grid md:grid-cols-2 gap-0">
-                <div class="p-12 md:p-14 flex flex-col justify-center relative">
+                <div class="p-5 sm:p-8 md:p-14 flex flex-col justify-center relative">
                   <div class="stack-step-num">02</div>
                   <div
                     class="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-3xl mb-5 relative z-10">
                     &#x26A1;</div>
-                  <h3 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 relative z-10">Real-Time Sync
+                  <h3 class="text-xl sm:text-2xl md:text-4xl font-display font-bold text-white mb-3 sm:mb-4 relative z-10">Real-Time Sync
                     Mesh</h3>
                   <p class="text-zinc-300 leading-relaxed relative z-10">Zero-latency updates across providers, labs,
                     and patients. No more waiting — instant visibility into every prescription and order.</p>
@@ -464,7 +464,7 @@
                     </svg>
                   </div>
                 </div>
-                <div class="bg-gradient-to-br from-emerald-600/20 to-transparent flex items-center justify-center p-12">
+                <div class="hidden sm:flex bg-gradient-to-br from-emerald-600/20 to-transparent items-center justify-center p-6 md:p-12">
                   <div class="relative w-44 h-44">
                     <div class="absolute inset-0 border-4 border-emerald-400/30 rounded-full"></div>
                     <div class="absolute inset-4 border-4 border-emerald-400/50 rounded-full"></div>
@@ -480,12 +480,12 @@
             <div class="stacking__card glass-premium rounded-[3rem] overflow-hidden border border-white/15"
               data-stack="2">
               <div class="grid md:grid-cols-2 gap-0">
-                <div class="p-12 md:p-14 flex flex-col justify-center relative">
+                <div class="p-5 sm:p-8 md:p-14 flex flex-col justify-center relative">
                   <div class="stack-step-num">03</div>
                   <div
                     class="w-14 h-14 bg-rose-500/20 rounded-2xl flex items-center justify-center text-3xl mb-5 relative z-10">
                     &#x1F9E0;</div>
-                  <h3 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 relative z-10">AI-Powered
+                  <h3 class="text-xl sm:text-2xl md:text-4xl font-display font-bold text-white mb-3 sm:mb-4 relative z-10">AI-Powered
                     Diagnostics</h3>
                   <p class="text-zinc-300 leading-relaxed relative z-10">Our integrated LLMs help doctors summarize
                     reports, flag anomalies, and provide predictive insights — augmenting clinical decisions.</p>
@@ -497,7 +497,7 @@
                     </svg>
                   </div>
                 </div>
-                <div class="bg-gradient-to-br from-rose-600/20 to-transparent flex items-center justify-center p-12">
+                <div class="hidden sm:flex bg-gradient-to-br from-rose-600/20 to-transparent items-center justify-center p-6 md:p-12">
                   <div class="grid grid-cols-2 gap-3">
                     <div class="w-16 h-16 bg-rose-400/20 rounded-xl flex items-center justify-center text-2xl">&#x1F4CA;
                     </div>
@@ -516,12 +516,12 @@
             <div class="stacking__card glass-premium rounded-[3rem] overflow-hidden border border-white/15"
               data-stack="3">
               <div class="grid md:grid-cols-2 gap-0">
-                <div class="p-12 md:p-14 flex flex-col justify-center relative">
+                <div class="p-5 sm:p-8 md:p-14 flex flex-col justify-center relative">
                   <div class="stack-step-num">04</div>
                   <div
                     class="w-14 h-14 bg-amber-500/20 rounded-2xl flex items-center justify-center text-3xl mb-5 relative z-10">
                     &#x1F30D;</div>
-                  <h3 class="text-3xl md:text-4xl font-display font-bold text-white mb-4 relative z-10">Global
+                  <h3 class="text-xl sm:text-2xl md:text-4xl font-display font-bold text-white mb-3 sm:mb-4 relative z-10">Global
                     Marketplace</h3>
                   <p class="text-zinc-300 leading-relaxed relative z-10">Access labs, specialists, and insurance
                     partners worldwide. One platform, endless possibilities for patient care.</p>
@@ -533,7 +533,7 @@
                     </svg>
                   </div>
                 </div>
-                <div class="bg-gradient-to-br from-amber-600/20 to-transparent flex items-center justify-center p-12">
+                <div class="hidden sm:flex bg-gradient-to-br from-amber-600/20 to-transparent items-center justify-center p-6 md:p-12">
                   <div class="flex -space-x-3">
                     <div
                       class="w-16 h-16 rounded-full bg-amber-400/30 flex items-center justify-center text-xl border-2 border-amber-400">
@@ -568,28 +568,28 @@
 <!-- Features Bento Grid -->
 <section class="section-padding min-h-screen flex items-center bg-slate-50 overflow-hidden relative snap-section">
   <div class="container-wide">
-    <div class="max-w-2xl mb-20 reveal-trigger">
-      <div class="text-xs font-bold uppercase tracking-[0.4em] text-primary mb-6">Ecosystem Tools</div>
-      <h2 class="text-4xl md:text-7xl font-display font-bold tracking-tighter mb-6 text-secondary">Built for Excellence.
+    <div class="max-w-2xl mb-10 sm:mb-14 lg:mb-20 reveal-trigger">
+      <div class="text-xs font-bold uppercase tracking-[0.3em] sm:tracking-[0.4em] text-primary mb-4 sm:mb-6">Ecosystem Tools</div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-display font-bold tracking-tighter mb-4 sm:mb-6 text-secondary">Built for Excellence.
       </h2>
-      <p class="text-xl text-text-muted">A comprehensive suite of tools designed to elevate the healthcare experience
+      <p class="text-base sm:text-lg md:text-xl text-text-muted">A comprehensive suite of tools designed to elevate the healthcare experience
         for everyone.</p>
     </div>
 
-    <div class="grid lg:grid-cols-12 gap-6 auto-rows-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 auto-rows-auto">
       <!-- Large Feature Card -->
       <div
-        class="lg:col-span-8 glass border-border p-12 md:p-16 rounded-[4rem] relative overflow-hidden group reveal-trigger">
-        <div class="relative z-10 h-full flex flex-col justify-between min-h-[400px]">
+        class="lg:col-span-8 glass border-border p-6 sm:p-10 lg:p-16 rounded-3xl sm:rounded-[3rem] lg:rounded-[4rem] relative overflow-hidden group reveal-trigger">
+        <div class="relative z-10 h-full flex flex-col justify-between min-h-0 sm:min-h-[300px] lg:min-h-[400px]">
           <div>
             <div class="text-xs font-bold uppercase tracking-[0.3em] text-primary mb-6">Infrastructure</div>
-            <h3 class="text-4xl md:text-5xl font-display font-extrabold tracking-tighter mb-6">Global Scale. <br>
+            <h3 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-extrabold tracking-tighter mb-4 sm:mb-6">Global Scale. <br>
               Private Network.
             </h3>
-            <p class="text-lg text-text-muted max-w-sm">The backbone of CareConnect uses advanced routing to connect you
+            <p class="text-base sm:text-lg text-text-muted max-w-sm">The backbone of CareConnect uses advanced routing to connect you
               with the right specialist in seconds.</p>
           </div>
-          <div class="mt-12">
+          <div class="mt-8 sm:mt-12">
             <a href="{{ url_for('legal_page', page='security') }}" class="btn-premium btn-primary inline-flex w-fit magnetic-btn">View Technology</a>
           </div>
         </div>
@@ -599,7 +599,7 @@
       </div>
 
       <div class="lg:col-span-4 card-premium reveal-trigger flex flex-col">
-        <div class="h-16 w-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-10">
+        <div class="h-14 w-14 sm:h-16 sm:w-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6 sm:mb-10">
           <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M12 15v2m-6-4h12a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6a2 2 0 012-2zm10-4V8a4 4 0 00-8 0v3h8z">
@@ -613,7 +613,7 @@
       </div>
 
       <div class="lg:col-span-4 card-premium reveal-trigger flex flex-col">
-        <div class="h-16 w-16 bg-rose-50 rounded-2xl flex items-center justify-center mb-10">
+        <div class="h-14 w-14 sm:h-16 sm:w-16 bg-rose-50 rounded-2xl flex items-center justify-center mb-6 sm:mb-10">
           <svg class="w-8 h-8 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
           </svg>
@@ -625,11 +625,11 @@
       </div>
 
       <div
-        class="lg:col-span-8 p-12 md:p-16 rounded-[4rem] bg-indigo-600 text-white reveal-trigger relative overflow-hidden group">
+        class="lg:col-span-8 p-6 sm:p-10 lg:p-16 rounded-3xl sm:rounded-[3rem] lg:rounded-[4rem] bg-indigo-600 text-white reveal-trigger relative overflow-hidden group">
         <div class="relative z-10">
-          <h3 class="text-4xl md:text-5xl font-display font-extrabold tracking-tighter mb-6">Global Reach. Local Care.
+          <h3 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-extrabold tracking-tighter mb-4 sm:mb-6">Global Reach. Local Care.
           </h3>
-          <p class="text-xl opacity-90 max-w-xl mb-10">We're bridging the gap between world-class medical expertise and
+          <p class="text-base sm:text-lg md:text-xl opacity-90 max-w-xl mb-8 sm:mb-10">We're bridging the gap between world-class medical expertise and
             your local pharmacy. A truly borderless healthcare system.</p>
           <div class="flex -space-x-4">
             <div class="w-14 h-14 rounded-full border-4 border-indigo-600 bg-gray-200"></div>
@@ -655,13 +655,13 @@
   <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/8 to-violet-900/10"></div>
 
   <!-- Sticky header -->
-  <div class="pt-24 pb-12 px-8 relative z-20">
+  <div class="pt-16 sm:pt-24 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 relative z-20">
     <div class="container-wide mx-auto">
       <div class="text-center max-w-3xl mx-auto reveal-trigger">
         <div class="text-xs font-bold uppercase tracking-[0.4em] text-indigo-300 mb-6">Trusted Globally</div>
-        <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tighter mb-6 text-white">What Healthcare Leaders
+        <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tighter mb-4 sm:mb-6 text-white">What Healthcare Leaders
           Say</h2>
-        <p class="text-xl text-gray-300">Join thousands of medical professionals who've transformed their practice with
+        <p class="text-base sm:text-lg md:text-xl text-gray-300">Join thousands of medical professionals who've transformed their practice with
           CareConnect.</p>
       </div>
     </div>
@@ -669,11 +669,11 @@
 
   <!-- Horizontal scroll container -->
   <div class="horizontal-scroll-container relative z-10" id="testimonialScrollContainer">
-    <div class="scroll-track flex gap-8 px-8" id="testimonialTrack">
+    <div class="scroll-track flex gap-5 sm:gap-8 px-4 sm:px-8" id="testimonialTrack">
 
       <!-- Testimonial 1 -->
       <div
-        class="testimonial-card flex-shrink-0 w-[400px] md:w-[480px] p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        class="testimonial-card flex-shrink-0 w-[85vw] max-w-[400px] md:w-[480px] md:max-w-none p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
         <div class="flex gap-1 mb-6">
           <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
             <path
@@ -696,7 +696,7 @@
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         </div>
-        <p class="text-zinc-100 text-lg leading-relaxed mb-8">"CareConnect has revolutionized how we handle patient
+        <p class="text-zinc-100 text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">"CareConnect has revolutionized how we handle patient
           data. The encryption standards and real-time sync are unmatched in the industry."</p>
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 bg-indigo-500/30 rounded-full flex items-center justify-center text-xl">👩‍⚕️</div>
@@ -709,7 +709,7 @@
 
       <!-- Testimonial 2 -->
       <div
-        class="testimonial-card flex-shrink-0 w-[400px] md:w-[480px] p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        class="testimonial-card flex-shrink-0 w-[85vw] max-w-[400px] md:w-[480px] md:max-w-none p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
         <div class="flex gap-1 mb-6">
           <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
             <path
@@ -732,7 +732,7 @@
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         </div>
-        <p class="text-zinc-100 text-lg leading-relaxed mb-8">"The AI triage system alone has saved our team hundreds of
+        <p class="text-zinc-100 text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">"The AI triage system alone has saved our team hundreds of
           hours. Prescription management is finally effortless."</p>
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 bg-indigo-500/30 rounded-full flex items-center justify-center text-xl">👨‍⚕️</div>
@@ -745,7 +745,7 @@
 
       <!-- Testimonial 3 -->
       <div
-        class="testimonial-card flex-shrink-0 w-[400px] md:w-[480px] p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        class="testimonial-card flex-shrink-0 w-[85vw] max-w-[400px] md:w-[480px] md:max-w-none p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
         <div class="flex gap-1 mb-6">
           <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
             <path
@@ -768,7 +768,7 @@
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         </div>
-        <p class="text-zinc-100 text-lg leading-relaxed mb-8">"Finally, a platform that understands both patient needs
+        <p class="text-zinc-100 text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">"Finally, a platform that understands both patient needs
           and provider workflows. The lab integration is flawless."</p>
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 bg-indigo-500/30 rounded-full flex items-center justify-center text-xl">🔬</div>
@@ -781,7 +781,7 @@
 
       <!-- Testimonial 4 -->
       <div
-        class="testimonial-card flex-shrink-0 w-[400px] md:w-[480px] p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        class="testimonial-card flex-shrink-0 w-[85vw] max-w-[400px] md:w-[480px] md:max-w-none p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
         <div class="flex gap-1 mb-6">
           <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
             <path
@@ -804,7 +804,7 @@
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         </div>
-        <p class="text-zinc-100 text-lg leading-relaxed mb-8">"Linking my ABHA ID and booking my parents' consultations in
+        <p class="text-zinc-100 text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">"Linking my ABHA ID and booking my parents' consultations in
           Baner took under two minutes. The prescription alerts are super helpful."</p>
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 bg-indigo-500/30 rounded-full flex items-center justify-center text-xl">🧑</div>
@@ -817,7 +817,7 @@
 
       <!-- Testimonial 5 -->
       <div
-        class="testimonial-card flex-shrink-0 w-[400px] md:w-[480px] p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
+        class="testimonial-card flex-shrink-0 w-[85vw] max-w-[400px] md:w-[480px] md:max-w-none p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-white/5 backdrop-blur-sm">
         <div class="flex gap-1 mb-6">
           <svg class="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
             <path
@@ -840,7 +840,7 @@
               d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
           </svg>
         </div>
-        <p class="text-zinc-100 text-lg leading-relaxed mb-8">"Booked our family's flu vaccination at home in Viman Nagar
+        <p class="text-zinc-100 text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">"Booked our family's flu vaccination at home in Viman Nagar
           without waiting in queues. Seamless experience from start to finish."</p>
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 bg-indigo-500/30 rounded-full flex items-center justify-center text-xl">👩</div>
@@ -941,7 +941,8 @@
 
   @media (max-width: 768px) {
     .testimonial-card {
-      width: 320px !important;
+      width: 85vw !important;
+      max-width: 360px !important;
     }
 
     .scroll-nav {
@@ -954,11 +955,11 @@
 <!-- Platform Stats & Milestones -->
 <section class="section-padding bg-white overflow-hidden relative snap-section">
   <div class="container-wide">
-    <div class="grid lg:grid-cols-2 gap-16 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
       <div class="reveal-trigger">
         <div class="text-xs font-bold uppercase tracking-[0.4em] text-primary mb-6">Platform Impact</div>
-        <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tighter mb-6 text-secondary">By the Numbers</h2>
-        <p class="text-xl text-text-muted leading-relaxed mb-8">CareConnect is growing rapidly, powering healthcare
+        <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tighter mb-4 sm:mb-6 text-secondary">By the Numbers</h2>
+        <p class="text-base sm:text-lg md:text-xl text-text-muted leading-relaxed mb-8">CareConnect is growing rapidly, powering healthcare
           infrastructure across continents.</p>
         <div class="space-y-6">
           <div class="border-l-4 border-primary pl-6">
@@ -976,9 +977,9 @@
         </div>
       </div>
       <div class="reveal-trigger">
-        <div class="glass p-8 rounded-3xl border-border">
+        <div class="glass p-5 sm:p-8 rounded-3xl border-border">
           <div class="text-center mb-8">
-            <div class="text-6xl font-display font-bold text-primary mb-2">2025</div>
+            <div class="text-4xl sm:text-5xl md:text-6xl font-display font-bold text-primary mb-2">2025</div>
             <div class="text-slate-600">Projected network reach</div>
           </div>
           <div class="space-y-4">
@@ -1060,19 +1061,19 @@
   <div class="container-wide text-center relative z-10">
     <div class="max-w-3xl mx-auto reveal-trigger">
       <div class="text-xs font-bold uppercase tracking-[0.4em] text-indigo-300 mb-6">Begin Your Journey</div>
-      <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tighter mb-6 text-white">Ready to Transform
+      <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold tracking-tighter mb-4 sm:mb-6 text-white">Ready to Transform
         Healthcare?</h2>
-      <p class="text-xl text-gray-300 mb-12">Join the network that's setting new standards for security, speed, and
+      <p class="text-base sm:text-lg md:text-xl text-gray-300 mb-8 sm:mb-12">Join the network that's setting new standards for security, speed, and
         seamless care coordination.</p>
-      <div class="flex flex-wrap gap-4 justify-center">
-        <a href="/getting-started" class="btn-premium btn-primary magnetic-btn">
+      <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center">
+        <a href="/getting-started" class="btn-premium btn-primary magnetic-btn w-full sm:w-auto">
           Start Free Trial
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
           </svg>
         </a>
         <a href="/contact"
-          class="btn-premium bg-white/15 backdrop-blur-sm text-white border-white/40 hover:bg-white/25 magnetic-btn">
+          class="btn-premium bg-white/15 backdrop-blur-sm text-white border-white/40 hover:bg-white/25 magnetic-btn w-full sm:w-auto">
           Contact Sales
         </a>
       </div>

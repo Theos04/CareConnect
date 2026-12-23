@@ -56,12 +56,13 @@ class ProductionConfig(Config):
     DEBUG = False
     SESSION_COOKIE_SECURE = True
 
-    # Require an explicit DATABASE_URL in production (fail fast if missing)
-    _db_url = os.environ.get('DATABASE_URL', '')
+    # Use DATABASE_URL in production. If it is not configured, fall back to the
+    # local SQLite file so the app still boots instead of failing every request.
+    _db_url = os.environ.get('DATABASE_URL', '').strip()
     # Heroku / Render ship postgres:// — SQLAlchemy 1.4+ needs postgresql://
     if _db_url.startswith('postgres://'):
         _db_url = _db_url.replace('postgres://', 'postgresql://', 1)
-    SQLALCHEMY_DATABASE_URI = _db_url or None
+    SQLALCHEMY_DATABASE_URI = _db_url or 'sqlite:///app.db'
 
 
 class TestingConfig(Config):

@@ -344,7 +344,11 @@
       <button type="button" onclick="copyBookingLink()" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;">📋 Copy Appointment Link</button>
       <button type="button" onclick="shareBookingWa()" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; font-size: 0.78rem; font-weight: 600; cursor: pointer;">💬 Share on WhatsApp</button>
       <a href="{{ url_for('clinic_settings_page') }}" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 0.78rem; font-weight: 600; text-decoration: none;">⭐ Setup Google Review</a>
-      <span class="status-badge" style="background: #ecfdf5; color: #059669; font-size: 0.8125rem;">Live Sync Active 🟢</span>
+      <a href="{{ url_for('pharmacy_inventory_page') }}?tab=invoices" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 0.78rem; font-weight: 600; text-decoration: none;">💳 Pharmacy Billing</a>
+      <button type="button" onclick="syncQueue(true)" style="padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer;">↻ Sync now</button>
+      <span class="status-badge" id="liveSyncBadge" style="background: #fef3c7; color: #92400e; font-size: 0.8125rem;" title="Live database sync status">
+        <span id="liveSyncText">Connecting…</span>
+      </span>
     </div>
   </div>
   <script>
@@ -366,14 +370,14 @@
     <div class="queue-list">
       <div class="queue-header">
         <h2>Today's Roster</h2>
-        <span class="queue-count">{{ queue_data|length }} Patients</span>
+        <span class="queue-count" id="queueCount">{{ queue_data|length }} Patients</span>
       </div>
       
-      <div class="queue-items">
+      <div class="queue-items" id="queueItems">
         {% if queue_data %}
           {% for item in queue_data %}
           <!-- Keep JSON payload strictly in data attribute for parsing -->
-          <div class="queue-card" data-payload='{{ item|tojson|safe }}' onclick="loadPatient(this)">
+          <div class="queue-card" data-appt-id="{{ item.appointment.id }}" data-payload='{{ item|tojson|safe }}' onclick="loadPatient(this)">
             <div class="card-top">
               <span class="card-time">{{ item.appointment.time }}</span>
               <span class="card-type">{{ item.appointment.type }}</span>
@@ -473,76 +477,141 @@
 <div id="notification">Prescription updated successfully.</div>
 
 <script>
+  const CSRF_TOKEN = '{{ csrf_token() }}';
   let currentRxId = null;
+  let selectedApptId = null;
+  let selectedPayload = null;
+  let queueCache = [];
+  let lastQueueKey = '';
+  let rxDirty = false;
+  let syncing = false;
+  let lastSyncOk = true;
+  const POLL_MS = 5000;
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function setSyncBadge(ok, stamp) {
+    const badge = document.getElementById('liveSyncBadge');
+    const text = document.getElementById('liveSyncText');
+    if (!badge || !text) return;
+    if (ok) {
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#059669';
+      text.textContent = 'Live DB · Synced ' + (stamp || '');
+    } else {
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#b91c1c';
+      text.textContent = 'DB reconnect… retrying';
+    }
+  }
+
+  function renderQueue(items) {
+    const list = document.getElementById('queueItems');
+    const count = document.getElementById('queueCount');
+    if (count) count.textContent = items.length + (items.length === 1 ? ' Patient' : ' Patients');
+    if (!list) return;
+    const scrollTop = list.scrollTop;
+    if (!items.length) {
+      list.innerHTML = '<div style="padding: 40px 24px; text-align: center; color: var(--text-tertiary);"><div style="font-size: 3rem; margin-bottom: 16px;">☕</div><p>Your queue is clear.</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(item => {
+      const appt = item.appointment || {};
+      const active = String(appt.id) === String(selectedApptId);
+      const payload = esc(JSON.stringify(item));
+      return `
+        <div class="queue-card${active ? ' active' : ''}" data-appt-id="${esc(appt.id)}" data-payload="${payload}" onclick="loadPatient(this)">
+          <div class="card-top">
+            <span class="card-time">${esc(appt.time || '--:--')}</span>
+            <span class="card-type">${esc(appt.type || 'virtual')}</span>
+          </div>
+          <div class="card-patient">${esc(item.patient_name || 'Unknown')}</div>
+          <div class="card-reason">${esc(appt.reason || 'General Consultation')}</div>
+        </div>
+      `;
+    }).join('');
+    list.scrollTop = scrollTop;
+  }
 
   function loadPatient(element) {
-    // 1. Highlight selected card
-    document.querySelectorAll('.queue-card').forEach(el => el.classList.remove('active'));
-    element.classList.add('active');
-
-    // 2. Parse payload
     const payload = JSON.parse(element.getAttribute('data-payload'));
-    
-    // 3. Switch view
-    document.getElementById('triagePlaceholder').style.display = 'none';
+    selectedPayload = payload;
+    selectedApptId = payload.appointment.id;
+    rxDirty = false;
+    document.querySelectorAll('.queue-card').forEach(el => {
+      el.classList.toggle('active', String(el.getAttribute('data-appt-id')) === String(selectedApptId));
+    });
+    bindTriage(payload, true);
+  }
+
+  function bindTriage(payload, force) {
     const content = document.getElementById('triageContent');
+    if (!force && rxDirty) return;
+
+    document.getElementById('triagePlaceholder').style.display = 'none';
     content.style.display = 'block';
 
-    // 4. Bind Header Data
     document.getElementById('viewName').innerText = payload.patient_name;
     document.getElementById('viewReason').innerText = payload.appointment.reason || 'General Consultation';
     document.getElementById('viewStatus').innerText = payload.appointment.status;
-    document.getElementById('viewTime').innerText = payload.appointment.time;
+    document.getElementById('viewTime').innerText = payload.appointment.time || '--:--';
 
-    // 5. Bind Billing/Insurance
     document.getElementById('viewInsProvider').innerText = payload.insurance.provider;
     document.getElementById('viewPolicy').innerText = payload.insurance.policy_id;
-    document.getElementById('viewCopay').innerText = '$' + payload.insurance.copay.toFixed(2);
-    
+    document.getElementById('viewCopay').innerText = '$' + Number(payload.insurance.copay || 0).toFixed(2);
+
     const billStatusEl = document.getElementById('viewBillStatus');
     billStatusEl.innerText = payload.insurance.billing_status;
     billStatusEl.className = payload.insurance.copay === 25 ? 'status-cleared' : 'status-copay';
-    
+
     document.getElementById('viewApptId').innerText = '#' + payload.appointment.id;
     document.getElementById('viewMethod').innerText = payload.appointment.type;
 
-    // 6. Bind Prescription Module
     const rxContainer = document.getElementById('rxModuleContainer');
-    
+
     if (payload.prescription) {
-      currentRxId = payload.prescription.id;
+      const rx = payload.prescription;
+      currentRxId = rx.id;
+      const status = rx.status || 'Active';
       rxContainer.innerHTML = `
         <div class="rx-module">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
             <div>
-              <div style="font-weight: 700; font-size: 1.125rem; color: var(--secondary);">${payload.prescription.medication}</div>
-              <div style="font-size: 0.8125rem; color: var(--text-tertiary); font-family: monospace;">RX-${payload.prescription.id}</div>
+              <div style="font-weight: 700; font-size: 1.125rem; color: var(--secondary);">${esc(rx.medication)}</div>
+              <div style="font-size: 0.8125rem; color: var(--text-tertiary); font-family: monospace;">RX-${esc(rx.id)}</div>
             </div>
             <div style="background: #f0fdf4; color: #15803d; font-size: 0.7rem; padding: 2px 8px; border-radius: 8px; font-weight: 600; text-transform: uppercase;">
-              ${payload.prescription.status}
+              ${esc(status)}
             </div>
           </div>
           <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 20px; padding: 12px; background: #f8fafc; border-radius: 8px;">
-            <strong>Sig:</strong> ${payload.prescription.dosage} for ${payload.prescription.duration}
+            <strong>Sig:</strong> ${esc(rx.dosage)} for ${esc(rx.duration)}
           </div>
           
           <form id="rxUpdateForm" onsubmit="updatePrescription(event)">
             <div class="rx-form-group">
               <label>Update Status</label>
               <select id="rxStatusInput">
-                <option value="Active" ${payload.prescription.status === 'Active' ? 'selected' : ''}>Active</option>
-                <option value="Completed" ${payload.prescription.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                <option value="Cancelled" ${payload.prescription.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                <option value="Active" ${status === 'Active' ? 'selected' : ''}>Active</option>
+                <option value="Completed" ${status === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Cancelled" ${status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
               </select>
             </div>
             <div class="rx-form-group">
               <label>Doctor's Addendum / Override Notes</label>
-              <textarea id="rxNotesInput" rows="3" placeholder="Adjust dosage, warnings, or renewals here...">${payload.prescription.notes || ''}</textarea>
+              <textarea id="rxNotesInput" rows="3" placeholder="Adjust dosage, warnings, or renewals here...">${esc(rx.notes || '')}</textarea>
             </div>
             <button type="submit" class="btn-submit">Sign & Update Prescription</button>
           </form>
         </div>
       `;
+      const form = document.getElementById('rxUpdateForm');
+      if (form) {
+        form.addEventListener('input', () => { rxDirty = true; });
+        form.addEventListener('change', () => { rxDirty = true; });
+      }
     } else {
       currentRxId = null;
       rxContainer.innerHTML = `
@@ -552,6 +621,53 @@
           <a href="/doctor-prescriptions" style="color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.8125rem; margin-top: 8px; display: inline-block;">+ Write New Prescription</a>
         </div>
       `;
+    }
+  }
+
+  async function syncQueue(manual) {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const res = await fetch('/api/queue/live', {
+        headers: {'Accept': 'application/json'},
+        cache: 'no-store'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Database unavailable');
+      }
+      queueCache = data.queue || [];
+      const stamp = data.generated_at || new Date().toLocaleTimeString();
+      setSyncBadge(true, stamp);
+      lastSyncOk = true;
+      const key = JSON.stringify(queueCache);
+      if (key !== lastQueueKey) {
+        lastQueueKey = key;
+        renderQueue(queueCache);
+      }
+      if (selectedApptId !== null) {
+        const updated = queueCache.find(it => String(it.appointment.id) === String(selectedApptId));
+        if (!updated) {
+          selectedApptId = null;
+          selectedPayload = null;
+          rxDirty = false;
+          document.getElementById('triageContent').style.display = 'none';
+          document.getElementById('triagePlaceholder').style.display = 'flex';
+        } else if (!rxDirty) {
+          selectedPayload = updated;
+          bindTriage(updated, true);
+        }
+      }
+      if (manual) showNotification('✅ Queue synced from database at ' + stamp);
+    } catch (err) {
+      setSyncBadge(false);
+      if (lastSyncOk || manual) {
+        showNotification((manual ? '❌ ' : '⚠️ ') + (err.message || 'Database connection lost — retrying'));
+      }
+      lastSyncOk = false;
+    } finally {
+      syncing = false;
+      setTimeout(() => syncQueue(false), POLL_MS);
     }
   }
 
@@ -574,14 +690,16 @@
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token() }}'
+          'X-CSRFToken': CSRF_TOKEN
         },
         body: JSON.stringify(data)
       });
       
       const json = await res.json();
       if (res.ok) {
-        showNotification('✅ Prescription updated in atomic DB sync!');
+        rxDirty = false;
+        showNotification('✅ Prescription updated in database');
+        syncQueue(false);
       } else {
         showNotification('❌ Error: ' + (json.error || 'Update failed'));
       }
@@ -602,5 +720,10 @@
       notify.classList.remove('show');
     }, 4000);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncQueue(false);
+  });
+  syncQueue(false);
 </script>
 {% endblock %}

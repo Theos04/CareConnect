@@ -9,9 +9,11 @@
       <div>
         <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-2">OPD-Synced Pharmacy ERP</span>
         <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Pharmacy Inventory &amp; Billing Hub</h1>
-        <p class="text-slate-500 text-sm mt-1">Manage stock batches, barcode SKUs, shortbook alerts, expiry tracking, GST billing, and live OPD prescriptions — connected to the 253k+ Indian Medicine Dataset.</p>
+        <p class="text-slate-500 text-sm mt-1">Manage stock batches, shortbook alerts, expiry tracking, patient-linked GST billing with UPI payment QR codes, expenses, and live OPD prescriptions.</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="pharmSync" class="text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-full px-3 py-1.5">Connecting…</span>
+        <button type="button" id="refreshPharmBtn" class="px-3.5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl shadow-sm">↻ Refresh</button>
         <button id="openAddStockBtn" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm">+ Add Stock Item</button>
         <button id="openBillBtn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm">New GST Invoice</button>
       </div>
@@ -43,14 +45,13 @@
 
     <!-- Tabs -->
     <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-2" id="hubTabs">
-      <button data-tab="inventory" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white">Inventory &amp; Shortbook</button>
-      <button data-tab="opd" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-200">Pending OPD Rx</button>
-      <button data-tab="invoices" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-200">GST Invoices</button>
-      <button data-tab="expenses" class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-200">Expenses &amp; GST Reports</button>
+      {% for key, label in [('inventory', 'Inventory & Shortbook'), ('opd', 'Pending OPD Rx'), ('invoices', 'GST Invoices'), ('expenses', 'Expenses & GST Reports')] %}
+      <button data-tab="{{ key }}" class="px-4 py-2 text-sm font-semibold rounded-lg {% if initial_tab == key %}bg-indigo-600 text-white{% else %}text-slate-600 hover:bg-slate-200{% endif %}">{{ label }}</button>
+      {% endfor %}
     </div>
 
     <!-- Inventory Tab -->
-    <div id="tab-inventory">
+    <div id="tab-inventory" class="{% if initial_tab != 'inventory' %}hidden{% endif %}">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between">
           <input id="invSearch" type="text" placeholder="Filter by name, barcode, batch, or salt..." class="w-full md:w-80 px-3.5 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:border-indigo-500">
@@ -80,7 +81,7 @@
     </div>
 
     <!-- OPD Rx Tab -->
-    <div id="tab-opd" class="hidden">
+    <div id="tab-opd" class="{% if initial_tab != 'opd' %}hidden{% endif %}">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <h2 class="text-base font-bold text-slate-900 mb-4">Live Pending Prescriptions from OPD</h2>
         <div id="opdRxList" class="space-y-3"></div>
@@ -88,8 +89,13 @@
     </div>
 
     <!-- Invoices Tab -->
-    <div id="tab-invoices" class="hidden">
+    <div id="tab-invoices" class="{% if initial_tab != 'invoices' %}hidden{% endif %}">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-slate-900">GST Invoice Register</h2>
+          <button type="button" onclick="loadInvoices()" class="text-xs font-semibold text-indigo-600 hover:underline">↻ Refresh invoices</button>
+        </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
@@ -100,15 +106,17 @@
               <th class="text-right px-4 py-3">GST</th>
               <th class="text-right px-4 py-3">Grand Total</th>
               <th class="text-left px-4 py-3">Date</th>
+              <th class="text-right px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody id="invoiceTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
+        </div>
       </div>
     </div>
 
     <!-- Expenses & GST Reports Tab -->
-    <div id="tab-expenses" class="hidden space-y-6">
+    <div id="tab-expenses" class="{% if initial_tab != 'expenses' %}hidden{% endif %} space-y-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs text-slate-400 font-semibold uppercase">Taxable Sales (Subtotal)</div>
@@ -163,6 +171,8 @@
 
   </div>
 </section>
+
+<div id="pharmToast" class="hidden fixed bottom-6 right-6 z-[60] px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl"></div>
 
 <!-- Add Stock Modal -->
 <div id="addStockModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -242,6 +252,13 @@
       <button onclick="toggleModal('billModal', false)" class="text-2xl text-slate-400 hover:text-slate-700">&times;</button>
     </div>
     <form id="billForm" class="space-y-3 text-sm">
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Link Registered Patient</label>
+        <select id="billPatientSelect" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
+          <option value="">Walk-in / not linked</option>
+        </select>
+        <p class="text-[11px] text-slate-400 mt-1">Linked invoices appear on the patient's dashboard and billing history.</p>
+      </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-semibold text-slate-500">Customer / Patient Name *</label>
@@ -252,15 +269,12 @@
           <input id="billPhone" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
         </div>
       </div>
-      <div class="grid grid-cols-3 gap-3">
-        <div class="col-span-2">
-          <label class="text-xs font-semibold text-slate-500">Inventory Item *</label>
-          <select id="billItem" class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg"></select>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-semibold text-slate-500">Bill Items *</label>
+          <button type="button" id="addBillItemBtn" class="text-xs font-semibold text-indigo-600 hover:underline">+ Add another item</button>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-500">Qty *</label>
-          <input id="billQty" type="number" min="1" value="1" required class="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg">
-        </div>
+        <div id="billItemsWrap" class="space-y-2"></div>
       </div>
       <div>
         <label class="text-xs font-semibold text-slate-500">Payment Mode</label>
@@ -277,10 +291,45 @@
   </div>
 </div>
 
+<!-- Payment QR Modal -->
+<div id="qrModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">UPI Payment QR</h3>
+        <div class="text-xs text-slate-500" id="qrInvoiceLabel">—</div>
+      </div>
+      <button type="button" onclick="toggleModal('qrModal', false)" class="text-2xl text-slate-400 hover:text-slate-700">&times;</button>
+    </div>
+    <div class="flex flex-col items-center gap-3">
+      <div class="p-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <img id="qrImage" alt="UPI payment QR code" class="w-56 h-56 object-contain">
+      </div>
+      <div class="text-center">
+        <div class="text-2xl font-bold text-emerald-700" id="qrAmount">₹0.00</div>
+        <div class="text-xs text-slate-500 mt-1" id="qrUpiId">—</div>
+      </div>
+      <div id="qrUpiWarning" class="hidden w-full text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        No clinic UPI ID is configured yet. Showing a placeholder UPI ID — update <strong>Clinic Settings → UPI ID</strong> to receive real payments.
+      </div>
+      <div class="w-full text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 break-all" id="qrUpiUri">—</div>
+      <div class="grid grid-cols-2 gap-2 w-full pt-1">
+        <button type="button" id="copyUpiBtn" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold">Copy UPI link</button>
+        <button type="button" id="qrPrintBtn" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Print invoice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   const CSRF = '{{ csrf_token() }}';
+  const INITIAL_TAB = {{ initial_tab|tojson }};
   let currentFilter = 'all';
+  let activeTab = INITIAL_TAB;
   let inventoryCache = [];
+  let invoiceCache = [];
+  let lookupTimer = null;
+  let pharmSyncing = false;
 
   function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -288,184 +337,333 @@
   function toggleModal(id, open) {
     document.getElementById(id).classList.toggle('hidden', !open);
   }
-
-  async function loadInventory() {
-    const q = document.getElementById('invSearch').value.trim();
-    const res = await fetch(`/api/pharmacy/inventory?filter=${encodeURIComponent(currentFilter)}&q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    inventoryCache = data.items || [];
-
-    const s = data.summary;
-    document.getElementById('sumSkus').textContent = s.total_skus;
-    document.getElementById('sumUnits').textContent = s.total_units;
-    document.getElementById('sumLow').textContent = s.low_stock_count;
-    document.getElementById('sumExp').textContent = s.expiring_count;
-    document.getElementById('sumVal').textContent = `₹${s.inventory_value.toLocaleString(undefined, {minimumFractionDigits:2})}`;
-
-    const body = document.getElementById('invTableBody');
-    if (!inventoryCache.length) {
-      body.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">No inventory items yet. Click "+ Add Stock Item" to pull from the Indian Medicine Dataset.</td></tr>';
+  function notify(msg, ok = true) {
+    const el = document.getElementById('pharmToast');
+    el.textContent = msg;
+    el.style.background = ok ? '#0f172a' : '#b91c1c';
+    el.style.color = '#fff';
+    el.classList.remove('hidden');
+    clearTimeout(notify._t);
+    notify._t = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+  function markSync(ok) {
+    const el = document.getElementById('pharmSync');
+    if (!el) return;
+    if (ok) {
+      el.textContent = '● Live DB · ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      el.style.color = '#047857';
+      el.style.background = '#ecfdf5';
+      el.style.borderColor = '#a7f3d0';
     } else {
-      body.innerHTML = inventoryCache.map(it => {
-        let badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700 font-semibold">In Stock</span>';
-        if (it.expired) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-semibold">Expired</span>';
-        else if (it.expiring_soon) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-rose-50 text-rose-700 font-semibold">Expiring</span>';
-        else if (it.low_stock) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-amber-50 text-amber-700 font-semibold">Shortbook</span>';
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(it.name)}</div><div class="text-xs text-slate-500">${esc(it.composition || it.manufacturer)}</div></td>
-            <td class="px-4 py-3 text-xs text-slate-600">${esc(it.batch_no || '—')}<div class="text-slate-400">${esc(it.barcode)}</div></td>
-            <td class="px-4 py-3 text-xs text-slate-600">${esc(it.expiry_date || '—')}</td>
-            <td class="px-4 py-3 text-right font-bold ${it.low_stock ? 'text-amber-600' : 'text-slate-900'}">${it.quantity}</td>
-            <td class="px-4 py-3 text-right">₹${it.mrp.toFixed(2)}<div class="text-xs text-slate-400">${it.gst_pct}% GST</div></td>
-            <td class="px-4 py-3 text-center">${badge}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap">
-              <button onclick="adjustStock(${it.id}, ${it.quantity + 10})" class="text-xs font-semibold text-indigo-600 hover:underline mr-2">+10</button>
-              <button onclick="deleteStock(${it.id})" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      el.textContent = '● DB reconnect… retrying';
+      el.style.color = '#b91c1c';
+      el.style.background = '#fee2e2';
+      el.style.borderColor = '#fecaca';
     }
-
-    const opd = document.getElementById('opdRxList');
-    const rxs = data.pending_rx || [];
-    opd.innerHTML = rxs.length ? rxs.map(r => `
-      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200">
-        <div>
-          <div class="font-semibold text-slate-900">${esc(r.medication)} <span class="text-xs text-slate-400">• ${esc(r.dosage)}</span></div>
-          <div class="text-xs text-slate-500">Patient: ${esc(r.patient_name)} • Dr. ${esc(r.doctor_name)} • ${esc(r.date)}</div>
-        </div>
-        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700">${esc(r.status)}</span>
-      </div>
-    `).join('') : '<p class="text-sm text-slate-400">No pending OPD prescriptions right now.</p>';
-
-    document.getElementById('billItem').innerHTML = inventoryCache.map(it =>
-      `<option value="${it.id}">${esc(it.name)} (Stock: ${it.quantity} • ₹${it.mrp.toFixed(2)})</option>`
-    ).join('');
+  }
+  async function apiJson(url, options) {
+    const res = await fetch(url, options);
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
   }
 
-  async function loadInvoices() {
-    const res = await fetch('/api/pharmacy/invoices');
-    const data = await res.json();
-    const rows = data.invoices || [];
-    document.getElementById('invoiceTableBody').innerHTML = rows.length ? rows.map(inv => `
-      <tr class="hover:bg-slate-50">
-        <td class="px-4 py-3 font-mono text-xs font-bold text-indigo-700">${esc(inv.invoice_no)}</td>
-        <td class="px-4 py-3">${esc(inv.patient_name)}<div class="text-xs text-slate-400">${esc(inv.patient_phone)}</div></td>
-        <td class="px-4 py-3 text-xs font-semibold">${esc(inv.payment_mode)}</td>
-        <td class="px-4 py-3 text-right">₹${inv.subtotal.toFixed(2)}</td>
-        <td class="px-4 py-3 text-right text-slate-500">₹${inv.gst_total.toFixed(2)}</td>
-        <td class="px-4 py-3 text-right font-bold text-emerald-700">₹${inv.grand_total.toFixed(2)}</td>
-        <td class="px-4 py-3 text-xs text-slate-500">${esc(inv.created_at)}</td>
-      </tr>
-    `).join('') : '<tr><td colspan="7" class="text-center py-8 text-slate-400">No invoices generated yet.</td></tr>';
+  function billItemRow(selectedId) {
+    const row = document.createElement('div');
+    row.className = 'bill-item-row flex items-center gap-2';
+    const options = inventoryCache.length ? inventoryCache.map(it =>
+      `<option value="${it.id}" ${String(it.id) === String(selectedId) ? 'selected' : ''}>${esc(it.name)} (Stock: ${it.quantity} • ₹${it.mrp.toFixed(2)})</option>`
+    ).join('') : '<option value="">No stock available</option>';
+    row.innerHTML = `
+      <select class="bill-item-select flex-1 min-w-0 px-3 py-2 border border-slate-200 rounded-lg">${options}</select>
+      <input type="number" class="bill-item-qty w-20 px-2 py-2 border border-slate-200 rounded-lg" min="1" value="1">
+      <button type="button" class="bill-item-remove w-9 h-9 shrink-0 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200" aria-label="Remove item">&times;</button>
+    `;
+    row.querySelector('.bill-item-remove').onclick = () => {
+      if (document.querySelectorAll('#billItemsWrap .bill-item-row').length > 1) row.remove();
+    };
+    return row;
+  }
+  function refreshBillItemOptions() {
+    const wrap = document.getElementById('billItemsWrap');
+    if (!wrap) return;
+    if (!wrap.children.length) wrap.appendChild(billItemRow());
+    wrap.querySelectorAll('.bill-item-row').forEach(row => {
+      const sel = row.querySelector('.bill-item-select');
+      const current = sel ? sel.value : '';
+      const options = inventoryCache.length ? inventoryCache.map(it =>
+        `<option value="${it.id}" ${String(it.id) === String(current) ? 'selected' : ''}>${esc(it.name)} (Stock: ${it.quantity} • ₹${it.mrp.toFixed(2)})</option>`
+      ).join('') : '<option value="">No stock available</option>';
+      if (sel) sel.innerHTML = options;
+    });
+  }
+
+  async function loadInventory(silent = false) {
+    const q = document.getElementById('invSearch').value.trim();
+    try {
+      const data = await apiJson(`/api/pharmacy/inventory?filter=${encodeURIComponent(currentFilter)}&q=${encodeURIComponent(q)}`);
+      inventoryCache = data.items || [];
+      markSync(true);
+
+      const s = data.summary || {};
+      document.getElementById('sumSkus').textContent = s.total_skus || 0;
+      document.getElementById('sumUnits').textContent = s.total_units || 0;
+      document.getElementById('sumLow').textContent = s.low_stock_count || 0;
+      document.getElementById('sumExp').textContent = s.expiring_count || 0;
+      document.getElementById('sumVal').textContent = `₹${Number(s.inventory_value || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+
+      const body = document.getElementById('invTableBody');
+      if (!inventoryCache.length) {
+        body.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">No inventory items yet. Click "Add Stock Item" to pull from the Indian Medicine Dataset.</td></tr>';
+      } else {
+        body.innerHTML = inventoryCache.map(it => {
+          let badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700 font-semibold">In Stock</span>';
+          if (it.expired) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-semibold">Expired</span>';
+          else if (it.expiring_soon) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-rose-50 text-rose-700 font-semibold">Expiring</span>';
+          else if (it.low_stock) badge = '<span class="px-2 py-0.5 text-xs rounded-full bg-amber-50 text-amber-700 font-semibold">Shortbook</span>';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(it.name)}</div><div class="text-xs text-slate-500">${esc(it.composition || it.manufacturer)}</div></td>
+              <td class="px-4 py-3 text-xs text-slate-600">${esc(it.batch_no || '—')}<div class="text-slate-400">${esc(it.barcode)}</div></td>
+              <td class="px-4 py-3 text-xs text-slate-600">${esc(it.expiry_date || '—')}</td>
+              <td class="px-4 py-3 text-right font-bold ${it.low_stock ? 'text-amber-600' : 'text-slate-900'}">${it.quantity}</td>
+              <td class="px-4 py-3 text-right">₹${Number(it.mrp || 0).toFixed(2)}<div class="text-xs text-slate-400">${it.gst_pct}% GST</div></td>
+              <td class="px-4 py-3 text-center">${badge}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button onclick="adjustStock(${it.id}, ${it.quantity + 10})" class="text-xs font-semibold text-indigo-600 hover:underline mr-2">+10</button>
+                <button onclick="deleteStock(${it.id})" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const opd = document.getElementById('opdRxList');
+      const rxs = data.pending_rx || [];
+      opd.innerHTML = rxs.length ? rxs.map(r => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200">
+          <div>
+            <div class="font-semibold text-slate-900">${esc(r.medication)} <span class="text-xs text-slate-400">• ${esc(r.dosage)}</span></div>
+            <div class="text-xs text-slate-500">Patient: ${esc(r.patient_name)} • Dr. ${esc(r.doctor_name)} • ${esc(r.date)}</div>
+          </div>
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700">${esc(r.status)}</span>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-400">No pending OPD prescriptions right now.</p>';
+
+      refreshBillItemOptions();
+    } catch (err) {
+      markSync(false);
+      if (!silent) notify(err.message || 'Could not load inventory', false);
+    }
+  }
+
+  async function loadInvoices(silent = false) {
+    try {
+      const data = await apiJson('/api/pharmacy/invoices');
+      invoiceCache = data.invoices || [];
+      markSync(true);
+      document.getElementById('invoiceTableBody').innerHTML = invoiceCache.length ? invoiceCache.map(inv => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs font-bold text-indigo-700">${esc(inv.invoice_no)}</td>
+          <td class="px-4 py-3">${esc(inv.patient_name)}<div class="text-xs text-slate-400">${esc(inv.patient_phone)}</div></td>
+          <td class="px-4 py-3 text-xs font-semibold">${esc(inv.payment_mode)}</td>
+          <td class="px-4 py-3 text-right">₹${Number(inv.subtotal || 0).toFixed(2)}</td>
+          <td class="px-4 py-3 text-right text-slate-500">₹${Number(inv.gst_total || 0).toFixed(2)}</td>
+          <td class="px-4 py-3 text-right font-bold text-emerald-700">₹${Number(inv.grand_total || 0).toFixed(2)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${esc(inv.created_at)}</td>
+          <td class="px-4 py-3 text-right"><button type="button" onclick="printInvoice(${inv.id})" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">🖨 Print</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="8" class="text-center py-8 text-slate-400">No invoices generated yet. Click "New GST Invoice" to create one.</td></tr>';
+    } catch (err) {
+      markSync(false);
+      if (!silent) notify(err.message || 'Could not load invoices', false);
+    }
+  }
+
+  function printInvoice(id) {
+    const inv = invoiceCache.find(i => i.id === id);
+    if (!inv) return;
+    const items = inv.items || [];
+    const rows = items.map(it => `
+      <tr>
+        <td>${esc(it.name)}</td>
+        <td>${esc(it.batch_no || '—')}</td>
+        <td style="text-align:right">${it.qty}</td>
+        <td style="text-align:right">₹${Number(it.mrp || 0).toFixed(2)}</td>
+        <td style="text-align:right">${Number(it.gst_pct || 0)}%</td>
+        <td style="text-align:right">₹${Number(it.line_total || 0).toFixed(2)}</td>
+      </tr>`).join('');
+    const w = window.open('', '_blank', 'width=760,height=900');
+    if (!w) { notify('Please allow pop-ups to print the invoice', false); return; }
+    w.document.write(`<!doctype html><html><head><title>${esc(inv.invoice_no)} | CareConnect Pharmacy</title>
+      <style>
+        *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:32px;margin:0}
+        .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:16px;margin-bottom:20px}
+        h1{font-size:22px;margin:0 0 4px}.muted{color:#64748b;font-size:12px}
+        .meta{font-size:13px;line-height:1.7;text-align:right}
+        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+        th,td{border-bottom:1px solid #e2e8f0;padding:9px 8px;text-align:left}
+        th{background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+        .totals{margin-top:18px;margin-left:auto;width:280px;font-size:13px}
+        .totals div{display:flex;justify-content:space-between;padding:6px 0}
+        .totals .grand{border-top:2px solid #0f172a;font-weight:700;font-size:16px;margin-top:6px;padding-top:10px}
+        .foot{margin-top:32px;font-size:11px;color:#64748b;text-align:center}
+        @media print{body{padding:18px}.no-print{display:none}}
+      </style></head><body>
+      <div class="head">
+        <div><h1>CareConnect Pharmacy</h1><div class="muted">GST Tax Invoice</div></div>
+        <div class="meta"><strong>${esc(inv.invoice_no)}</strong><br>${esc(inv.created_at)}<br>${esc(inv.payment_mode)}</div>
+      </div>
+      <div style="font-size:13px"><strong>Billed to:</strong> ${esc(inv.patient_name)} ${inv.patient_phone ? '• ' + esc(inv.patient_phone) : ''}</div>
+      <table><thead><tr><th>Medicine</th><th>Batch</th><th style="text-align:right">Qty</th><th style="text-align:right">MRP</th><th style="text-align:right">GST</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="totals">
+        <div><span>Subtotal</span><span>₹${Number(inv.subtotal || 0).toFixed(2)}</span></div>
+        <div><span>GST</span><span>₹${Number(inv.gst_total || 0).toFixed(2)}</span></div>
+        <div class="grand"><span>Grand Total</span><span>₹${Number(inv.grand_total || 0).toFixed(2)}</span></div>
+      </div>
+      <div class="foot">Thank you for choosing CareConnect Pharmacy. This is a computer-generated invoice.</div>
+      <p class="no-print" style="text-align:center;margin-top:24px"><button onclick="window.print()" style="padding:10px 18px;border:0;border-radius:8px;background:#059669;color:#fff;font-weight:700;cursor:pointer">Print / Save PDF</button></p>
+      </body></html>`);
+    w.document.close();
+    w.focus();
   }
 
   async function adjustStock(id, newQty) {
-    await fetch(`/api/pharmacy/inventory/${id}`, {
-      method: 'PATCH',
-      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-      body: JSON.stringify({quantity: newQty}),
-    });
-    loadInventory();
+    try {
+      await apiJson(`/api/pharmacy/inventory/${id}`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+        body: JSON.stringify({quantity: newQty}),
+      });
+      notify('Stock updated in database');
+      await loadInventory();
+    } catch (err) { notify(err.message || 'Stock update failed', false); }
   }
 
   async function deleteStock(id) {
     if (!confirm('Remove this batch from inventory?')) return;
-    await fetch(`/api/pharmacy/inventory/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
-    loadInventory();
+    try {
+      await apiJson(`/api/pharmacy/inventory/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+      notify('Stock item removed');
+      await loadInventory();
+    } catch (err) { notify(err.message || 'Delete failed', false); }
   }
 
   // Medicine lookup autocomplete
-  let lookupTimer = null;
   document.getElementById('medLookup').addEventListener('input', (e) => {
     const q = e.target.value.trim();
     const box = document.getElementById('medLookupResults');
     if (q.length < 2) { box.classList.add('hidden'); return; }
     clearTimeout(lookupTimer);
     lookupTimer = setTimeout(async () => {
-      const res = await fetch(`/api/medicines/search?q=${encodeURIComponent(q)}&limit=6`);
-      const data = await res.json();
-      const rows = data.results || [];
-      if (!rows.length) { box.classList.add('hidden'); return; }
-      box.innerHTML = '';
-      rows.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'px-3 py-2 hover:bg-indigo-50 cursor-pointer border-b border-slate-100 text-xs';
-        div.innerHTML = `<div class="font-semibold text-slate-900">${esc(m.name)} <span class="text-indigo-600">₹${Number(m.price || 0).toFixed(2)}</span></div><div class="text-slate-500">${esc(m.composition)}</div>`;
-        div.onclick = () => {
-          document.getElementById('stkMedId').value = m.id;
-          document.getElementById('stkName').value = m.name;
-          document.getElementById('stkComp').value = m.composition || '';
-          document.getElementById('stkMfr').value = m.manufacturer || '';
-          document.getElementById('stkMrp').value = Number(m.price || 0).toFixed(2);
-          document.getElementById('stkPurchase').value = (Number(m.price || 0) * 0.72).toFixed(2);
-          box.classList.add('hidden');
-        };
-        box.appendChild(div);
-      });
-      box.classList.remove('hidden');
+      try {
+        const data = await apiJson(`/api/medicines/search?q=${encodeURIComponent(q)}&limit=6`);
+        const rows = data.results || [];
+        if (!rows.length) { box.classList.add('hidden'); return; }
+        box.innerHTML = '';
+        rows.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'px-3 py-2 hover:bg-indigo-50 cursor-pointer border-b border-slate-100 text-xs';
+          div.innerHTML = `<div class="font-semibold text-slate-900">${esc(m.name)} <span class="text-indigo-600">₹${Number(m.price || 0).toFixed(2)}</span></div><div class="text-slate-500">${esc(m.composition)}</div>`;
+          div.onclick = () => {
+            document.getElementById('stkMedId').value = m.id;
+            document.getElementById('stkName').value = m.name;
+            document.getElementById('stkComp').value = m.composition || '';
+            document.getElementById('stkMfr').value = m.manufacturer || '';
+            document.getElementById('stkMrp').value = Number(m.price || 0).toFixed(2);
+            document.getElementById('stkPurchase').value = (Number(m.price || 0) * 0.72).toFixed(2);
+            box.classList.add('hidden');
+          };
+          box.appendChild(div);
+        });
+        box.classList.remove('hidden');
+      } catch (_) { box.classList.add('hidden'); }
     }, 220);
   });
 
   document.getElementById('addStockForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/pharmacy/inventory', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-      body: JSON.stringify({
-        medicine_id: document.getElementById('stkMedId').value || null,
-        name: document.getElementById('stkName').value,
-        composition: document.getElementById('stkComp').value,
-        manufacturer: document.getElementById('stkMfr').value,
-        barcode: document.getElementById('stkBarcode').value,
-        batch_no: document.getElementById('stkBatch').value,
-        expiry_date: document.getElementById('stkExpiry').value,
-        quantity: Number(document.getElementById('stkQty').value),
-        reorder_level: Number(document.getElementById('stkReorder').value),
-        purchase_price: Number(document.getElementById('stkPurchase').value),
-        mrp: Number(document.getElementById('stkMrp').value),
-        gst_pct: Number(document.getElementById('stkGst').value),
-        supplier: document.getElementById('stkSupplier').value,
-      }),
-    });
-    if (res.ok) {
+    try {
+      await apiJson('/api/pharmacy/inventory', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+        body: JSON.stringify({
+          medicine_id: document.getElementById('stkMedId').value || null,
+          name: document.getElementById('stkName').value,
+          composition: document.getElementById('stkComp').value,
+          manufacturer: document.getElementById('stkMfr').value,
+          barcode: document.getElementById('stkBarcode').value,
+          batch_no: document.getElementById('stkBatch').value,
+          expiry_date: document.getElementById('stkExpiry').value,
+          quantity: Number(document.getElementById('stkQty').value),
+          reorder_level: Number(document.getElementById('stkReorder').value),
+          purchase_price: Number(document.getElementById('stkPurchase').value),
+          mrp: Number(document.getElementById('stkMrp').value),
+          gst_pct: Number(document.getElementById('stkGst').value),
+          supplier: document.getElementById('stkSupplier').value,
+        }),
+      });
       e.target.reset();
       document.getElementById('stkMedId').value = '';
       toggleModal('addStockModal', false);
-      loadInventory();
-    }
+      notify('Inventory batch saved');
+      await loadInventory();
+    } catch (err) { notify(err.message || 'Could not save stock item', false); }
   });
+
+  document.getElementById('addBillItemBtn').onclick = () => {
+    document.getElementById('billItemsWrap').appendChild(billItemRow());
+  };
 
   document.getElementById('billForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('billError');
     errEl.classList.add('hidden');
-    const res = await fetch('/api/pharmacy/invoices', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-      body: JSON.stringify({
-        patient_name: document.getElementById('billName').value,
-        patient_phone: document.getElementById('billPhone').value,
-        payment_mode: document.getElementById('billMode').value,
-        items: [{inventory_id: Number(document.getElementById('billItem').value), qty: Number(document.getElementById('billQty').value)}],
-      }),
+    const items = [];
+    document.querySelectorAll('#billItemsWrap .bill-item-row').forEach(row => {
+      const invId = row.querySelector('.bill-item-select')?.value;
+      const qty = Number(row.querySelector('.bill-item-qty')?.value || 0);
+      if (invId && qty > 0) items.push({inventory_id: Number(invId), qty});
     });
-    const data = await res.json();
-    if (!res.ok) {
-      errEl.textContent = data.error || 'Could not create invoice.';
+    if (!items.length) {
+      errEl.textContent = 'Add at least one inventory item with a valid quantity.';
       errEl.classList.remove('hidden');
       return;
     }
-    e.target.reset();
-    toggleModal('billModal', false);
-    loadInventory();
-    loadInvoices();
+    try {
+      const inv = await apiJson('/api/pharmacy/invoices', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+        body: JSON.stringify({
+          patient_name: document.getElementById('billName').value,
+          patient_phone: document.getElementById('billPhone').value,
+          payment_mode: document.getElementById('billMode').value,
+          items,
+        }),
+      });
+      e.target.reset();
+      document.getElementById('billItemsWrap').innerHTML = '';
+      toggleModal('billModal', false);
+      notify(`Invoice ${inv.invoice_no} created · ₹${Number(inv.grand_total || 0).toFixed(2)}`);
+      await loadInventory();
+      if (activeTab === 'invoices') await loadInvoices();
+    } catch (err) {
+      errEl.textContent = err.message || 'Could not create invoice.';
+      errEl.classList.remove('hidden');
+    }
   });
 
   document.getElementById('openAddStockBtn').onclick = () => toggleModal('addStockModal', true);
-  document.getElementById('openBillBtn').onclick = () => toggleModal('billModal', true);
+  document.getElementById('openBillBtn').onclick = () => {
+    refreshBillItemOptions();
+    if (!inventoryCache.length) {
+      notify('Add stock before generating an invoice', false);
+      return;
+    }
+    toggleModal('billModal', true);
+  };
   document.getElementById('invSearch').addEventListener('input', () => loadInventory());
 
   document.querySelectorAll('#invFilters button').forEach(btn => {
@@ -479,69 +677,108 @@
     });
   });
 
-  document.querySelectorAll('#hubTabs button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      document.querySelectorAll('#hubTabs button').forEach(b => {
-        b.className = b === btn
-          ? 'px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white'
-          : 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-200';
-      });
-      ['inventory', 'opd', 'invoices', 'expenses'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
-      });
-      if (target === 'invoices') loadInvoices();
-      if (target === 'expenses') loadExpensesAndGst();
+  function activateTab(target, updateUrl = true) {
+    if (!['inventory', 'opd', 'invoices', 'expenses'].includes(target)) target = 'inventory';
+    activeTab = target;
+    document.querySelectorAll('#hubTabs button').forEach(b => {
+      b.className = b.dataset.tab === target
+        ? 'px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white'
+        : 'px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-200';
     });
+    ['inventory', 'opd', 'invoices', 'expenses'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+    });
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', target);
+      window.history.replaceState({}, '', url);
+    }
+    if (target === 'invoices') loadInvoices();
+    else if (target === 'expenses') loadExpensesAndGst();
+    else loadInventory();
+  }
+
+  document.querySelectorAll('#hubTabs button').forEach(btn => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab, true));
   });
 
-  async function loadExpensesAndGst() {
-    const [gstRes, expRes] = await Promise.all([
-      fetch('/api/pharmacy/gst-report'),
-      fetch('/api/pharmacy/expenses'),
-    ]);
-    const gst = await gstRes.json();
-    const exp = await expRes.json();
-    document.getElementById('gstSubtotal').textContent = `₹${(gst.subtotal || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
-    document.getElementById('gstCollected').textContent = `₹${(gst.gst_collected || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
-    document.getElementById('gstExpenses').textContent = `₹${(gst.total_expenses || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
-    document.getElementById('gstProfit').textContent = `₹${(gst.net_profit || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
-    const rows = exp.expenses || [];
-    document.getElementById('expenseTableBody').innerHTML = rows.length ? rows.map(r => `
-      <tr>
-        <td class="px-4 py-3 text-xs text-slate-500">${esc(r.expense_date)}</td>
-        <td class="px-4 py-3 font-semibold text-slate-900">${esc(r.title)}</td>
-        <td class="px-4 py-3 text-xs">${esc(r.category)}</td>
-        <td class="px-4 py-3 text-right font-semibold text-rose-600">₹${Number(r.amount).toFixed(2)}</td>
-        <td class="px-4 py-3 text-right"><button onclick="deleteExpense(${r.id})" class="text-xs text-rose-500 hover:underline">Delete</button></td>
-      </tr>
-    `).join('') : '<tr><td colspan="5" class="text-center py-6 text-slate-400 text-xs">No expenses recorded yet.</td></tr>';
+  async function loadExpensesAndGst(silent = false) {
+    try {
+      const [gst, exp] = await Promise.all([
+        apiJson('/api/pharmacy/gst-report'),
+        apiJson('/api/pharmacy/expenses'),
+      ]);
+      markSync(true);
+      document.getElementById('gstSubtotal').textContent = `₹${Number(gst.subtotal || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+      document.getElementById('gstCollected').textContent = `₹${Number(gst.gst_collected || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+      document.getElementById('gstExpenses').textContent = `₹${Number(gst.total_expenses || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+      document.getElementById('gstProfit').textContent = `₹${Number(gst.net_profit || 0).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+      const rows = exp.expenses || [];
+      document.getElementById('expenseTableBody').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td class="px-4 py-3 text-xs text-slate-500">${esc(r.expense_date)}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900">${esc(r.title)}${r.notes ? `<div class="text-xs font-normal text-slate-400">${esc(r.notes)}</div>` : ''}</td>
+          <td class="px-4 py-3 text-xs">${esc(r.category)}</td>
+          <td class="px-4 py-3 text-right font-semibold text-rose-600">₹${Number(r.amount || 0).toFixed(2)}</td>
+          <td class="px-4 py-3 text-right"><button onclick="deleteExpense(${r.id})" class="text-xs text-rose-500 hover:underline">Delete</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="text-center py-6 text-slate-400 text-xs">No expenses recorded yet.</td></tr>';
+    } catch (err) {
+      markSync(false);
+      if (!silent) notify(err.message || 'Could not load GST report', false);
+    }
   }
 
   async function deleteExpense(id) {
-    await fetch(`/api/pharmacy/expenses/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
-    loadExpensesAndGst();
+    try {
+      await apiJson(`/api/pharmacy/expenses/${id}`, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+      notify('Expense deleted');
+      await loadExpensesAndGst();
+    } catch (err) { notify(err.message || 'Delete failed', false); }
   }
 
   document.getElementById('expenseForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/pharmacy/expenses', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-      body: JSON.stringify({
-        title: document.getElementById('expTitle').value,
-        category: document.getElementById('expCat').value,
-        amount: Number(document.getElementById('expAmt').value),
-        expense_date: document.getElementById('expDate').value,
-        notes: document.getElementById('expNotes').value,
-      }),
-    });
-    if (res.ok) {
+    try {
+      await apiJson('/api/pharmacy/expenses', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+        body: JSON.stringify({
+          title: document.getElementById('expTitle').value,
+          category: document.getElementById('expCat').value,
+          amount: Number(document.getElementById('expAmt').value),
+          expense_date: document.getElementById('expDate').value,
+          notes: document.getElementById('expNotes').value,
+        }),
+      });
       e.target.reset();
-      loadExpensesAndGst();
-    }
+      notify('Expense recorded');
+      await loadExpensesAndGst();
+    } catch (err) { notify(err.message || 'Could not save expense', false); }
   });
 
-  loadInventory();
+  document.getElementById('refreshPharmBtn').onclick = async () => {
+    if (activeTab === 'invoices') await loadInvoices();
+    else if (activeTab === 'expenses') await loadExpensesAndGst();
+    else await loadInventory();
+    notify('Pharmacy data refreshed');
+  };
+
+  // Periodic background DB sync while the user is idle on the page.
+  setInterval(async () => {
+    if (document.hidden || pharmSyncing) return;
+    if (!document.getElementById('addStockModal').classList.contains('hidden') ||
+        !document.getElementById('billModal').classList.contains('hidden')) return;
+    const ae = document.activeElement;
+    if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return;
+    pharmSyncing = true;
+    try {
+      if (activeTab === 'invoices') await loadInvoices(true);
+      else if (activeTab === 'expenses') await loadExpensesAndGst(true);
+      else await loadInventory(true);
+    } finally { pharmSyncing = false; }
+  }, 15000);
+
+  activateTab(INITIAL_TAB, false);
 </script>
 {% endblock %}

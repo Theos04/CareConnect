@@ -1,0 +1,1135 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard — {{ patient.name }} | CareConnect{% endblock %}
+
+{% block content %}
+<style>
+  .pd-page {
+    background: #f8fafc;
+    min-height: 100vh;
+    padding: 116px 16px 64px;
+  }
+  .pd-container { max-width: 1120px; margin: 0 auto; }
+
+  /* Hero */
+  .pd-hero {
+    background: linear-gradient(135deg, #4338ca 0%, #1e3a8a 55%, #0f172a 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 22px 48px -20px rgba(30, 58, 138, 0.65);
+    position: relative;
+    overflow: hidden;
+  }
+  .pd-hero::after {
+    content: '';
+    position: absolute;
+    right: -12%;
+    top: -70%;
+    width: 55%;
+    height: 240%;
+    background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .pd-hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 22px;
+    align-items: flex-start;
+  }
+  .pd-identity { display: flex; gap: 16px; align-items: flex-start; min-width: 0; flex: 1 1 320px; }
+  .pd-avatar {
+    flex-shrink: 0;
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.26);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .pd-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 5px 10px;
+    border-radius: 999px;
+    margin-bottom: 9px;
+  }
+  .pd-hero h1 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: clamp(1.55rem, 4vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.12;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+  }
+  .pd-hero-sub {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .pd-hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pd-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.73rem;
+    color: #e0e7ff;
+    background: rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 6px 10px;
+    border-radius: 9px;
+    text-decoration: none;
+    word-break: break-word;
+  }
+  .pd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .pd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.79rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .pd-btn:hover { background: rgba(255,255,255,0.22); transform: translateY(-1px); }
+  .pd-btn.primary { background: #fff; color: #1e3a8a; border-color: #fff; }
+  .pd-btn.primary:hover { background: #eef2ff; }
+  .pd-btn.success { background: #10b981; border-color: #10b981; color: #fff; }
+  .pd-btn.success:hover { background: #059669; }
+
+  /* Summary stats */
+  .pd-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+  .pd-stat {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .pd-stat:hover {
+    border-color: #a5b4fc;
+    box-shadow: 0 10px 24px -14px rgba(79, 70, 229, 0.45);
+    transform: translateY(-1px);
+  }
+  .pd-stat-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .pd-stat-value {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .pd-stat-hint { font-size: 0.71rem; color: #94a3b8; margin-top: 5px; line-height: 1.35; }
+
+  /* Sections */
+  .pd-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.18);
+    scroll-margin-top: 96px;
+  }
+  .pd-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .pd-section-head h2 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  .pd-section-head p { font-size: 0.78rem; color: #64748b; line-height: 1.45; }
+  .pd-count {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    padding: 5px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Vitals */
+  .pd-vital-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .pd-vital-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 13px 12px;
+    background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+    min-width: 0;
+  }
+  .pd-vital-label {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+  .pd-vital-value {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .pd-vital-unit { font-size: 0.65rem; font-weight: 600; color: #94a3b8; margin-left: 2px; }
+  .pd-vital-empty .pd-vital-value { color: #cbd5e1; }
+
+  .pd-vitals-form-card {
+    border: 1px solid #dbeafe;
+    background: #f8fbff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    scroll-margin-top: 96px;
+  }
+  .pd-vitals-form-card h3 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 2px;
+  }
+  .pd-vitals-form-card .form-hint {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .pd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pd-form-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .pd-form-field.wide { grid-column: 1 / -1; }
+  .pd-form-field label {
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+  .pd-form-field input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 0.82rem;
+    color: #0f172a;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pd-form-field input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+  .pd-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .pd-save-btn {
+    border: none;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .pd-save-btn:hover { background: #4338ca; }
+  .pd-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .pd-form-msg { font-size: 0.75rem; font-weight: 600; display: none; }
+  .pd-form-msg.show { display: inline; }
+  .pd-form-msg.error { color: #b91c1c; }
+  .pd-form-msg.success { color: #047857; }
+
+  /* Generic lists and cards */
+  .pd-list { display: flex; flex-direction: column; gap: 10px; }
+  .pd-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #f8fafc;
+  }
+  .pd-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pd-item-head h3 {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+  }
+  .pd-date { font-size: 0.72rem; color: #64748b; }
+  .pd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pd-badge.done { background: #dcfce7; color: #166534; }
+  .pd-badge.pending { background: #fef3c7; color: #92400e; }
+  .pd-badge.active { background: #dbeafe; color: #1e40af; }
+  .pd-badge.cancelled { background: #fee2e2; color: #991b1b; }
+  .pd-badge.neutral { background: #e2e8f0; color: #475569; }
+  .pd-badge.ipd { background: #ede9fe; color: #5b21b6; }
+  .pd-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pd-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pd-label {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .pd-value { font-size: 0.81rem; color: #334155; line-height: 1.45; overflow-wrap: anywhere; }
+  .pd-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+  }
+  .pd-note p {
+    font-size: 0.81rem;
+    color: #334155;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .pd-vital-source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .pd-vital-meta { font-size: 0.7rem; color: #64748b; }
+
+  .note-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .note-block {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .note-block h4 {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4f46e5;
+    margin-bottom: 4px;
+  }
+  .note-block p {
+    font-size: 0.81rem;
+    color: #334155;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .pd-details {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .pd-details summary { cursor: pointer; font-size: 0.75rem; font-weight: 700; color: #4f46e5; }
+  .pd-details p {
+    margin-top: 8px;
+    font-size: 0.79rem;
+    color: #475569;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Empty state */
+  .pd-empty {
+    text-align: center;
+    padding: 28px 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+  }
+  .pd-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 30px;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    color: #4338ca;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pd-empty h3 { font-size: 0.9rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .pd-empty p { font-size: 0.77rem; color: #64748b; margin-bottom: 12px; line-height: 1.5; }
+  .pd-empty .pd-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+  }
+  .pd-empty .pd-link-btn:hover { background: #4338ca; }
+
+  /* Engagement */
+  .pd-engagement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pd-engagement-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    padding: 14px 16px;
+  }
+  .pd-engagement-card h3 { font-size: 0.85rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .pd-engagement-card p { font-size: 0.76rem; color: #64748b; line-height: 1.5; }
+  .pd-engagement-card strong { color: #1e3a8a; }
+
+  .pd-report-note {
+    text-align: center;
+    font-size: 0.71rem;
+    color: #94a3b8;
+    margin-top: 22px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .pd-vital-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pd-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .pd-page { padding: 98px 12px 48px; }
+    .pd-hero { padding: 22px 18px; border-radius: 20px; }
+    .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pd-section { padding: 16px 14px; border-radius: 16px; }
+    .pd-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .note-sections { grid-template-columns: 1fr; }
+    .pd-actions { width: 100%; }
+    .pd-btn { flex: 1 1 auto; }
+    .pd-engagement-grid { grid-template-columns: 1fr; }
+    .pd-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .pd-identity { flex-direction: column; gap: 12px; }
+    .pd-avatar { width: 52px; height: 52px; border-radius: 15px; font-size: 1.1rem; }
+    .pd-vital-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pd-grid-3, .pd-grid-2 { grid-template-columns: 1fr; }
+    .pd-form-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    header, footer, #preloader, #mobileDrawer, #exit-popup, #backToTop, .no-print {
+      display: none !important;
+    }
+    body { background: #fff !important; }
+    .pd-page { padding: 0 !important; background: #fff !important; }
+    .pd-hero {
+      background: #fff !important;
+      color: #0f172a !important;
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1;
+      padding: 18px !important;
+    }
+    .pd-hero::after { display: none; }
+    .pd-hero-sub { color: #475569 !important; }
+    .pd-meta-chip { color: #334155 !important; background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+    .pd-kicker { color: #334155 !important; background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+    .pd-section, .pd-stat { box-shadow: none !important; break-inside: avoid; }
+    .pd-item, .pd-note, .note-block, .pd-vital-card { break-inside: avoid; }
+    .pd-section { border-color: #cbd5e1; }
+    .pd-vitals-form-card { display: none !important; }
+  }
+</style>
+
+{% set initials = patient.name.split()[:2]|map('first')|join('')|upper %}
+<div class="pd-page">
+  <div class="pd-container">
+    <div class="pd-hero">
+      <div class="pd-hero-content">
+        <div class="pd-identity">
+          <div class="pd-avatar" aria-hidden="true">{{ initials or 'PT' }}</div>
+          <div style="min-width: 0;">
+            <div class="pd-kicker">Complete Patient Dashboard</div>
+            <h1>{{ patient.name }}</h1>
+            <p class="pd-hero-sub">
+              Patient ID #PT-{{ patient.id }} · Generated {{ generated_at.strftime('%b %d, %Y at %I:%M %p') }} UTC
+              by Dr. {{ g.user.name }}
+            </p>
+            <div class="pd-hero-meta">
+              <a class="pd-meta-chip" href="mailto:{{ patient.email }}">Email · {{ patient.email }}</a>
+              {% if patient.phone %}
+              <a class="pd-meta-chip" href="tel:{{ patient.phone }}">Phone · {{ patient.phone }}</a>
+              {% else %}
+              <span class="pd-meta-chip">Phone · Not on file</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="pd-actions no-print">
+          <a class="pd-btn" href="{{ url_for('workspace') }}?tab=patients">← Patient Directory</a>
+          <a class="pd-btn success" href="#vitalsFormCard" onclick="focusVitalsForm(); return false;">+ Record Vitals</a>
+          <a class="pd-btn primary" href="{{ url_for('doctor_prescriptions', patient_id=patient.id) }}">Write Prescription</a>
+          <button type="button" class="pd-btn" onclick="window.print()">Print Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI summary -->
+    <div class="pd-stats">
+      <a class="pd-stat" href="#vitals">
+        <div class="pd-stat-label">Vitals Recorded</div>
+        <div class="pd-stat-value">{{ summary.vitals_count }}</div>
+        <div class="pd-stat-hint">
+          {% if latest_vitals.recorded_at %}Latest {{ latest_vitals.recorded_at }}{% else %}No vitals yet{% endif %}
+        </div>
+      </a>
+      <a class="pd-stat" href="#labs">
+        <div class="pd-stat-label">Lab Reports</div>
+        <div class="pd-stat-value">{{ summary.lab_total }}</div>
+        <div class="pd-stat-hint">{{ summary.lab_ready }} report{{ '' if summary.lab_ready == 1 else 's' }} ready</div>
+      </a>
+      <a class="pd-stat" href="#prescriptions">
+        <div class="pd-stat-label">Prescriptions</div>
+        <div class="pd-stat-value">{{ summary.rx_total }}</div>
+        <div class="pd-stat-hint">{{ summary.active_rx }} active medication record{{ '' if summary.active_rx == 1 else 's' }}</div>
+      </a>
+      <a class="pd-stat" href="#appointments">
+        <div class="pd-stat-label">Appointments</div>
+        <div class="pd-stat-value">{{ summary.appointments_total }}</div>
+        <div class="pd-stat-hint">{{ summary.upcoming_appts }} upcoming / active</div>
+      </a>
+    </div>
+
+    <!-- Vitals -->
+    <section class="pd-section" id="vitals">
+      <div class="pd-section-head">
+        <div>
+          <h2>Vitals &amp; Measurements</h2>
+          <p>Latest readings and full vitals log from clinic visits and inpatient admissions.</p>
+        </div>
+        <span class="pd-count">{{ summary.vitals_count }} records</span>
+      </div>
+
+      <div class="pd-vital-grid">
+        <div class="pd-vital-card {% if not latest_vitals.bp %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">Blood Pressure</span>
+          <div class="pd-vital-value">{{ latest_vitals.bp or 'No reading' }}</div>
+          {% if latest_vitals.bp %}<div class="pd-vital-meta">mmHg</div>{% endif %}
+        </div>
+        <div class="pd-vital-card {% if not latest_vitals.hr %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">Heart Rate</span>
+          <div class="pd-vital-value">{{ latest_vitals.hr or 'No reading' }}{% if latest_vitals.hr %}<span class="pd-vital-unit">bpm</span>{% endif %}</div>
+        </div>
+        <div class="pd-vital-card {% if not latest_vitals.temp %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">Temperature</span>
+          <div class="pd-vital-value">{{ latest_vitals.temp or 'No reading' }}</div>
+        </div>
+        <div class="pd-vital-card {% if not latest_vitals.spo2 %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">SpO2</span>
+          <div class="pd-vital-value">{{ latest_vitals.spo2 or 'No reading' }}{% if latest_vitals.spo2 %}<span class="pd-vital-unit">%</span>{% endif %}</div>
+        </div>
+        <div class="pd-vital-card {% if not latest_vitals.weight and not latest_vitals.bmi %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">Weight / BMI</span>
+          <div class="pd-vital-value">
+            {% if latest_vitals.weight or latest_vitals.bmi %}
+              {{ latest_vitals.weight or '—' }}{% if latest_vitals.weight %}<span class="pd-vital-unit">kg</span>{% endif %}
+              {% if latest_vitals.bmi %}<span class="pd-vital-unit">· BMI {{ latest_vitals.bmi }}</span>{% endif %}
+            {% else %}No reading{% endif %}
+          </div>
+        </div>
+        <div class="pd-vital-card {% if not latest_vitals.height %}pd-vital-empty{% endif %}">
+          <span class="pd-vital-label">Height</span>
+          <div class="pd-vital-value">{{ latest_vitals.height or 'No reading' }}{% if latest_vitals.height %}<span class="pd-vital-unit">cm</span>{% endif %}</div>
+        </div>
+      </div>
+
+      <div class="pd-vitals-form-card no-print" id="vitalsFormCard">
+        <h3>Record New Vitals</h3>
+        <p class="form-hint">Add at least one reading. Saved vitals appear immediately in the patient timeline.</p>
+        <form id="patientVitalsForm" onsubmit="savePatientVitals(event)" autocomplete="off">
+          <div class="pd-form-grid">
+            <div class="pd-form-field">
+              <label for="vitalBp">BP (mmHg)</label>
+              <input id="vitalBp" name="bp" type="text" placeholder="120/80" maxlength="30">
+            </div>
+            <div class="pd-form-field">
+              <label for="vitalHr">Heart Rate (bpm)</label>
+              <input id="vitalHr" name="hr" type="text" inputmode="decimal" placeholder="76" maxlength="20">
+            </div>
+            <div class="pd-form-field">
+              <label for="vitalTemp">Temperature</label>
+              <input id="vitalTemp" name="temp" type="text" inputmode="decimal" placeholder="98.6 °F" maxlength="20">
+            </div>
+            <div class="pd-form-field">
+              <label for="vitalSpo2">SpO2 (%)</label>
+              <input id="vitalSpo2" name="spo2" type="text" inputmode="decimal" placeholder="98" maxlength="20">
+            </div>
+            <div class="pd-form-field">
+              <label for="vitalWeight">Weight (kg)</label>
+              <input id="vitalWeight" name="weight" type="text" inputmode="decimal" placeholder="70" maxlength="20">
+            </div>
+            <div class="pd-form-field">
+              <label for="vitalHeight">Height (cm)</label>
+              <input id="vitalHeight" name="height" type="text" inputmode="decimal" placeholder="170" maxlength="20">
+            </div>
+            <div class="pd-form-field wide">
+              <label for="vitalNotes">Notes</label>
+              <input id="vitalNotes" name="notes" type="text" placeholder="Optional clinical note (e.g. measured after rest)" maxlength="1000">
+            </div>
+          </div>
+          <div class="pd-form-actions">
+            <button type="submit" id="saveVitalsBtn" class="pd-save-btn">Save Vitals</button>
+            <span id="vitalsFormMsg" class="pd-form-msg" role="alert"></span>
+          </div>
+        </form>
+      </div>
+
+      {% if vitals %}
+      <div class="pd-list">
+        {% for v in vitals %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ v.recorded_at }}</h3>
+              <div class="pd-vital-meta">
+                {% if v.recorded_by %}Recorded by {{ v.recorded_by }}{% else %}Recorded{% endif %}
+              </div>
+            </div>
+            <div class="pd-vital-source">
+              {% if v.is_ipd %}
+              <span class="pd-badge ipd">IPD</span>
+              {% else %}
+              <span class="pd-badge active">Clinic</span>
+              {% endif %}
+              <span class="pd-vital-meta">{{ v.source }}</span>
+            </div>
+          </div>
+          <div class="pd-grid-3">
+            <div>
+              <span class="pd-label">Blood Pressure</span>
+              <div class="pd-value">{{ v.bp or '—' }}{% if v.bp %} mmHg{% endif %}</div>
+            </div>
+            <div>
+              <span class="pd-label">Heart Rate</span>
+              <div class="pd-value">{{ v.hr or '—' }}{% if v.hr %} bpm{% endif %}</div>
+            </div>
+            <div>
+              <span class="pd-label">Temperature</span>
+              <div class="pd-value">{{ v.temp or '—' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">SpO2</span>
+              <div class="pd-value">{{ v.spo2 or '—' }}{% if v.spo2 %} %{% endif %}</div>
+            </div>
+            <div>
+              <span class="pd-label">Weight</span>
+              <div class="pd-value">{{ v.weight or '—' }}{% if v.weight %} kg{% endif %}</div>
+            </div>
+            <div>
+              <span class="pd-label">Height</span>
+              <div class="pd-value">{{ v.height or '—' }}{% if v.height %} cm{% endif %}</div>
+            </div>
+          </div>
+          {% if v.notes %}
+          <div class="pd-note">
+            <span class="pd-label">Notes</span>
+            <p>{{ v.notes }}</p>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">Vitals</div>
+        <h3>No vitals recorded yet</h3>
+        <p>Record the patient's first blood pressure, heart rate, temperature, SpO2, or measurements above.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Lab Reports -->
+    <section class="pd-section" id="labs">
+      <div class="pd-section-head">
+        <div>
+          <h2>Lab Reports</h2>
+          <p>Diagnostic tests ordered, report status, and result notes.</p>
+        </div>
+        <span class="pd-count">{{ summary.lab_total }} reports · {{ summary.lab_ready }} ready</span>
+      </div>
+      {% if lab_orders %}
+      <div class="pd-list">
+        {% for lab in lab_orders %}
+        {% set ls = (lab.status or '')|lower %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ lab.test }}</h3>
+              <div class="pd-date">Ordered {{ lab.ordered_at }}</div>
+            </div>
+            <span class="pd-badge {% if ls == 'report ready' or ls == 'completed' %}done{% elif ls == 'cancelled' %}cancelled{% else %}pending{% endif %}">{{ lab.status or '—' }}</span>
+          </div>
+          <div class="pd-grid-3">
+            <div>
+              <span class="pd-label">Reference</span>
+              <div class="pd-value" style="font-family: monospace;">{{ lab.id }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Priority</span>
+              <div class="pd-value">{{ lab.priority or 'Routine' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Report Status</span>
+              <div class="pd-value">{{ lab.status or '—' }}</div>
+            </div>
+          </div>
+          {% if lab.notes %}
+          <div class="pd-note">
+            <span class="pd-label">Report / Result Notes</span>
+            <p>{{ lab.notes }}</p>
+          </div>
+          {% else %}
+          <div class="pd-note">
+            <span class="pd-label">Report / Result Notes</span>
+            <p style="color: #94a3b8;">No report notes uploaded yet.</p>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">Labs</div>
+        <h3>No lab reports recorded</h3>
+        <p>Laboratory requisitions and reports for this patient will appear here.</p>
+        <a class="pd-link-btn" href="{{ url_for('workspace') }}?tab=lab_orders">Open Lab Requisitions</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Prescriptions -->
+    <section class="pd-section" id="prescriptions">
+      <div class="pd-section-head">
+        <div>
+          <h2>Prescription History</h2>
+          <p>Medications prescribed, dosages, durations, and instructions.</p>
+        </div>
+        <span class="pd-count">{{ summary.rx_total }} records</span>
+      </div>
+      {% if prescriptions %}
+      <div class="pd-list">
+        {% for rx in prescriptions %}
+        {% set s = (rx.status or '')|lower %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ rx.medication }}</h3>
+              <div class="pd-date">{{ rx.date }}</div>
+            </div>
+            <span class="pd-badge {% if s in ['filled', 'completed'] %}done{% elif s == 'cancelled' %}cancelled{% elif s == 'pending' %}pending{% else %}active{% endif %}">{{ rx.status or '—' }}</span>
+          </div>
+          <div class="pd-grid-3">
+            <div>
+              <span class="pd-label">Dosage</span>
+              <div class="pd-value">{{ rx.dosage or '—' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Duration</span>
+              <div class="pd-value">{{ rx.duration or '—' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Prescribed By</span>
+              <div class="pd-value">{{ rx.doctor_name or ('Dr. ' ~ g.user.name) }}</div>
+            </div>
+          </div>
+          {% if rx.notes %}
+          <div class="pd-note">
+            <span class="pd-label">Instructions</span>
+            <p>{{ rx.notes }}</p>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">Rx</div>
+        <h3>No prescriptions recorded</h3>
+        <p>There are no prescriptions for this patient yet.</p>
+        <a class="pd-link-btn" href="{{ url_for('doctor_prescriptions', patient_id=patient.id) }}">Write First Prescription</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Clinical Notes -->
+    <section class="pd-section" id="notes">
+      <div class="pd-section-head">
+        <div>
+          <h2>Clinical Notes</h2>
+          <p>Structured visit notes, consultation context, and transcripts.</p>
+        </div>
+        <span class="pd-count">{{ summary.notes_total }} records</span>
+      </div>
+      {% if clinical_notes %}
+      <div class="pd-list">
+        {% for note in clinical_notes %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ note.template_name }}</h3>
+              <div class="pd-date">{{ note.created_at }}</div>
+            </div>
+            <span class="pd-badge neutral">{{ note.language or 'Note' }}</span>
+          </div>
+          {% if note.structured_note %}
+          <div class="note-sections">
+            {% for heading, body in note.structured_note.items() %}
+            <div class="note-block">
+              <h4>{{ heading }}</h4>
+              <p>{{ body or '—' }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if note.session_context %}
+          <div class="pd-note">
+            <span class="pd-label">Session Context</span>
+            <p>{{ note.session_context }}</p>
+          </div>
+          {% endif %}
+          {% if note.transcript %}
+          <details class="pd-details">
+            <summary>View consultation transcript</summary>
+            <p>{{ note.transcript }}</p>
+          </details>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">Notes</div>
+        <h3>No clinical notes recorded</h3>
+        <p>Use CareConnect Scribe to create a structured clinical note for this patient.</p>
+        <a class="pd-link-btn" href="{{ url_for('clinical_scribe_page') }}">Open CareConnect Scribe</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Appointments -->
+    <section class="pd-section" id="appointments">
+      <div class="pd-section-head">
+        <div>
+          <h2>Appointment History</h2>
+          <p>Past and upcoming consultations with this patient.</p>
+        </div>
+        <span class="pd-count">{{ summary.appointments_total }} records</span>
+      </div>
+      {% if appointments %}
+      <div class="pd-list">
+        {% for appt in appointments %}
+        {% set aps = (appt.status or '')|lower %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ appt.appointment_date[:10] }} at {{ appt.appointment_date[11:16] }} UTC</h3>
+              <div class="pd-date">{{ appt.type|capitalize }} consultation</div>
+            </div>
+            <span class="pd-badge {% if aps == 'completed' %}done{% elif aps == 'cancelled' %}cancelled{% else %}active{% endif %}">{{ appt.status or '—' }}</span>
+          </div>
+          <div class="pd-grid-3">
+            <div>
+              <span class="pd-label">Type</span>
+              <div class="pd-value" style="text-transform: capitalize;">{{ appt.type or '—' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Provider</span>
+              <div class="pd-value">{{ appt.provider_name or ('Dr. ' ~ g.user.name) }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Reason</span>
+              <div class="pd-value">{{ appt.reason or '—' }}</div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">Visits</div>
+        <h3>No appointments recorded</h3>
+        <p>No consultations have been scheduled with this patient yet.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Inpatient Admissions -->
+    <section class="pd-section" id="admissions">
+      <div class="pd-section-head">
+        <div>
+          <h2>Inpatient Admissions &amp; Discharge</h2>
+          <p>Ward, bed, diagnosis, discharge summaries, and billing records.</p>
+        </div>
+        <span class="pd-count">{{ admissions|length }} records</span>
+      </div>
+      {% if admissions %}
+      <div class="pd-list">
+        {% for adm in admissions %}
+        <article class="pd-item">
+          <div class="pd-item-head">
+            <div>
+              <h3>{{ adm.diagnosis }}</h3>
+              <div class="pd-date">{{ adm.admission_ref }} · Admitted {{ adm.admitted_at }}{% if adm.discharged_at %} · Discharged {{ adm.discharged_at }}{% endif %}</div>
+            </div>
+            <span class="pd-badge {% if adm.status == 'Admitted' %}active{% else %}done{% endif %}">{{ adm.status }}</span>
+          </div>
+          <div class="pd-grid-3">
+            <div>
+              <span class="pd-label">Ward / Bed</span>
+              <div class="pd-value">{{ adm.ward }} · {{ adm.bed_no }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Admitting Doctor</span>
+              <div class="pd-value">{{ adm.doctor_name or '—' }}</div>
+            </div>
+            <div>
+              <span class="pd-label">Total Bill</span>
+              <div class="pd-value">₹{{ '%.2f'|format(adm.total_bill or 0) }}</div>
+            </div>
+          </div>
+          {% if adm.discharge_summary %}
+          <div class="pd-note">
+            <span class="pd-label">Discharge Summary</span>
+            <p>{{ adm.discharge_summary }}</p>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="pd-empty">
+        <div class="pd-empty-icon">IPD</div>
+        <h3>No inpatient admissions</h3>
+        <p>Admissions, ward vitals, and discharge summaries will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Patient engagement -->
+    <section class="pd-section" id="engagement">
+      <div class="pd-section-head">
+        <div>
+          <h2>Patient Engagement</h2>
+          <p>Medication adherence and patient-reported outcome measures.</p>
+        </div>
+      </div>
+      <div class="pd-engagement-grid">
+        <div class="pd-engagement-card">
+          <h3>Medication Adherence</h3>
+          {% if adherence.total %}
+          <p>
+            <strong>{{ adherence.rate }}%</strong> adherence ·
+            {{ adherence.taken }} of {{ adherence.total }} scheduled doses taken.
+          </p>
+          {% else %}
+          <p>No medication reminders recorded for this patient yet.</p>
+          {% endif %}
+        </div>
+        <div class="pd-engagement-card">
+          <h3>Patient-Reported Outcomes</h3>
+          {% if prom_responses %}
+          <p>
+            {{ prom_responses|length }} submission{{ '' if prom_responses|length == 1 else 's' }}
+            {% if prom_responses[0].total_score is not none %}
+            · Latest score <strong>{{ prom_responses[0].total_score }}</strong>
+            {% endif %}
+            · Latest {{ prom_responses[0].submitted_at[:10] }}
+          </p>
+          {% else %}
+          <p>No PROM questionnaire responses submitted yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <p class="pd-report-note">
+      Confidential patient dashboard · For authorized CareConnect providers only · Patient #PT-{{ patient.id }}
+    </p>
+  </div>
+</div>
+
+<script>
+  const PATIENT_VITALS_CSRF = '{{ csrf_token() }}';
+  const PATIENT_VITALS_URL = {{ url_for('api_patient_vitals_create', patient_id=patient.id)|tojson }};
+
+  function focusVitalsForm() {
+    const card = document.getElementById('vitalsFormCard');
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const first = document.getElementById('vitalBp');
+      if (first) first.focus({ preventScroll: true });
+    }, 300);
+  }
+
+  async function savePatientVitals(event) {
+    event.preventDefault();
+    const form = event.target;
+    const btn = document.getElementById('saveVitalsBtn');
+    const msg = document.getElementById('vitalsFormMsg');
+    const fields = ['bp', 'hr', 'temp', 'spo2', 'weight', 'height', 'notes'];
+    const payload = {};
+    fields.forEach(name => {
+      const el = form.elements[name];
+      payload[name] = el ? el.value.trim() : '';
+    });
+
+    const readings = ['bp', 'hr', 'temp', 'spo2', 'weight', 'height'];
+    if (!readings.some(key => payload[key])) {
+      msg.className = 'pd-form-msg show error';
+      msg.textContent = 'Enter at least one vital reading (BP, heart rate, temperature, SpO2, weight, or height).';
+      return;
+    }
+
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    msg.className = 'pd-form-msg';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch(PATIENT_VITALS_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': PATIENT_VITALS_CSRF
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.className = 'pd-form-msg show error';
+        msg.textContent = data.error || 'Could not save vitals. Please try again.';
+        return;
+      }
+      msg.className = 'pd-form-msg show success';
+      msg.textContent = data.message || 'Vitals saved.';
+      form.reset();
+      window.location.hash = 'vitals';
+      setTimeout(() => window.location.reload(), 350);
+    } catch (err) {
+      console.error(err);
+      msg.className = 'pd-form-msg show error';
+      msg.textContent = 'Network error while saving vitals.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  }
+</script>
+{% endblock %}

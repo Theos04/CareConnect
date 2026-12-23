@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}MedMarket | CareConnect Healthcare Marketplace{% endblock %}
+{% block title %}MedMarket | Medicines, Surgical Consumables &amp; Instruments{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -201,6 +201,17 @@
     font-size: 0.75rem;
     color: var(--text-tertiary);
     margin-bottom: 8px;
+  }
+
+  .product-description {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .product-manufacturer {
@@ -603,6 +614,127 @@
     border-radius: 999px;
     margin-left: 6px;
   }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .marketplace-container {
+      padding: 16px;
+    }
+
+    .marketplace-header {
+      padding: 24px 20px;
+      border-radius: 24px;
+      margin-bottom: 20px;
+    }
+
+    .marketplace-header h1 {
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .filters-bar {
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .search-box {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    .category-filters {
+      width: 100%;
+    }
+
+    .filter-controls-row {
+      width: 100%;
+      margin-left: 0;
+      gap: 8px;
+    }
+
+    .filter-controls-row .filter-select {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .results-meta {
+      margin-left: 0;
+      width: 100%;
+    }
+
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      gap: 16px;
+    }
+
+    .cart-sidebar {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .cart-header,
+    .cart-footer {
+      padding: 16px;
+    }
+
+    .alt-modal {
+      max-height: 90vh;
+    }
+
+    .alt-modal-header,
+    .alt-modal-body {
+      padding: 16px;
+    }
+
+    .alt-row {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .marketplace-header h1 {
+      font-size: 1.3rem;
+    }
+
+    .filter-controls-row .filter-select {
+      flex: 1 1 100%;
+    }
+
+    .category-filters {
+      gap: 6px;
+    }
+
+    .category-chip {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+    }
+
+    .card-actions {
+      flex-wrap: wrap;
+    }
+
+    .alt-btn {
+      white-space: normal;
+    }
+
+    .cart-toggle {
+      right: 16px;
+      bottom: 16px;
+    }
+
+    .toast {
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+    }
+  }
 </style>
 {% endblock %}
 
@@ -615,21 +747,21 @@
       <i class="fas fa-store"></i> 
       CareConnect MedMarket
     </h1>
-    <p id="catalogSubtitle">Browse authentic pharmaceutical products from verified Indian manufacturers</p>
+    <p id="catalogSubtitle">Browse authentic medicines, surgical consumables and surgical instruments</p>
   </div>
 
   <!-- Filters -->
   <div class="filters-bar">
     <div class="search-box">
       <i class="fas fa-search"></i>
-      <input type="text" id="searchInput" placeholder="Search by brand name, salt composition (e.g. Paracetamol), or manufacturer...">
+      <input type="text" id="searchInput" placeholder="Search medicines, surgical consumables, instruments, specifications, or manufacturers...">
     </div>
     <div class="category-filters" id="categoryFilters">
       <button class="category-chip active" data-category="all">All Categories</button>
     </div>
     <div class="filter-controls-row">
-      <select id="dosageFilter" class="filter-select" aria-label="Filter by dosage form">
-        <option value="all">All Forms</option>
+      <select id="dosageFilter" class="filter-select" aria-label="Filter by form or consumable type">
+        <option value="all">All Forms / Types</option>
       </select>
       <select id="rxFilter" class="filter-select" aria-label="Filter by prescription requirement">
         <option value="all">Rx &amp; OTC</option>
@@ -756,7 +888,7 @@
             ? ` from ${data.manufacturers_count.toLocaleString()} manufacturers`
             : '';
           document.getElementById('catalogSubtitle').textContent =
-            `Search ${data.dataset_total.toLocaleString()}+ authentic Indian medicines${mfrText}`;
+            `Search ${data.dataset_total.toLocaleString()}+ medicines, surgical consumables and instruments${mfrText}`;
         }
         facetsLoaded = true;
       }
@@ -854,41 +986,57 @@
 
     container.innerHTML = `
       <div class="products-grid">
-        ${allProducts.map(product => `
+        ${allProducts.map(product => {
+          const productType = product.product_type || (product.medicine_type === 'instrument' ? 'instrument' : (product.medicine_type === 'consumable' ? 'consumable' : ''));
+          const isSurgical = product.category === 'Surgical' || productType !== '';
+          const isInstrument = productType === 'instrument';
+          const isQuoteOnly = Boolean(product.price_on_request);
+          const priceHtml = isQuoteOnly
+            ? `<div class="product-price" style="font-size: 1.05rem;">Price on request <small>Add to cart for a quote</small></div>`
+            : `<div class="product-price">
+                ₹${Number(product.price || 0).toFixed(2)}
+                <small>${esc(product.pack_size_label ? 'per ' + product.pack_size_label : ('per ' + (product.dosage_form || 'unit')))}</small>
+              </div>`;
+          const badgeHtml = isSurgical
+            ? `<div class="prescription-badge otc">✓ ${isInstrument ? 'Surgical Instrument' : 'Surgical Consumable'}</div>`
+            : (product.prescription_required
+              ? '<div class="prescription-badge">⚠️ Prescription Required</div>'
+              : '<div class="prescription-badge otc">✓ OTC Available</div>');
+          const genericLine = isInstrument
+            ? (product.generic_name || product.dosage_form || 'Surgical instrument')
+            : (product.product_type === 'consumable'
+              ? (product.catalogue_ref ? 'Catalogue Ref: ' + product.catalogue_ref : 'Surgical consumable')
+              : (product.generic_name || 'Standard Formulation'));
+          return `
           <div class="product-card">
             <div class="product-image">
-              <i class="fas fa-capsules"></i>
-              ${product.prescription_required ?
-                '<div class="prescription-badge">⚠️ Prescription Required</div>' :
-                '<div class="prescription-badge otc">✓ OTC Available</div>'
-              }
+              <i class="fas ${isInstrument ? 'fa-scissors' : (isSurgical ? 'fa-bandage' : 'fa-capsules')}"></i>
+              ${badgeHtml}
             </div>
             <div class="product-info">
               <div class="product-name">${esc(product.name)}</div>
-              <div class="product-generic">${esc(product.generic_name || 'Standard Formulation')}</div>
+              <div class="product-generic">${esc(genericLine)}</div>
               <div class="product-manufacturer">
                 <i class="fas fa-building"></i>
-                ${esc(product.manufacturer || 'Verified Manufacturer')}
+                ${esc(product.manufacturer || 'Manufacturer')}
               </div>
-              <div class="product-price">
-                ₹${Number(product.price || 0).toFixed(2)}
-                <small>${esc(product.pack_size_label || ('per ' + (product.dosage_form || 'unit')))}</small>
-              </div>
-              <div class="product-description" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
+              ${priceHtml}
+              ${product.description ? `<div class="product-description">${esc(product.description)}</div>` : ''}
+              <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
                 ${esc(product.category || 'General Medicine')} • ${esc(product.dosage_form || 'Unit')}
               </div>
               <div class="card-actions">
                 <button class="add-to-cart-btn" style="flex:1;" onclick="addToCart('${esc(product.id)}')">
-                  <i class="fas fa-cart-plus"></i> Add
+                  <i class="fas fa-cart-plus"></i> ${isQuoteOnly ? 'Add to Quote' : 'Add'}
                 </button>
-                ${product.db_id ? `
+                ${product.db_id && !isSurgical ? `
                 <button class="alt-btn" onclick="openAlternatives(${Number(product.db_id)})" title="Compare same-salt alternatives">
                   Alternatives
                 </button>` : ''}
               </div>
             </div>
-          </div>
-        `).join('')}
+          </div>`;
+        }).join('')}
       </div>
     `;
   }
@@ -981,6 +1129,7 @@
         id: product.id,
         name: product.name,
         price: Number(product.price || 0),
+        price_on_request: Boolean(product.price_on_request),
         quantity: 1,
         prescription_required: Boolean(product.prescription_required)
       });
@@ -1011,6 +1160,7 @@
         id: product.id,
         name: product.name,
         price: product.price,
+        price_on_request: Boolean(product.price_on_request),
         quantity: 1,
         prescription_required: product.prescription_required
       });
@@ -1043,8 +1193,11 @@
     const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
     document.getElementById('cartCount').textContent = cartCount;
     
-    const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    document.getElementById('cartTotal').textContent = `₹${cartTotal.toFixed(2)}`;
+    const pricedTotal = cart.reduce((sum, item) => sum + (item.price_on_request ? 0 : (Number(item.price) || 0) * item.quantity), 0);
+    const hasQuoteItem = cart.some(item => item.price_on_request);
+    document.getElementById('cartTotal').textContent = hasQuoteItem
+      ? (pricedTotal > 0 ? `₹${pricedTotal.toFixed(2)} + quote` : 'Quote on request')
+      : `₹${pricedTotal.toFixed(2)}`;
     
     const cartItemsContainer = document.getElementById('cartItems');
     
@@ -1062,7 +1215,7 @@
       <div class="cart-item">
         <div style="flex: 1;">
           <div class="cart-item-name">${esc(item.name)}</div>
-          <div class="cart-item-price">₹${Number(item.price || 0).toFixed(2)}</div>
+          <div class="cart-item-price">${item.price_on_request ? 'Price on request' : `₹${Number(item.price || 0).toFixed(2)}`}</div>
           <div class="cart-item-quantity">
             <button onclick="updateQuantity('${esc(item.id)}', -1)">-</button>
             <span>${item.quantity}</span>
@@ -1073,7 +1226,7 @@
           </div>
         </div>
         <div style="font-weight: 600; color: var(--primary);">
-          ₹${(Number(item.price || 0) * item.quantity).toFixed(2)}
+          ${item.price_on_request ? 'Quote' : `₹${(Number(item.price || 0) * item.quantity).toFixed(2)}`}
         </div>
       </div>
     `).join('');
@@ -1110,10 +1263,15 @@
       return;
     }
     
-    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const total = cart.reduce((sum, item) => sum + (item.price_on_request ? 0 : (Number(item.price) || 0) * item.quantity), 0);
+    const hasQuoteItem = cart.some(item => item.price_on_request);
+    const summary = hasQuoteItem
+      ? (total > 0 ? `priced items ₹${total.toFixed(2)} plus quote-only items` : 'quote-only items (prices on request)')
+      : `Total: ₹${total.toFixed(2)}`;
+    const actionLabel = hasQuoteItem ? 'Submit quote request?' : 'Proceed to checkout?';
     
     // Simple checkout - in production, show modal with address form
-    if (confirm(`Proceed to checkout? Total: ₹${total.toFixed(2)}`)) {
+    if (confirm(`${actionLabel} ${summary}`)) {
       try {
         const response = await fetch('/api/marketplace/checkout', {
           method: 'POST',
@@ -1124,6 +1282,7 @@
           body: JSON.stringify({
             items: cart,
             total: total,
+            quote_requested: hasQuoteItem,
             shipping_address: {
               name: prompt('Enter your full name:'),
               address: prompt('Enter your shipping address:'),

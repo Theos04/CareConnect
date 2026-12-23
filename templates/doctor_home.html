@@ -53,6 +53,51 @@
     .ehr-container {
       padding: 16px;
     }
+
+    .clinical-header {
+      padding: 24px 20px;
+      border-radius: 24px;
+    }
+
+    .header-top {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      margin-bottom: 0;
+    }
+
+    .doctor-greeting h1 {
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .header-stats {
+      width: 100%;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-stat {
+      text-align: left;
+    }
+
+    .header-stat-value {
+      font-size: 1.5rem;
+    }
+
+    .card-header {
+      padding: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-content {
+      padding: 16px;
+    }
+
+    .card-title h2 {
+      font-size: 1.1rem;
+    }
   }
 
   /* Clinical Dashboard Header */
@@ -393,6 +438,125 @@
     font-size: 0.875rem;
     color: var(--text-secondary);
   }
+
+  /* Patient quick-add modal */
+  .patient-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .patient-modal-overlay.open { display: flex; }
+  .patient-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+    font-family: 'Inter', sans-serif;
+  }
+  .patient-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .patient-modal-head h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .patient-modal-head p { font-size: 0.8125rem; color: var(--text-secondary); }
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+  .patient-field { margin-bottom: 14px; }
+  .patient-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  .patient-field input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    font-family: inherit;
+  }
+  .patient-field input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px var(--primary-glow);
+  }
+  .patient-field-hint { font-size: 0.72rem; color: var(--text-tertiary); margin-top: 4px; }
+  .patient-form-msg {
+    display: none;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .patient-form-msg.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .patient-success {
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 0.8125rem;
+  }
+  .patient-success strong { display: block; margin-bottom: 4px; font-size: 0.875rem; }
+  .patient-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .patient-success-actions .action-button { padding: 9px 14px; font-size: 0.8125rem; }
+  .patient-modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .patient-modal-actions .modal-cancel {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .patient-modal-actions .action-button { flex: 1; }
+  .patient-modal-actions .action-button:disabled { opacity: 0.6; cursor: not-allowed; }
+  @media (max-width: 480px) {
+    .patient-modal { padding: 18px; border-radius: 16px; }
+    .item-right { text-align: left; }
+    .list-item { flex-wrap: wrap; gap: 10px; }
+  }
 </style>
 
 <section class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden snap-section">
@@ -423,20 +587,26 @@
 
     <!-- Action Bar -->
     <div class="flex flex-wrap gap-3 mb-8">
-      <a href="{{ url_for('queue_dashboard') }}" class="action-button">
-        <span>👥</span> View Queue
+      <button type="button" onclick="openAddPatientModal()" class="action-button" style="background: var(--success);">
+        <span>➕</span> Add Patient
+      </button>
+      <a href="{{ url_for('doctor_prescriptions') }}" class="action-button action-button-success">
+        <span>✍️</span> New Prescription
+      </a>
+      <a href="{{ url_for('workspace') }}?tab=patients" class="action-button action-button-outline">
+        <span>👥</span> Patients
+      </a>
+      <a href="{{ url_for('queue_dashboard') }}" class="action-button action-button-outline">
+        <span>📋</span> View Queue
       </a>
       <a href="{{ url_for('workspace') }}" class="action-button action-button-outline">
         <span>🔬</span> Open Workspace
-      </a>
-      <a href="{{ url_for('doctor_prescriptions') }}" class="action-button action-button-success">
-        <span>✍️</span> New Prescription
       </a>
       <a href="{{ url_for('clinical_scribe_page') }}" class="action-button action-button-outline">
         <span>🎙️</span> CareConnect Scribe
       </a>
       <a href="{{ url_for('pharmacy_inventory_page') }}" class="action-button action-button-outline">
-        <span>💊</span> CareConnect Pharmacy
+        <span>💊</span> Pharmacy ERP &amp; Billing
       </a>
       <a href="{{ url_for('ipd_dashboard') }}" class="action-button action-button-outline">
         <span>🏥</span> IPD Wards
@@ -485,6 +655,10 @@
                   <div
                     class="item-status {% if appt.appt_type == 'virtual' %}status-virtual{% else %}status-scheduled{% endif %}">
                     {{ appt.appt_type }}
+                  </div>
+                  <div style="margin-top: 6px;">
+                    <a href="{{ url_for('doctor_prescriptions', patient_id=appt.patient_id) if appt.patient else url_for('doctor_prescriptions') }}"
+                      style="font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">Write Rx &rarr;</a>
                   </div>
                 </div>
               </div>
@@ -557,14 +731,26 @@
           </div>
           <div class="card-content" style="padding: 16px;">
             <div class="flex flex-col gap-3">
-              <a href="{{ url_for('create_profile') }}" class="list-item"
+              <button type="button" onclick="openAddPatientModal()" class="list-item"
+                style="margin: 0; padding: 12px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; border: 1px solid transparent;">
+                <div class="item-left">
+                  <div class="item-icon"
+                    style="background: #ecfdf5; color: #10b981; width: 36px; height: 36px; font-size: 1rem;">➕</div>
+                  <div class="item-info">
+                    <h4>Add New Patient</h4>
+                    <p>Quickly add a patient and start prescribing</p>
+                  </div>
+                </div>
+                <span style="font-size: 0.72rem; font-weight: 700; color: var(--primary); white-space: nowrap;">Add &rarr;</span>
+              </button>
+              <a href="{{ url_for('workspace') }}?tab=patients" class="list-item"
                 style="margin: 0; padding: 12px; text-decoration: none;">
                 <div class="item-left">
                   <div class="item-icon"
-                    style="background: var(--background); width: 36px; height: 36px; font-size: 1rem;">➕</div>
+                    style="background: var(--background); width: 36px; height: 36px; font-size: 1rem;">👥</div>
                   <div class="item-info">
-                    <h4>Register New Patient</h4>
-                    <p>Enroll a new patient via clinic portal</p>
+                    <h4>Patient Directory</h4>
+                    <p>Browse patients, search and issue prescriptions</p>
                   </div>
                 </div>
               </a>
@@ -649,5 +835,148 @@
     </div>
   </div>
 </section>
+
+<!-- Quick Add Patient Modal -->
+<div id="addPatientModal" class="patient-modal-overlay" onclick="if (event.target === this) closeAddPatientModal()" aria-hidden="true">
+  <div class="patient-modal" role="dialog" aria-modal="true" aria-labelledby="addPatientModalTitle">
+    <div class="patient-modal-head">
+      <div>
+        <h3 id="addPatientModalTitle">Add New Patient</h3>
+        <p>Save the patient to your roster and start prescribing right away.</p>
+      </div>
+      <button type="button" class="modal-close" onclick="closeAddPatientModal()" aria-label="Close">&times;</button>
+    </div>
+    <form id="addPatientModalForm" onsubmit="submitNewPatient(event)" autocomplete="off">
+      <div class="patient-field">
+        <label for="modalPatientName">Patient full name *</label>
+        <input id="modalPatientName" name="name" type="text" placeholder="e.g. Aarav Sharma" required minlength="2" maxlength="100">
+      </div>
+      <div class="patient-field">
+        <label for="modalPatientEmail">Email address *</label>
+        <input id="modalPatientEmail" name="email" type="email" placeholder="patient@example.com" required maxlength="120">
+      </div>
+      <div class="patient-field">
+        <label for="modalPatientPhone">Phone number *</label>
+        <input id="modalPatientPhone" name="phone" type="tel" placeholder="+1 555 000 0000" required minlength="7" maxlength="30">
+      </div>
+      <div id="modalPatientMsg" class="patient-form-msg" role="alert"></div>
+      <div id="modalPatientSuccess" class="patient-success" style="display: none;">
+        <strong id="modalPatientSuccessTitle">Patient saved</strong>
+        <span id="modalPatientSuccessText"></span>
+        <div class="patient-success-actions">
+          <a id="modalPatientRxLink" href="{{ url_for('doctor_prescriptions') }}" class="action-button">✍️ Write Prescription</a>
+          <a id="modalPatientListLink" href="{{ url_for('workspace') }}?tab=patients" class="action-button action-button-outline">👥 Patient Directory</a>
+        </div>
+      </div>
+      <div id="modalPatientActions" class="patient-modal-actions">
+        <button type="button" class="modal-cancel" onclick="closeAddPatientModal()">Cancel</button>
+        <button type="submit" id="modalPatientSubmit" class="action-button">Save Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const ADD_PATIENT_CSRF = '{{ csrf_token() }}';
+  const RX_BASE_URL = {{ url_for('doctor_prescriptions')|tojson }};
+
+  function resetAddPatientModal() {
+    document.getElementById('addPatientModalForm').reset();
+    const msg = document.getElementById('modalPatientMsg');
+    msg.className = 'patient-form-msg';
+    msg.textContent = '';
+    document.getElementById('modalPatientSuccess').style.display = 'none';
+    document.getElementById('modalPatientActions').style.display = 'flex';
+    document.querySelectorAll('#addPatientModalForm .patient-field').forEach(f => { f.style.display = 'block'; });
+  }
+
+  function openAddPatientModal() {
+    resetAddPatientModal();
+    const overlay = document.getElementById('addPatientModal');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => document.getElementById('modalPatientName').focus(), 50);
+  }
+
+  function closeAddPatientModal() {
+    const overlay = document.getElementById('addPatientModal');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  async function submitNewPatient(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('modalPatientName');
+    const emailEl = document.getElementById('modalPatientEmail');
+    const phoneEl = document.getElementById('modalPatientPhone');
+    const btn = document.getElementById('modalPatientSubmit');
+    const msg = document.getElementById('modalPatientMsg');
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const phone = phoneEl.value.trim();
+
+    msg.className = 'patient-form-msg';
+    msg.textContent = '';
+
+    if (name.length < 2) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter the patient\'s full name.';
+      nameEl.focus();
+      return;
+    }
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter a valid patient email address.';
+      emailEl.focus();
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!/^[+()\-.\s\d]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Please enter a valid phone number (7–15 digits).';
+      phoneEl.focus();
+      return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const res = await fetch('/api/clinic/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': ADD_PATIENT_CSRF },
+        body: JSON.stringify({ name, email, phone })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.className = 'patient-form-msg error';
+        msg.textContent = data.error || 'Could not add patient. Please try again.';
+        return;
+      }
+
+      const pd = data.patient;
+      document.getElementById('modalPatientSuccessTitle').textContent =
+        data.existing ? 'Patient already in roster' : 'Patient added successfully';
+      document.getElementById('modalPatientSuccessText').textContent =
+        data.message || `${pd.name} (${pd.email}) is ready for prescriptions.`;
+      document.getElementById('modalPatientRxLink').href = `${RX_BASE_URL}?patient_id=${encodeURIComponent(pd.id)}`;
+      document.getElementById('modalPatientSuccess').style.display = 'block';
+      document.getElementById('modalPatientActions').style.display = 'none';
+      document.querySelectorAll('#addPatientModalForm .patient-field').forEach(f => { f.style.display = 'none'; });
+    } catch (err) {
+      console.error(err);
+      msg.className = 'patient-form-msg error';
+      msg.textContent = 'Network error while adding patient. Please try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAddPatientModal();
+  });
+</script>
 
 {% endblock %}

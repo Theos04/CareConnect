@@ -37,10 +37,19 @@
     padding-top: 120px;
   }
 
-  .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .page-header h1 {
     font-family: 'Space Grotesk', monospace; font-size: 2rem; font-weight: 700; color: var(--secondary); letter-spacing: -0.02em;
   }
+  .page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-action-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+    font-size: 0.8125rem; font-weight: 600; text-decoration: none; transition: all 0.2s;
+  }
+  .page-action-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+  .page-action-btn.primary { background: var(--primary); border-color: var(--primary); color: white; }
+  .page-action-btn.primary:hover { background: var(--primary-dark); color: white; }
 
   .split-layout {
     display: grid;
@@ -49,7 +58,10 @@
     align-items: start;
   }
 
-  @media (max-width: 1024px) { .split-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 1024px) {
+    .split-layout { grid-template-columns: 1fr; }
+    .patient-panel { height: auto; max-height: 44vh; }
+  }
 
   /* Left Panel: Patient Roster */
   .patient-panel {
@@ -68,7 +80,46 @@
     color: white;
     padding: 20px 24px;
   }
-  .panel-header h2 { font-weight: 600; font-size: 1.125rem; font-family: 'Space Grotesk', monospace; margin-bottom: 8px; }
+  .panel-header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .panel-header h2 { font-weight: 600; font-size: 1.125rem; font-family: 'Space Grotesk', monospace; margin: 0; }
+  .patient-count-pill {
+    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); color: #cbd5e1; font-size: 0.7rem; font-family: 'Inter', sans-serif;
+    vertical-align: middle;
+  }
+  .btn-add-patient {
+    background: #10b981; color: white; border: none; border-radius: 8px;
+    padding: 7px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap; transition: background 0.2s, transform 0.2s;
+  }
+  .btn-add-patient:hover { background: #059669; transform: translateY(-1px); }
+  .add-patient-form {
+    display: none; margin-top: 12px; padding: 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  }
+  .add-patient-form.open { display: block; }
+  .add-patient-form input {
+    width: 100%; padding: 9px 11px; margin-bottom: 8px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12);
+    color: white; font-size: 0.8125rem; font-family: inherit;
+  }
+  .add-patient-form input::placeholder { color: rgba(255,255,255,0.55); }
+  .add-patient-form input:focus { outline: none; border-color: #34d399; background: rgba(255,255,255,0.18); }
+  .add-patient-actions { display: flex; gap: 8px; }
+  .add-patient-actions .save-patient-btn {
+    flex: 1; background: #10b981; color: white; border: none; border-radius: 8px;
+    padding: 9px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .add-patient-actions .save-patient-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .add-patient-actions .cancel-patient-btn {
+    background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .add-patient-msg { display: none; margin-top: 8px; font-size: 0.75rem; line-height: 1.4; padding: 8px 10px; border-radius: 8px; }
+  .add-patient-msg.error { display: block; background: rgba(239,68,68,0.18); color: #fecaca; }
+  .add-patient-msg.success { display: block; background: rgba(16,185,129,0.2); color: #a7f3d0; }
+  .roster-empty { padding: 24px; text-align: center; color: var(--text-tertiary); font-size: 0.8125rem; }
+  .roster-empty .btn-add-patient { margin-top: 12px; }
   .search-patients input {
     width: 100%; padding: 8px 12px; border-radius: 8px; border: none; font-size: 0.8125rem;
     background: rgba(255,255,255,0.1); color: white;
@@ -86,10 +137,17 @@
     border-left: 3px solid transparent;
   }
   .patient-card:hover { background: #f8fafc; border-left-color: var(--primary-light); }
-  .patient-card.active { background: #eff6ff; border-left-color: var(--primary); }
+  .patient-card:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .patient-card.active {
+    background: #eff6ff;
+    border-left-color: var(--primary);
+    box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.16);
+  }
+  .patient-card.active .patient-name { color: var(--primary-dark); }
   
   .patient-name { font-weight: 600; font-size: 0.9375rem; color: var(--text-primary); margin-bottom: 2px; }
-  .patient-email { font-size: 0.75rem; color: var(--text-tertiary); }
+  .patient-email { font-size: 0.75rem; color: var(--text-tertiary); word-break: break-word; }
+  .patient-phone { font-size: 0.75rem; color: #0f766e; margin-top: 2px; font-weight: 500; }
   .patient-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
 
   /* Right Panel: E-Prescription Pad */
@@ -124,13 +182,32 @@
   .pad-form { padding: 32px 40px; }
 
   .target-patient-chip {
-    display: inline-flex; align-items: center; gap: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
     background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 20px; border-radius: 12px;
     margin-bottom: 32px; width: 100%;
   }
   .chip-icon { font-size: 1.5rem; }
   .chip-info h4 { font-weight: 700; color: #1e3a8a; font-size: 0.9375rem; margin-bottom: 2px; }
   .chip-info p { font-size: 0.75rem; color: #3b82f6; }
+  .chip-history-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .chip-history-btn:hover { background: #1e40af; }
+  @media (max-width: 640px) {
+    .chip-history-btn { margin-left: 0; width: 100%; justify-content: center; }
+  }
 
   /* Form Elements */
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
@@ -186,7 +263,14 @@
 
 <div class="pad-container">
   <div class="page-header">
-    <h1>Issue E-Prescription</h1>
+    <div>
+      <h1>Issue E-Prescription</h1>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 4px;">Select an existing patient or add a new one in seconds.</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('doctor_home') }}" class="page-action-btn">← Dashboard</a>
+      <a href="{{ url_for('workspace') }}?tab=patients" class="page-action-btn">👥 Patient Directory</a>
+    </div>
   </div>
 
   <div class="split-layout">
@@ -194,24 +278,39 @@
     <!-- Left Panel: Roster -->
     <div class="patient-panel">
       <div class="panel-header">
-        <h2>Clinic Patients</h2>
-        <div class="search-patients">
-          <input type="text" id="rosterSearch" placeholder="Search by name or email..." onkeyup="filterRoster()">
+        <div class="panel-header-top">
+          <h2>Clinic Patients <span class="patient-count-pill" id="patientCount">{{ patients|length }}</span></h2>
+          <button type="button" class="btn-add-patient" onclick="toggleAddPatientForm()">+ Add Patient</button>
         </div>
+        <div class="search-patients">
+          <input type="text" id="rosterSearch" placeholder="Search by name, email or phone..." onkeyup="filterRoster()">
+        </div>
+        <form id="addPatientForm" class="add-patient-form" onsubmit="addPatient(event)" autocomplete="off">
+          <input type="text" id="newPatientName" name="name" placeholder="Patient full name *" required minlength="2" maxlength="100">
+          <input type="email" id="newPatientEmail" name="email" placeholder="Patient email *" required maxlength="120">
+          <input type="tel" id="newPatientPhone" name="phone" placeholder="Phone number * (e.g. +1 555 000 0000)" required minlength="7" maxlength="30">
+          <div class="add-patient-actions">
+            <button type="submit" id="addPatientSubmit" class="save-patient-btn">Save Patient</button>
+            <button type="button" class="cancel-patient-btn" onclick="toggleAddPatientForm(false)">Cancel</button>
+          </div>
+          <div id="addPatientMsg" class="add-patient-msg" role="status"></div>
+        </form>
       </div>
       <div class="roster-list" id="rosterList">
         {% for pd in patients %}
-        <div class="patient-card" data-name="{{ pd.name }}" data-email="{{ pd.email }}" onclick="selectPatient(this)">
+        <div class="patient-card" data-id="{{ pd.id }}" data-name="{{ pd.name }}" data-email="{{ pd.email }}" data-phone="{{ pd.phone }}" onclick="selectPatient(this)" tabindex="0" role="button" aria-label="Select patient {{ pd.name }}">
           <div class="patient-name">{{ pd.name }}</div>
           <div class="patient-email">{{ pd.email }}</div>
+          <div class="patient-phone">{{ 'Phone · ' ~ pd.phone if pd.phone else 'Phone · Not on file' }}</div>
           <div class="patient-meta">
             <span>ID: #{{ pd.id }}</span>
             <span style="color: var(--primary);">Select &rarr;</span>
           </div>
         </div>
         {% else %}
-        <div style="padding: 24px; text-align: center; color: var(--text-tertiary); font-size: 0.8125rem;">
+        <div class="roster-empty" id="rosterEmpty">
           No registered patients found.
+          <div><button type="button" class="btn-add-patient" onclick="toggleAddPatientForm(true)">+ Add First Patient</button></div>
         </div>
         {% endfor %}
       </div>
@@ -242,7 +341,9 @@
             <div class="chip-info">
               <h4 id="chipName">Select Patient</h4>
               <p id="chipEmail">Email Data</p>
+              <p id="chipPhone"></p>
             </div>
+            <a id="chipHistory" class="chip-history-btn" href="{{ url_for('workspace') }}?tab=patients" style="display: none;">Patient Dashboard →</a>
           </div>
 
           <form id="rxForm" onsubmit="submitRx(event)">
@@ -279,7 +380,7 @@
                 <button type="button" onclick="parsePlainTextToMeds()" class="btn" style="background:#ecfdf5; color:#047857; padding:8px 14px; font-size:0.8rem;">⚡ Parse Plain Text → Meds</button>
                 <button type="button" onclick="syncMedsToPlainText()" class="btn" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding:8px 14px; font-size:0.8rem;">📝 Sync Meds → Plain Text</button>
               </div>
-              <button type="button" onclick="addMedRow()" class="btn" style="background:#2563eb; color:#fff; padding:8px 14px; font-size:0.8rem;">+ Add Medication</button>
+              <button type="button" onclick="addMedRow()" class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;">+ Add Medication</button>
             </div>
 
             <!-- Multi-Medication Builder -->
@@ -319,20 +420,57 @@
   }
 
   // Select Patient
-  function selectPatient(card) {
-    document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+  function selectPatient(card, opts = {}) {
+    if (!card) return;
+    document.querySelectorAll('.patient-card').forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-pressed', 'false');
+      const indicator = c.querySelector('.patient-meta span:last-child');
+      if (indicator) indicator.textContent = 'Select →';
+    });
     card.classList.add('active');
+    card.setAttribute('aria-pressed', 'true');
+    const activeIndicator = card.querySelector('.patient-meta span:last-child');
+    if (activeIndicator) activeIndicator.textContent = 'Selected ✓';
 
     const name = card.getAttribute('data-name');
     const email = card.getAttribute('data-email');
+    const phone = card.getAttribute('data-phone') || '';
 
     document.getElementById('emptyState').style.display = 'none';
     document.getElementById('padContent').style.display = 'block';
 
     document.getElementById('chipName').innerText = name;
     document.getElementById('chipEmail').innerText = email;
+    document.getElementById('chipPhone').innerText = phone ? `Phone: ${phone}` : 'No phone on file';
+    const historyBtn = document.getElementById('chipHistory');
+    const patientId = card.getAttribute('data-id');
+    if (historyBtn && patientId) {
+      historyBtn.href = `/patients/${encodeURIComponent(patientId)}/dashboard`;
+      historyBtn.style.display = 'inline-flex';
+    }
     document.getElementById('pName').value = name;
     document.getElementById('pEmail').value = email;
+
+    // On stacked mobile/tablet layouts the Rx pad sits below the roster.
+    // Bring it into view so selecting a patient has an obvious effect.
+    if (!opts.silent && window.matchMedia('(max-width: 1024px)').matches) {
+      const pad = document.getElementById('padContent');
+      setTimeout(() => {
+        if (pad && pad.scrollIntoView) pad.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  }
+
+  // Keyboard selection support for the roster cards
+  const rosterListEl = document.getElementById('rosterList');
+  if (rosterListEl) {
+    rosterListEl.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('patient-card')) {
+        e.preventDefault();
+        selectPatient(e.target);
+      }
+    });
   }
 
   const CSRF_TOKEN = '{{ csrf_token() }}';
@@ -341,6 +479,145 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
   }
+
+  // ── Add Patient (quick-create from the roster panel) ───────────────────────
+  function toggleAddPatientForm(show) {
+    const form = document.getElementById('addPatientForm');
+    const msg = document.getElementById('addPatientMsg');
+    const shouldOpen = typeof show === 'boolean' ? show : !form.classList.contains('open');
+    form.classList.toggle('open', shouldOpen);
+    if (!shouldOpen) {
+      msg.className = 'add-patient-msg';
+      msg.textContent = '';
+    } else {
+      setTimeout(() => document.getElementById('newPatientName').focus(), 50);
+    }
+  }
+
+  async function addPatient(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('newPatientName');
+    const emailEl = document.getElementById('newPatientEmail');
+    const phoneEl = document.getElementById('newPatientPhone');
+    const btn = document.getElementById('addPatientSubmit');
+    const msg = document.getElementById('addPatientMsg');
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const phone = phoneEl.value.trim();
+
+    msg.className = 'add-patient-msg';
+    msg.textContent = '';
+
+    if (name.length < 2) {
+      msg.className = 'add-patient-msg error';
+      msg.textContent = 'Please enter the patient\'s full name.';
+      return;
+    }
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      msg.className = 'add-patient-msg error';
+      msg.textContent = 'Please enter a valid patient email address.';
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!/^[+()\-.\s\d]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      msg.className = 'add-patient-msg error';
+      msg.textContent = 'Please enter a valid phone number (7–15 digits).';
+      return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const res = await fetch('/api/clinic/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+        body: JSON.stringify({ name, email, phone })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.className = 'add-patient-msg error';
+        msg.textContent = data.error || 'Could not add patient. Please try again.';
+        return;
+      }
+
+      const pd = data.patient;
+      let card = document.querySelector(`.patient-card[data-id="${pd.id}"]`);
+      if (!card) {
+        card = document.createElement('div');
+        card.className = 'patient-card';
+        card.dataset.id = pd.id;
+        card.dataset.name = pd.name;
+        card.dataset.email = pd.email;
+        card.dataset.phone = pd.phone || '';
+        card.setAttribute('onclick', 'selectPatient(this)');
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'patient-name';
+        nameDiv.textContent = pd.name;
+        const emailDiv = document.createElement('div');
+        emailDiv.className = 'patient-email';
+        emailDiv.textContent = pd.email;
+        const phoneDiv = document.createElement('div');
+        phoneDiv.className = 'patient-phone';
+        phoneDiv.textContent = pd.phone ? `Phone: ${pd.phone}` : 'Phone not on file';
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'patient-meta';
+        metaDiv.innerHTML = `<span>ID: #${escHtml(pd.id)}</span><span style="color: var(--primary);">Select &rarr;</span>`;
+
+        card.append(nameDiv, emailDiv, phoneDiv, metaDiv);
+        const empty = document.getElementById('rosterEmpty');
+        const list = document.getElementById('rosterList');
+        if (empty) list.insertBefore(card, empty); else list.appendChild(card);
+      }
+
+      const empty = document.getElementById('rosterEmpty');
+      if (empty) empty.remove();
+      document.getElementById('patientCount').textContent = document.querySelectorAll('.patient-card').length;
+      document.getElementById('rosterSearch').value = '';
+      document.querySelectorAll('.patient-card').forEach(c => { c.style.display = 'block'; });
+
+      selectPatient(card);
+      if (card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+      showNotification(data.message || `${pd.name} added to the patient roster.`);
+      nameEl.value = '';
+      emailEl.value = '';
+      phoneEl.value = '';
+      toggleAddPatientForm(false);
+    } catch (err) {
+      console.error(err);
+      msg.className = 'add-patient-msg error';
+      msg.textContent = 'Network error while adding patient.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    if ({{ 'true' if open_add_patient else 'false' }} || params.get('add_patient') === '1') {
+      toggleAddPatientForm(true);
+    }
+    const pid = {{ selected_patient_id|tojson }};
+    const pname = {{ selected_patient_name|tojson }};
+    const pemail = {{ selected_patient_email|tojson }};
+    let card = null;
+    if (pid) card = document.querySelector(`.patient-card[data-id="${String(pid).replace(/"/g, '')}"]`);
+    if (!card && pemail) {
+      card = Array.from(document.querySelectorAll('.patient-card'))
+        .find(c => (c.dataset.email || '').toLowerCase() === String(pemail).toLowerCase()) || null;
+    }
+    if (!card && pname) {
+      card = Array.from(document.querySelectorAll('.patient-card'))
+        .find(c => (c.dataset.name || '').toLowerCase() === String(pname).toLowerCase()) || null;
+    }
+    if (card) {
+      selectPatient(card);
+      if (card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+    }
+  });
 
   // ── 1. Multi-Medication Rows with Live DB Autocomplete ─────────────────────
   const medRowsContainer = document.getElementById('medRowsContainer');
@@ -737,7 +1014,12 @@
         plainEl.value = '';
         document.getElementById('emptyState').style.display = 'flex';
         document.getElementById('padContent').style.display = 'none';
-        document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.patient-card').forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+          const indicator = c.querySelector('.patient-meta span:last-child');
+          if (indicator) indicator.textContent = 'Select →';
+        });
       } else {
         alert('Error emitting prescription: ' + (data.error || 'Unknown Error'));
       }

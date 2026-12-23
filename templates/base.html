@@ -74,7 +74,7 @@
             </a>
             <a href="{{ url_for('pharmacy_inventory_page') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-emerald-50 transition-colors">
               <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">💊</span>
-              <div><div class="text-xs font-bold text-slate-900">CareConnect Pharmacy</div><div class="text-[11px] text-slate-500">Inventory, GST billing &amp; expenses</div></div>
+              <div><div class="text-xs font-bold text-slate-900">Pharmacy ERP &amp; Billing</div><div class="text-[11px] text-slate-500">Inventory, GST invoices &amp; expenses</div></div>
             </a>
             <a href="{{ url_for('ipd_dashboard') }}" class="suite-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-rose-50 transition-colors">
               <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🏥</span>
@@ -177,7 +177,7 @@
           <a href="{{ home_href }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Dashboard</a>
           <a href="{{ url_for('queue_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">OPD Queue</a>
           <a href="{{ url_for('clinical_scribe_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">CareConnect Scribe</a>
-          <a href="{{ url_for('pharmacy_inventory_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">CareConnect Pharmacy</a>
+          <a href="{{ url_for('pharmacy_inventory_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Pharmacy ERP &amp; Billing</a>
           <a href="{{ url_for('ipd_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">IPD Wards</a>
           <a href="{{ url_for('analytics_dashboard') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Practice Analytics</a>
           <a href="{{ url_for('clinic_settings_page') }}" class="mob-link block px-3 py-2.5 rounded-xl text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Clinic Settings</a>
@@ -261,16 +261,16 @@
         class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent">
       </div>
       <div
-        class="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-indigo-600/5 rounded-full blur-[80px] pointer-events-none">
+        class="absolute -top-40 left-1/2 -translate-x-1/2 w-[min(600px,90vw)] h-[300px] bg-indigo-600/5 rounded-full blur-[80px] pointer-events-none">
       </div>
 
-      <div class="container-wide px-8 relative z-10">
+      <div class="container-wide px-4 sm:px-6 lg:px-8 relative z-10">
 
         <!-- Main footer grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 pt-20 pb-16 border-b border-white/8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-14 lg:pb-16 border-b border-white/8">
 
           <!-- Brand col -->
-          <div class="lg:col-span-4 space-y-6">
+          <div class="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
             <a href="/" class="inline-flex items-center gap-3 group">
               <div
                 class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-sm group-hover:bg-indigo-500 transition-colors">
@@ -310,7 +310,7 @@
           </div>
 
           <!-- Links cols -->
-          <div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-10">
+          <div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 min-w-0">
 
             <div class="space-y-5">
               <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Network</h4>
@@ -380,10 +380,10 @@
         </div>
 
         <!-- Bottom bar -->
-        <div class="py-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="py-6 sm:py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
           <p class="text-xs text-zinc-600 tracking-widest uppercase">© 2026 CareConnect Health Inc. All rights reserved.
           </p>
-          <div class="flex items-center gap-6">
+          <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <a href="{{ url_for('legal_page', page='privacy') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Privacy</a>
             <a href="{{ url_for('legal_page', page='terms') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">Terms</a>
             <a href="{{ url_for('legal_page', page='hipaa') }}" class="text-xs text-zinc-600 hover:text-zinc-300 transition-colors">HIPAA Notice</a>
@@ -394,8 +394,8 @@
       </div> <!-- end .container-wide -->
 
       <!-- Translucent CareConnect Watermark — bottom-right, large, low opacity -->
-      <div class="absolute bottom-0 right-0 select-none pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <div class="text-[clamp(6rem,18vw,16rem)] font-display font-black tracking-tighter leading-none text-white/[0.025] whitespace-nowrap translate-y-[18%] pr-2">
+      <div class="absolute bottom-0 right-0 select-none pointer-events-none overflow-hidden z-0 max-w-full" aria-hidden="true">
+        <div class="text-[clamp(3.5rem,18vw,16rem)] font-display font-black tracking-tighter leading-none text-white/[0.025] whitespace-nowrap translate-y-[18%] pr-2">
           CareConnect
         </div>
       </div>
@@ -433,7 +433,7 @@
           </svg>
         </button>
 
-        <div class="p-10 relative z-10">
+        <div class="p-5 sm:p-8 lg:p-10 relative z-10">
           <!-- Badge -->
           <div
             class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-500/15 border border-indigo-500/25 rounded-full text-indigo-300 text-xs font-bold uppercase tracking-widest mb-8">
@@ -449,7 +449,7 @@
 
           <!-- Form -->
           <form id="exit-form" class="space-y-4" novalidate>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <input type="text" id="exit-name" placeholder="Your name"
                   class="w-full bg-white/5 border border-white/10 focus:border-indigo-500/60 rounded-xl px-4 py-3 text-white text-sm placeholder-zinc-500 outline-none transition-colors">
@@ -594,7 +594,7 @@
   </script>
 
   <button id="backToTop"
-    class="fixed bottom-12 right-12 w-12 h-12 bg-white text-secondary rounded-full shadow-2xl flex items-center justify-center transition-all opacity-0 invisible hover:scale-110 active:scale-95 z-50"
+    class="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 lg:bottom-12 lg:right-12 w-11 h-11 sm:w-12 sm:h-12 bg-white text-secondary rounded-full shadow-2xl flex items-center justify-center transition-all opacity-0 invisible hover:scale-110 active:scale-95 z-50"
     aria-label="Back to top">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
@@ -738,7 +738,7 @@
       { title: 'Doctor Dashboard', sub: 'Overview, schedule & pending labs', url: '{{ home_href }}', icon: '🩺' },
       { title: 'OPD Live Queue', sub: 'Triage, copay & booking links', url: '{{ url_for("queue_dashboard") }}', icon: '👥' },
       { title: 'CareConnect Scribe', sub: 'Voice AI & structured clinical notes', url: '{{ url_for("clinical_scribe_page") }}', icon: '🎙️' },
-      { title: 'CareConnect Pharmacy', sub: 'Inventory, shortbook, GST & expenses', url: '{{ url_for("pharmacy_inventory_page") }}', icon: '💊' },
+      { title: 'Pharmacy ERP & Billing', sub: 'Inventory, shortbook, GST invoices & expenses', url: '{{ url_for("pharmacy_inventory_page") }}', icon: '💊' },
       { title: 'IPD Wards', sub: 'Admissions, vitals & discharge', url: '{{ url_for("ipd_dashboard") }}', icon: '🏥' },
       { title: 'Practice Analytics', sub: 'KPIs, Rx trends & CSV exports', url: '{{ url_for("analytics_dashboard") }}', icon: '📊' },
       { title: 'Clinic Settings', sub: 'Rx window, SEO, invites & CSV upload', url: '{{ url_for("clinic_settings_page") }}', icon: '⚙️' },

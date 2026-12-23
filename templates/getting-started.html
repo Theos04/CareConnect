@@ -9,38 +9,38 @@
   <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-500/6 rounded-full blur-[120px] pointer-events-none"></div>
   <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent"></div>
 
-  <div class="container-wide px-8 relative z-10 w-full">
+  <div class="container-wide px-4 sm:px-6 lg:px-8 relative z-10 w-full">
 
     <!-- Header -->
-    <div class="text-center mb-14">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-14">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-indigo-300 text-xs font-bold uppercase tracking-widest mb-8">
         <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
         Secure Onboarding
       </div>
-      <h1 class="text-5xl md:text-6xl font-display font-black tracking-tighter text-white mb-4">
+      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black tracking-tighter text-white mb-3 sm:mb-4 leading-tight">
         Get Started with <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">CareConnect</span>
       </h1>
-      <p class="text-zinc-400 text-lg max-w-xl mx-auto">Join thousands of patients and healthcare providers on the most secure health platform.</p>
+      <p class="text-zinc-400 text-sm sm:text-base md:text-lg max-w-xl mx-auto">Join thousands of patients and healthcare providers on the most secure health platform.</p>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-10 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 max-w-5xl mx-auto">
 
       <!-- ── LEFT: Auth card ── -->
-      <div class="bg-zinc-900 border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
+      <div class="min-w-0 bg-zinc-900 border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
 
         <!-- Tab bar -->
         <div class="flex border-b border-white/8">
           <button id="signInTab"
-            class="flex-1 py-4 text-sm font-bold uppercase tracking-widest transition-all text-white border-b-2 border-indigo-500">
+            class="flex-1 min-w-0 py-4 px-2 text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest transition-all text-white border-b-2 border-indigo-500">
             Sign In
           </button>
           <button id="signUpTab"
-            class="flex-1 py-4 text-sm font-bold uppercase tracking-widest transition-all text-zinc-500 border-b-2 border-transparent hover:text-zinc-300">
+            class="flex-1 min-w-0 py-4 px-2 text-xs sm:text-sm font-bold uppercase tracking-wider sm:tracking-widest transition-all text-zinc-500 border-b-2 border-transparent hover:text-zinc-300">
             Sign Up
           </button>
         </div>
 
-        <div class="p-8">
+        <div class="p-5 sm:p-8">
 
           <!-- ── SIGN IN ── -->
           <div id="signInForm">
@@ -176,14 +176,14 @@
       </div>
 
       <!-- ── RIGHT: Guest access panel ── -->
-      <div class="space-y-6">
+      <div class="min-w-0 space-y-6">
 
         <!-- Guest access header -->
-        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl px-6 py-4 flex items-start gap-3">
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl px-4 sm:px-6 py-4 flex items-start gap-3">
           <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
-          <div>
+          <div class="min-w-0">
             <div class="text-amber-300 font-bold text-sm mb-1">Developer / Testing Mode</div>
             <div class="text-amber-400/70 text-xs leading-relaxed">One-click guest sessions for each role. No signup required. Data is isolated to demo accounts.</div>
           </div>
@@ -191,109 +191,109 @@
 
         <!-- Guest role cards -->
         <div class="bg-zinc-900 border border-white/10 rounded-[2rem] overflow-hidden shadow-xl">
-          <div class="px-8 pt-8 pb-4 border-b border-white/8">
+          <div class="px-5 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-white/8">
             <h3 class="text-lg font-display font-black text-white">Guest Access</h3>
             <p class="text-zinc-500 text-sm mt-1">Click any role to log in instantly as a demo user.</p>
           </div>
 
-          <div class="p-6 space-y-3">
+          <div class="p-4 sm:p-6 space-y-3">
 
             <!-- Patient -->
             <a href="/guest-login?role=patient"
-              class="guest-btn flex items-center justify-between px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-indigo-500/50 hover:bg-indigo-500/8 transition-all group">
-              <div class="flex items-center gap-4">
+              class="guest-btn flex items-center justify-between gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-indigo-500/50 hover:bg-indigo-500/8 transition-all group">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-10 h-10 bg-indigo-500/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">🤝</div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-white font-bold text-sm">Guest Patient</div>
-                  <div class="text-zinc-500 text-xs font-mono mt-0.5">guest_patient@careconnect.dev</div>
+                  <div class="text-zinc-500 text-xs font-mono mt-0.5 break-all">guest_patient@careconnect.dev</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-400 bg-indigo-500/15 px-2 py-1 rounded-full">Patient</span>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-indigo-400 bg-indigo-500/15 px-2 py-1 rounded-full">Patient</span>
+                <svg class="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </div>
             </a>
 
             <!-- Doctor -->
             <a href="/guest-login?role=doctor"
-              class="guest-btn flex items-center justify-between px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-violet-500/50 hover:bg-violet-500/8 transition-all group">
-              <div class="flex items-center gap-4">
+              class="guest-btn flex items-center justify-between gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-violet-500/50 hover:bg-violet-500/8 transition-all group">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-10 h-10 bg-violet-500/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">&#x1FA7A;</div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-white font-bold text-sm">Guest Doctor</div>
-                  <div class="text-zinc-500 text-xs font-mono mt-0.5">guest_doctor@careconnect.dev</div>
+                  <div class="text-zinc-500 text-xs font-mono mt-0.5 break-all">guest_doctor@careconnect.dev</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-violet-400 bg-violet-500/15 px-2 py-1 rounded-full">Doctor</span>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-violet-400 bg-violet-500/15 px-2 py-1 rounded-full">Doctor</span>
+                <svg class="w-4 h-4 text-zinc-600 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </div>
             </a>
 
             <!-- Pathology -->
             <a href="/guest-login?role=pathology"
-              class="guest-btn flex items-center justify-between px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-rose-500/50 hover:bg-rose-500/8 transition-all group">
-              <div class="flex items-center gap-4">
+              class="guest-btn flex items-center justify-between gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-rose-500/50 hover:bg-rose-500/8 transition-all group">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-10 h-10 bg-rose-500/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">&#x1F52C;</div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-white font-bold text-sm">Guest Pathology Lab</div>
-                  <div class="text-zinc-500 text-xs font-mono mt-0.5">guest_pathology@careconnect.dev</div>
+                  <div class="text-zinc-500 text-xs font-mono mt-0.5 break-all">guest_pathology@careconnect.dev</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-rose-400 bg-rose-500/15 px-2 py-1 rounded-full">Pathology</span>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-rose-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-rose-400 bg-rose-500/15 px-2 py-1 rounded-full">Pathology</span>
+                <svg class="w-4 h-4 text-zinc-600 group-hover:text-rose-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </div>
             </a>
 
             <!-- Hospital -->
             <a href="/guest-login?role=hospital"
-              class="guest-btn flex items-center justify-between px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-emerald-500/50 hover:bg-emerald-500/8 transition-all group">
-              <div class="flex items-center gap-4">
+              class="guest-btn flex items-center justify-between gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-emerald-500/50 hover:bg-emerald-500/8 transition-all group">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">&#x1F3E5;</div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-white font-bold text-sm">Guest Hospital</div>
-                  <div class="text-zinc-500 text-xs font-mono mt-0.5">guest_hospital@careconnect.dev</div>
+                  <div class="text-zinc-500 text-xs font-mono mt-0.5 break-all">guest_hospital@careconnect.dev</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/15 px-2 py-1 rounded-full">Hospital</span>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/15 px-2 py-1 rounded-full">Hospital</span>
+                <svg class="w-4 h-4 text-zinc-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </div>
             </a>
 
             <!-- Admin -->
             <a href="/guest-login?role=admin"
-              class="guest-btn flex items-center justify-between px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-amber-500/50 hover:bg-amber-500/8 transition-all group">
-              <div class="flex items-center gap-4">
+              class="guest-btn flex items-center justify-between gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-white/5 border border-white/8 hover:border-amber-500/50 hover:bg-amber-500/8 transition-all group">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div class="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center text-xl flex-shrink-0">&#x1F6E1;&#xFE0F;</div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-white font-bold text-sm">Guest Admin</div>
-                  <div class="text-zinc-500 text-xs font-mono mt-0.5">guest_admin@careconnect.dev</div>
+                  <div class="text-zinc-500 text-xs font-mono mt-0.5 break-all">guest_admin@careconnect.dev</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-500/15 px-2 py-1 rounded-full">Admin</span>
-                <svg class="w-4 h-4 text-zinc-600 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-500/15 px-2 py-1 rounded-full">Admin</span>
+                <svg class="w-4 h-4 text-zinc-600 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
               </div>
             </a>
 
           </div>
 
           <!-- Credentials reference -->
-          <div class="mx-6 mb-6 bg-zinc-950 border border-white/8 rounded-2xl p-5">
+          <div class="mx-4 sm:mx-6 mb-4 sm:mb-6 bg-zinc-950 border border-white/8 rounded-2xl p-4 sm:p-5">
             <div class="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-4">Demo Credentials</div>
-            <div class="space-y-2 font-mono text-xs">
-              <div class="flex justify-between text-zinc-400">
-                <span class="text-zinc-600">Password (all guests)</span>
-                <span class="text-emerald-400 select-all">guest_demo_2026</span>
+            <div class="space-y-2 font-mono text-[11px] sm:text-xs">
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-zinc-400">
+                <span class="text-zinc-600 shrink-0">Password (all guests)</span>
+                <span class="text-emerald-400 select-all break-all">guest_demo_2026</span>
               </div>
               <div class="h-px bg-white/5 my-3"></div>
-              <div class="flex justify-between text-zinc-400"><span class="text-zinc-600">Patient</span><span class="select-all">guest_patient@careconnect.dev</span></div>
-              <div class="flex justify-between text-zinc-400"><span class="text-zinc-600">Doctor</span><span class="select-all">guest_doctor@careconnect.dev</span></div>
-              <div class="flex justify-between text-zinc-400"><span class="text-zinc-600">Pathology</span><span class="select-all">guest_pathology@careconnect.dev</span></div>
-              <div class="flex justify-between text-zinc-400"><span class="text-zinc-600">Hospital</span><span class="select-all">guest_hospital@careconnect.dev</span></div>
-              <div class="flex justify-between text-zinc-400"><span class="text-zinc-600">Admin</span><span class="select-all">guest_admin@careconnect.dev</span></div>
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-zinc-400"><span class="text-zinc-600 shrink-0">Patient</span><span class="select-all break-all min-w-0">guest_patient@careconnect.dev</span></div>
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-zinc-400"><span class="text-zinc-600 shrink-0">Doctor</span><span class="select-all break-all min-w-0">guest_doctor@careconnect.dev</span></div>
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-zinc-400"><span class="text-zinc-600 shrink-0">Pathology</span><span class="select-all break-all min-w-0">guest_pathology@careconnect.dev</span></div>
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-zinc-400"><span class="text-zinc-600 shrink-0">Hospital</span><span class="select-all break-all min-w-0">guest_hospital@careconnect.dev</span></div>
+              <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-zinc-400"><span class="text-zinc-600 shrink-0">Admin</span><span class="select-all break-all min-w-0">guest_admin@careconnect.dev</span></div>
             </div>
           </div>
         </div>

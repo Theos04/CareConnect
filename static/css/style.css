@@ -49,6 +49,21 @@
     box-sizing: border-box;
 }
 
+/* Keep media and embedded content inside their containers on every viewport */
+img,
+picture,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Grid/flex children must be allowed to shrink below their intrinsic min-content width */
+.grid > * {
+    min-width: 0;
+}
+
 html,
 body {
     overscroll-behavior-y: none;
@@ -56,6 +71,8 @@ body {
 
 html {
     scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
@@ -67,6 +84,22 @@ body {
     margin: 0;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    overflow-wrap: break-word;
+}
+
+p,
+a,
+span,
+li,
+label,
+summary {
+    overflow-wrap: break-word;
 }
 
 /* ============================= */
@@ -132,8 +165,8 @@ h3,
 .card-premium {
     background: var(--surface);
     border: 1px solid var(--border-light);
-    border-radius: 2.5rem;
-    padding: 3rem;
+    border-radius: clamp(1.5rem, 4vw, 2.5rem);
+    padding: clamp(1.25rem, 4vw, 3rem);
     transition: var(--transition-smooth);
     position: relative;
     overflow: hidden;
@@ -243,11 +276,11 @@ h3,
 
 .btn-premium {
     position: relative;
-    padding: 1rem 2.5rem;
+    padding: 0.85rem 1.75rem;
     border-radius: 1rem;
     font-weight: 700;
     font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
     letter-spacing: -0.01em;
     overflow: hidden;
     transition: var(--transition-smooth);
@@ -259,16 +292,22 @@ h3,
     border: none;
     cursor: pointer;
     box-shadow: 0 10px 30px -10px var(--primary-glow);
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.25;
 }
 
 .btn-primary {
     background: var(--primary);
-    color: white;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 2px 4px rgba(30, 27, 75, 0.18), 0 12px 26px -10px var(--primary-glow);
 }
 
 .btn-primary:hover {
     background: var(--primary-hover);
-    box-shadow: 0 15px 40px -10px var(--primary-glow);
+    color: #ffffff !important;
+    box-shadow: 0 3px 6px rgba(30, 27, 75, 0.2), 0 16px 34px -10px var(--primary-glow);
     transform: translateY(-2px);
 }
 
@@ -311,23 +350,42 @@ h3,
 /* RESPONSIVE                    */
 /* ============================= */
 
-@media (max-width: 768px) {
-    .section-padding {
-        padding: 80px 5%;
-    }
-}
-
 /* ============================= */
 /* LAYOUT UTILITIES              */
 /* ============================= */
 
 .section-padding {
-    padding: 140px 5%;
+    padding: clamp(3.5rem, 8vw, 8.75rem) clamp(1.25rem, 5vw, 5%);
 }
 
 .container-wide {
+    width: 100%;
     max-width: 1440px;
     margin: 0 auto;
+    padding-left: clamp(1rem, 4vw, 2rem);
+    padding-right: clamp(1rem, 4vw, 2rem);
+}
+
+@media (max-width: 640px) {
+    html {
+        scroll-padding-top: 76px;
+    }
+
+    .section-padding {
+        padding: 3.5rem 1.25rem;
+    }
+
+    .btn-premium {
+        padding: 0.75rem 1.25rem;
+    }
+
+    .snap-section {
+        min-height: auto;
+    }
+
+    .stacking__card {
+        top: 5rem;
+    }
 }
 
 /* ============================= */
@@ -720,3 +778,258 @@ footer .border-white\/8 {
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
+/* ============================= */
+/* GLOBAL RESPONSIVE BASELINE    */
+/* ============================= */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Media never forces a layout wider than its container */
+img,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+svg {
+    max-width: 100%;
+}
+
+/* Form controls must be able to shrink inside flex/grid layouts */
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Grid children default to min-content; allow them to shrink on small screens */
+main .grid > *,
+main [class*="grid-cols"] > * {
+    min-width: 0;
+}
+
+/* Prevent long words, emails and URLs from creating horizontal overflow */
+h1, h2, h3, h4, h5, h6,
+p, a, li, td, th, span, label,
+blockquote, dd, dt, figcaption {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+    /* Section rhythm and container gutters scale down on tablets/phones */
+    .section-padding {
+        padding: 80px 24px;
+    }
+
+    .container-wide {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+
+    /* Fluid display typography — Tailwind CDN styles load after this file,
+       so !important is required to win at equal specificity. */
+    .text-8xl { font-size: 3rem !important; line-height: 1.05 !important; }
+    .text-7xl { font-size: 2.5rem !important; line-height: 1.08 !important; }
+    .text-6xl { font-size: 2.25rem !important; line-height: 1.1 !important; }
+    .text-5xl { font-size: 2rem !important; line-height: 1.15 !important; }
+}
+
+@media (max-width: 640px) {
+    .section-padding {
+        padding: 64px 16px;
+    }
+
+    .container-wide {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    .text-8xl { font-size: 2.5rem !important; line-height: 1.05 !important; }
+    .text-7xl { font-size: 2.25rem !important; line-height: 1.08 !important; }
+    .text-6xl { font-size: 2rem !important; line-height: 1.12 !important; }
+    .text-5xl { font-size: 1.875rem !important; line-height: 1.15 !important; }
+    .text-4xl { font-size: 1.75rem !important; line-height: 1.2 !important; }
+    .text-3xl { font-size: 1.5rem !important; line-height: 1.25 !important; }
+    .text-2xl { font-size: 1.25rem !important; }
+
+    /* Oversized Tailwind spacing utilities are too wide for phones */
+    .p-24 { padding: 1.5rem !important; }
+    .p-20 { padding: 1.5rem !important; }
+    .p-16 { padding: 1.5rem !important; }
+    .p-14 { padding: 1.25rem !important; }
+    .p-12 { padding: 1.25rem !important; }
+    .p-10 { padding: 1.25rem !important; }
+    .p-8  { padding: 1.25rem !important; }
+    .px-10 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+    .px-8  { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .gap-24, .gap-20, .gap-16 { gap: 2rem !important; }
+    .rounded-\[4rem\],
+    .rounded-\[3\.5rem\],
+    .rounded-\[3rem\],
+    .rounded-\[2\.5rem\] { border-radius: 1.5rem !important; }
+
+    .btn-premium {
+        padding: 0.9rem 1.25rem;
+        font-size: 1rem;
+    }
+}
+
+
+/* ============================================================= */
+/* BLUE, INDIGO & DARK ACTION BUTTONS — CONTRAST + DEPTH         */
+/* ============================================================= */
+
+/* Tailwind's `bg-primary` utility isn't part of the default CDN build. */
+.bg-primary {
+    background-color: var(--primary) !important;
+}
+
+/* Indigo primary buttons and CTA links */
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-primary) {
+    background-color: #4338ca !important;
+    background-image: linear-gradient(135deg, #4f46e5 0%, #4338ca 55%, #3730a3 100%) !important;
+    color: #ffffff !important;
+    border-color: #4338ca !important;
+    text-shadow: 0 1px 2px rgba(30, 27, 75, 0.35);
+    box-shadow:
+        0 2px 4px rgba(30, 27, 75, 0.26),
+        0 10px 22px -8px rgba(67, 56, 202, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+}
+
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-primary):hover {
+    background-color: #3730a3 !important;
+    background-image: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 3px 6px rgba(30, 27, 75, 0.3),
+        0 14px 28px -8px rgba(67, 56, 202, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Blue primary buttons and CTA links */
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-blue-500, .bg-blue-600, .bg-blue-700) {
+    background-color: #1d4ed8 !important;
+    background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+    text-shadow: 0 1px 2px rgba(23, 37, 84, 0.35);
+    box-shadow:
+        0 2px 4px rgba(23, 37, 84, 0.26),
+        0 10px 22px -8px rgba(37, 99, 235, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+}
+
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-blue-500, .bg-blue-600, .bg-blue-700):hover {
+    background-color: #1e40af !important;
+    background-image: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 3px 6px rgba(23, 37, 84, 0.3),
+        0 14px 28px -8px rgba(37, 99, 235, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Near-black action buttons */
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-slate-900, .bg-slate-950, .bg-zinc-900, .bg-zinc-950, .bg-black, .bg-secondary) {
+    background-color: #0f172a !important;
+    background-image: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #020617 100%) !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow:
+        0 2px 4px rgba(2, 6, 23, 0.32),
+        0 10px 22px -10px rgba(2, 6, 23, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+}
+
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(.bg-slate-900, .bg-slate-950, .bg-zinc-900, .bg-zinc-950, .bg-black, .bg-secondary):hover {
+    background-color: #020617 !important;
+    background-image: linear-gradient(135deg, #0f172a 0%, #020617 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 3px 6px rgba(2, 6, 23, 0.36),
+        0 14px 28px -10px rgba(2, 6, 23, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Accessible focus rings for all primary action buttons */
+:is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(
+    .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-primary,
+    .bg-blue-500, .bg-blue-600, .bg-blue-700,
+    .bg-slate-900, .bg-slate-950, .bg-zinc-900, .bg-zinc-950, .bg-black, .bg-secondary
+):focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.55);
+    outline-offset: 3px;
+}
+
+/* Page-specific primary action classes share the same depth treatment */
+.action-button:not(.action-button-outline):not(.action-button-success):not(.action-button-danger),
+.btn-submit,
+.pd-save-btn,
+.pd-empty .pd-link-btn,
+.page-action-btn.primary,
+.chip-history-btn,
+.tab-btn.active,
+.category-chip.active,
+.add-to-cart-btn,
+.checkout-btn {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+    box-shadow:
+        0 2px 4px rgba(15, 23, 42, 0.18),
+        0 10px 22px -10px rgba(15, 23, 42, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+}
+
+.action-button:not(.action-button-outline):not(.action-button-success):not(.action-button-danger):not(:disabled):hover,
+.btn-submit:not(:disabled):hover,
+.pd-save-btn:not(:disabled):hover,
+.pd-empty .pd-link-btn:hover,
+.page-action-btn.primary:hover,
+.chip-history-btn:hover,
+.tab-btn.active:hover,
+.category-chip.active:hover,
+.add-to-cart-btn:not(:disabled):hover,
+.checkout-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    filter: brightness(0.97);
+    box-shadow:
+        0 3px 6px rgba(15, 23, 42, 0.2),
+        0 14px 28px -10px rgba(15, 23, 42, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(button, a, input[type="submit"], input[type="button"], [role="button"]):is(
+        .bg-indigo-500, .bg-indigo-600, .bg-indigo-700,
+        .bg-blue-500, .bg-blue-600, .bg-blue-700,
+        .bg-slate-900, .bg-slate-950, .bg-zinc-900, .bg-zinc-950, .bg-black, .bg-secondary
+    ),
+    .action-button,
+    .btn-submit,
+    .pd-save-btn,
+    .pd-empty .pd-link-btn,
+    .page-action-btn.primary,
+    .chip-history-btn,
+    .tab-btn.active,
+    .category-chip.active,
+    .add-to-cart-btn,
+    .checkout-btn {
+        transition: none !important;
+    }
+}

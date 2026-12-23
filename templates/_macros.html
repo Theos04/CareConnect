@@ -6,6 +6,7 @@
 {% endmacro %}
 
 {% macro prescription_table(prescriptions, role) %}
+<div class="overflow-x-auto">
 <table class="min-w-full border-collapse border border-gray-300 mt-8">
   <thead class="bg-gray-100">
     <tr>
@@ -56,6 +57,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endmacro %}
 
 {% macro prescription_details(p) %}

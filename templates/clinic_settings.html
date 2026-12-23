@@ -76,7 +76,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900 mb-2">Bulk Patient CSV Upload</h2>
-          <p class="text-xs text-slate-500 mb-4">Required columns: <code>name</code>, <code>email</code>, and <code>age_or_dob</code>. Duplicate emails are skipped automatically.</p>
+          <p class="text-xs text-slate-500 mb-4">Required columns: <code>name</code>, <code>email</code>, <code>age_or_dob</code>, and <code>phone</code>. Duplicate emails are skipped automatically.</p>
           <a href="/api/clinic/patients/sample-csv" class="inline-block mb-4 px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Download Sample CSV</a>
           <form id="uploadForm" class="space-y-3 text-sm">
             <input id="csvFile" type="file" accept=".csv" required class="w-full px-3 py-2.5 border border-dashed border-slate-300 rounded-xl bg-slate-50">
@@ -345,7 +345,12 @@
   }
 
   async function toggleSeoSite(id) {
-    await fetch(`/api/clinic/seo-pages/${id}/toggle`, {method: 'POST', headers: {'X-CSRFToken': CSRF}});
+    const res = await fetch(`/api/clinic/seo-pages/${id}/toggle`, {method: 'POST', headers: {'X-CSRFToken': CSRF}});
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Unable to update this website.');
+      return;
+    }
     loadSeoPages();
   }
 

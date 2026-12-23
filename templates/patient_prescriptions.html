@@ -651,9 +651,14 @@
 
   /* Responsive */
   @media (max-width: 768px) {
-    .clinical-header { padding: 24px; }
+    .clinical-header { padding: 24px 20px; border-radius: 24px; }
     .header-top { flex-direction: column; gap: 16px; }
-    .header-stats { width: 100%; justify-content: space-between; }
+    .patient-greeting h1 { font-size: 1.5rem; line-height: 1.2; }
+    .header-stats { width: 100%; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .header-stat { text-align: left; }
+    .header-stat-value { font-size: 1.25rem; }
+    .card-header { padding: 16px; flex-wrap: wrap; gap: 8px; }
+    .card-content { padding: 16px; }
     .prescription-table thead { display: none; }
     .prescription-table tbody tr {
       display: block;

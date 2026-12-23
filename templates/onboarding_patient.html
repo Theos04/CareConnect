@@ -11,8 +11,9 @@
     <form method="post" class="space-y-5">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Mobile phone <span class="text-gray-400">(optional)</span></label>
-        <input type="tel" name="phone" placeholder="+1 555 000 0000" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Mobile phone <span class="text-red-500">*</span></label>
+        <input type="tel" name="phone" value="{{ user.phone or '' }}" placeholder="+1 555 000 0000" required minlength="7" maxlength="30" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        <p class="text-xs text-gray-500 mt-1">Used for appointment reminders and care updates.</p>
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Preferred contact</label>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ site.full_name }}{% if site.credentials %}, {{ site.credentials }}{% endif %} — {{ site.specialty }}</title>
   <meta name="description" content="{{ site.tagline or (site.full_name ~ ' — ' ~ site.specialty) }}">
+  <meta name="robots" content="{% if is_preview %}noindex, nofollow{% else %}index, follow{% endif %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -32,6 +33,18 @@
     h1, h2, h3, .grotesk { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.025em; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid rgba(var(--accent-rgb), 0.65);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+    .skip-link {
+      position: absolute; left: 16px; top: -60px; z-index: 100;
+      padding: 10px 16px; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 0.82rem;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus { top: 12px; }
 
     .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
@@ -50,7 +63,8 @@
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .preview-back {
-      background: rgba(255,255,255,0.12); padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: rgba(255,255,255,0.14); color: #ffffff !important; padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     /* Nav */
@@ -73,11 +87,19 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 11px 22px; border-radius: 12px;
       font-size: 0.88rem; font-weight: 600; transition: all 0.2s; border: 1px solid transparent;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25), 0 12px 22px -14px rgba(0, 0, 0, 0.65);
     }
-    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.35); }
-    .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.08); }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .btn-ghost:hover { border-color: rgba(var(--accent-rgb), 0.6); }
+    .btn:active { transform: translateY(1px); }
+    .btn-accent,
+    .btn-accent:visited,
+    .btn-accent:hover {
+      background: var(--accent); color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.4);
+      box-shadow: 0 2px 4px rgba(2, 6, 23, 0.4), 0 14px 28px -8px rgba(var(--accent-rgb), 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 3px 6px rgba(2, 6, 23, 0.42), 0 18px 34px -8px rgba(var(--accent-rgb), 0.75); }
+    .btn-ghost { background: var(--surface-2); color: #ffffff !important; border-color: var(--border); }
+    .btn-ghost:hover { border-color: rgba(var(--accent-rgb), 0.6); color: #ffffff !important; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), 0 14px 24px -12px rgba(var(--accent-rgb), 0.35); }
 
     /* Hero */
     .hero { padding: 76px 0 64px; }
@@ -101,6 +123,7 @@
       border-radius: 26px;
       padding: 16px;
       backdrop-filter: blur(18px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 28px 56px -24px rgba(0, 0, 0, 0.75), 0 36px 80px -50px rgba(var(--accent-rgb), 0.55);
     }
     .hero-photo {
       aspect-ratio: 4 / 5;
@@ -124,6 +147,7 @@
     .metric-card {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 18px; padding: 20px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 16px 32px -22px rgba(0, 0, 0, 0.7);
     }
     .metric-card strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; color: #fff; margin-bottom: 2px; }
     .metric-card span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -138,6 +162,7 @@
     .glass-card {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 22px; padding: 28px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 20px 38px -24px rgba(0, 0, 0, 0.7);
     }
     .col-7 { grid-column: span 7; }
     .col-5 { grid-column: span 5; }
@@ -159,9 +184,10 @@
     .service-card {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 20px; padding: 26px;
-      transition: border-color 0.2s, transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 16px 30px -20px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
     }
-    .service-card:hover { border-color: rgba(var(--accent-rgb), 0.55); transform: translateY(-2px); }
+    .service-card:hover { border-color: rgba(var(--accent-rgb), 0.55); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), 0 22px 38px -18px rgba(var(--accent-rgb), 0.4); }
     .svc-idx { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
     .service-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
     .service-card p { font-size: 0.9rem; color: var(--muted); }
@@ -170,6 +196,7 @@
     .quote-card {
       background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.12), rgba(255,255,255,0.02));
       border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
     }
     .quote-card p { font-size: 0.98rem; color: #e2e8f0; margin-bottom: 14px; }
     .quote-card strong { font-size: 0.82rem; color: var(--accent); }
@@ -179,7 +206,26 @@
     .contact-row span:first-child { color: var(--muted); }
     .contact-row a:hover { color: var(--accent); }
 
+    .legal-section { padding: 56px 0; border-top: 1px solid var(--border); }
+    .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .legal-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 16px 30px -22px rgba(0, 0, 0, 0.65);
+    }
+    .legal-card h3 { font-family: 'Inter', sans-serif; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.12em; color: #e2e8f0; margin-bottom: 8px; }
+    .legal-card p { font-size: 0.86rem; color: var(--muted); }
+    .legal-card a { color: #c7d2fe; text-decoration: underline; text-underline-offset: 2px; }
+    .legal-meta { margin-top: 20px; font-size: 0.78rem; color: var(--muted); }
+
     footer { padding: 36px 0; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 12px; }
+    .footer-links a { text-decoration: underline; text-underline-offset: 2px; }
+    .footer-links a:hover { color: #fff; }
+    .footer-reg { margin-top: 10px; font-size: 0.76rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
 
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr; }
@@ -189,7 +235,8 @@
     }
   </style>
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="glow-bg"></div>
   <div class="page">
     {% if is_preview %}
@@ -205,22 +252,23 @@
           <span class="brand-dot">{{ site.initials }}</span>
           <span>{{ site.clinic_name or site.full_name }}</span>
         </a>
-        <nav class="nav-links">
+        <nav class="nav-links" aria-label="Primary navigation">
           {% if site.bio or site.education or site.certifications %}<a href="#profile">Profile</a>{% endif %}
           {% if site.services %}<a href="#services">Expertise</a>{% endif %}
-          {% if site.testimonials %}<a href="#reviews">Reviews</a>{% endif %}
+          {% if site.testimonials %}<a href="#reviews">Patients</a>{% endif %}
           <a href="#contact">Contact</a>
+          <a href="#legal">Legal</a>
         </nav>
         <a href="{{ site.booking_url or '#contact' }}" {% if site.booking_url and site.booking_url.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %} class="btn btn-accent" style="padding:9px 18px;font-size:0.82rem;">Book Consult</a>
       </div>
     </header>
 
-    <main id="top">
+    <main id="main-content" tabindex="-1">
       <section class="hero">
         <div class="container">
           <div class="hero-grid">
             <div>
-              <div class="status-pill"><span class="pulse"></span> Accepting New Patients</div>
+              <div class="status-pill">{{ site.specialty }}{% if site.city %} &middot; {{ site.city }}{% endif %}</div>
               <h1>{{ site.full_name }}</h1>
               <div class="hero-cred">{{ site.specialty }}{% if site.credentials %} &middot; {{ site.credentials }}{% endif %}</div>
               {% if site.tagline %}<p class="hero-tagline">{{ site.tagline }}</p>{% endif %}
@@ -319,8 +367,9 @@
       {% if site.testimonials %}
       <section id="reviews" class="section">
         <div class="container">
-          <div class="eyebrow">Verified Feedback</div>
-          <h2 style="margin-bottom:28px;">Patient Testimonials</h2>
+          <div class="eyebrow">Patient Perspectives</div>
+          <h2 style="margin-bottom:8px;">Patient Testimonials</h2>
+          <p class="section-desc">Shared with written patient consent. Individual experiences vary and are not a guarantee of results.</p>
           <div class="quotes">
             {% for t in site.testimonials %}
             <div class="quote-card">
@@ -349,6 +398,7 @@
                 <div class="tags">
                   {% for ins in site.insurance_accepted %}<span class="tag tag-muted">{{ ins }}</span>{% endfor %}
                 </div>
+                <p style="color:var(--muted);font-size:0.76rem;margin-top:10px;">Please confirm participation and fees directly with the clinic.</p>
               </div>
               {% endif %}
             </div>
@@ -371,17 +421,52 @@
           </div>
         </div>
       </section>
+
+      <section id="legal" class="legal-section" aria-label="Important notices and legal information">
+        <div class="container">
+          <div class="eyebrow">Important Information</div>
+          <div class="legal-grid" style="margin-top:18px;">
+            <div class="legal-card">
+              <h3>Medical emergencies</h3>
+              <p>This website is for general information and appointment enquiries only. It is not monitored for urgent care. If you have a medical emergency, call your local emergency number or go to the nearest emergency department immediately.</p>
+            </div>
+            <div class="legal-card">
+              <h3>Medical disclaimer</h3>
+              <p>Information on this page is general and does not replace a personal consultation. Always seek advice from a qualified clinician about your own condition. Individual outcomes vary; no treatment result is guaranteed.</p>
+            </div>
+            <div class="legal-card">
+              <h3>Privacy &amp; website terms</h3>
+              <p>This page does not collect health records or run advertising trackers. Information you share by phone or email is handled by the practice for appointments and care enquiries.</p>
+              <p style="margin-top:8px;">
+                <a href="{{ site.privacy_policy_url or url_for('legal_page', page='privacy') }}" target="_blank" rel="noopener noreferrer">Privacy notice</a>
+                &middot;
+                <a href="{{ site.terms_url or url_for('legal_page', page='terms') }}" target="_blank" rel="noopener noreferrer">Terms of use</a>
+              </p>
+            </div>
+          </div>
+          {% if site.registration_number or site.medical_council %}
+          <p class="legal-meta">
+            <strong>{{ site.full_name }}</strong>{% if site.registration_number %} &middot; Medical registration: {{ site.registration_number }}{% endif %}{% if site.medical_council %} &middot; {{ site.medical_council }}{% endif %}.
+          </p>
+          {% endif %}
+        </div>
+      </section>
     </main>
 
     <footer>
       <div class="container">
-        {% if site.social_linkedin or site.social_twitter %}
-        <div style="display:flex;justify-content:center;gap:18px;margin-bottom:10px;">
+        <p>&copy; {{ site.full_name }}{% if site.clinic_name %} &middot; {{ site.clinic_name }}{% endif %}. Published via CareConnect.</p>
+        {% if site.registration_number %}
+        <p class="footer-reg">Registration: {{ site.registration_number }}{% if site.medical_council %} &middot; {{ site.medical_council }}{% endif %}{% if site.updated_display %} &middot; Last updated {{ site.updated_display }}{% endif %}</p>
+        {% endif %}
+        <div class="footer-links">
+          <a href="{{ site.privacy_policy_url or url_for('legal_page', page='privacy') }}" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a href="{{ site.terms_url or url_for('legal_page', page='terms') }}" target="_blank" rel="noopener noreferrer">Terms</a>
+          <a href="{{ url_for('legal_page', page='accessibility') }}" target="_blank" rel="noopener noreferrer">Accessibility</a>
+          <a href="#legal">Medical disclaimer</a>
           {% if site.social_linkedin %}<a href="{{ site.social_linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
           {% if site.social_twitter %}<a href="{{ site.social_twitter }}" target="_blank" rel="noopener noreferrer">X / Twitter</a>{% endif %}
         </div>
-        {% endif %}
-        <p>&copy; {{ site.full_name }}{% if site.clinic_name %} &middot; {{ site.clinic_name }}{% endif %}. Published via CareConnect.</p>
       </div>
     </footer>
   </div>

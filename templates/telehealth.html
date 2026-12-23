@@ -4,11 +4,18 @@
 
 {% block content %}
 <style>
+  .ehr-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 100px 24px 24px;
+  }
+
   .video-container {
     display: grid;
-    grid-template-columns: 1fr 320px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 24px;
     height: calc(100vh - 180px);
+    min-height: 460px;
   }
 
   .video-main {
@@ -68,11 +75,114 @@
     border-radius: 24px;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .chat-sidebar .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chat-sidebar .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-sidebar .card-title-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-sidebar .card-title h2 {
+    font-size: 1.1rem;
+  }
+
+  .chat-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .chat-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.875rem;
+  }
+
+  .chat-input-area .action-button {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   .waiting-room {
     text-align: center;
     padding: 60px 20px;
+  }
+
+  @media (max-width: 900px) {
+    .video-container {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+      min-height: 0;
+    }
+
+    .video-main {
+      height: 52vh;
+      min-height: 260px;
+    }
+
+    .chat-sidebar {
+      min-height: 340px;
+      max-height: 70vh;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .ehr-container {
+      padding: 88px 16px 16px;
+    }
+
+    .video-controls {
+      gap: 8px;
+      padding: 10px 14px;
+      bottom: 12px;
+    }
+
+    .control-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
+    }
+
+    .chat-input-area {
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chat-input {
+      flex: 1 1 100%;
+    }
+
+    .chat-input-area .action-button {
+      width: 100%;
+    }
   }
 </style>
 

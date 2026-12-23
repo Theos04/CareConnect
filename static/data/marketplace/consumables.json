@@ -1,0 +1,1574 @@
+{
+  "title": "Surgical Consumables Catalogue",
+  "source": "consumable_surgical.pdf",
+  "items": [
+    {
+      "source_no": 1,
+      "catalogue_ref": "SURG-001",
+      "name": "Absorbent Paper Towels for spills",
+      "specification": "a pack contains 10 towels size 30x30 cm approx.",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 2,
+      "catalogue_ref": "SURG-002",
+      "name": "Adhesive Sticking (Leucoplast)",
+      "specification": "Size 5 cm x 5 mtr",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 3,
+      "catalogue_ref": "SURG-003",
+      "name": "Adhesive Sticking (Leucoplast)",
+      "specification": "Size 10 cm x 5 mtr",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 4,
+      "catalogue_ref": "SURG-004",
+      "name": "Air Mattress",
+      "specification": "1.Standard length of mattress made of high quality puncture resistant washable material with sufficient non-channel segment to ensure proper application to the bed, 2. Have multiple channels for inflation and delation of air columns, 3. Equipped with high quality pneumatic pump to drive air across the channel in operator variable fashion, 4. The pneumatic motor is of high quality and able to sustain prolonged operation of many days, 5-The frequency, the pressure generated and number of tracks inflated and deflated can be varied, 6-Conforms to electricity safety gegulations applicable for medical grade equipments, 7-ISO 9001 certification/CE certification.",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 5,
+      "catalogue_ref": "SURG-005",
+      "name": "Airway Nasal : 6",
+      "specification": "Implant tested material , Non-pyrogenic,Non-toxic PVC/ Silicon, bevel tip.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 6,
+      "catalogue_ref": "SURG-006",
+      "name": "Airway Nasal : 7",
+      "specification": "Implant tested material , Non-pyrogenic, Non-toxic PVC/ Silicon, bevel tip.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 7,
+      "catalogue_ref": "SURG-007",
+      "name": "Airway Nasal : 8",
+      "specification": "Implant tested material , Non-pyrogenic, Non-toxic PVC/ Silicon, bevel tip.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 8,
+      "catalogue_ref": "SURG-008",
+      "name": "Airway Oral : 0",
+      "specification": "With bite block, Color coded, Made up of non-toxic medical graded material",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 9,
+      "catalogue_ref": "SURG-009",
+      "name": "Airway Oral : 1",
+      "specification": "With bite block, Color coded, Made up of non-toxic medical graded material.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 10,
+      "catalogue_ref": "SURG-010",
+      "name": "Airway Oral : 2",
+      "specification": "With bite block, Color coded, Made up of non-toxic medical graded material.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 11,
+      "catalogue_ref": "SURG-011",
+      "name": "Airway Oral : 3",
+      "specification": "With bite block, Color coded, Made up of non-toxic medical graded material",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 12,
+      "catalogue_ref": "SURG-012",
+      "name": "Airway Oral : 4",
+      "specification": "With bite block, Color coded, Made up of non-toxic medical graded material.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 13,
+      "catalogue_ref": "SURG-013",
+      "name": "Anatomical Face Mask for Anaesthesia No.0",
+      "specification": "Silicon, transparent with adjustable cushion, with hook rng and strap, flexible 22 F connection.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 14,
+      "catalogue_ref": "SURG-014",
+      "name": "Anatomical Face Mask for Anaesthesia No.1",
+      "specification": "Silicon, transparent with adjustable cushion, with hook rng and strap, flexible 22 F connection.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 15,
+      "catalogue_ref": "SURG-015",
+      "name": "Anatomical Face Mask for Anaesthesia No.2",
+      "specification": "Silicon, transparent with adjustable cushion, with hook rng and strap, flexible 22 F connection.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 16,
+      "catalogue_ref": "SURG-016",
+      "name": "Anatomical Face Mask for Anaesthesia No.4",
+      "specification": "Silicon, transparent with adjustable cushion, with hook rng and strap, flexible 22 F connection.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 17,
+      "catalogue_ref": "SURG-017",
+      "name": "Anti Lice Shampoo",
+      "specification": "Each 10 ml contains: Camphor-10 mg, Sita phal beej extract-1 mg, Coconut oil-0.2 mg, Neem extract-0.1 mg; Bottle of 50 ml.",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 18,
+      "catalogue_ref": "SURG-018",
+      "name": "Arterial Cannula",
+      "specification": "Size 20 G",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 19,
+      "catalogue_ref": "SURG-019",
+      "name": "Bain's Anaesthesia circuit (Disposable)- length 2 mtrs",
+      "specification": "Adult, Coaxial Mapleson D breathing circuit, with latex free reservoir bag of at least 2 ltrs capacity and APL valve.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 20,
+      "catalogue_ref": "SURG-020",
+      "name": "Bandage Cotton Rolled ISI Marked",
+      "specification": "Size 10 cm x 4 mtr, (packet of 12)",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 21,
+      "catalogue_ref": "SURG-021",
+      "name": "Bandage Cotton Rolled ISI Marked",
+      "specification": "15 cm x 4 mtr (Packet of 12)",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 22,
+      "catalogue_ref": "SURG-022",
+      "name": "Biological Indicators for ETO",
+      "specification": "1-Spore strip (Bacillus Atrophaeus), self contained vial. 2- Made up of large number of resistant bacterial spores for ethylene oxide. 10-Box containing 100 indicators.",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 23,
+      "catalogue_ref": "SURG-023",
+      "name": "Blood Transfusion Set",
+      "specification": "Cylinder drip chamber without vent, moulded rubber with filter flash ball, efficient roller controller for accurate infusion rate, pyrogen free, non-toxic medical grade material.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 24,
+      "catalogue_ref": "SURG-024",
+      "name": "Blood sampling kit in Combination of Dome set compatable with existing drager monitor",
+      "specification": "Device for in line closed reservoir blood sampling along with dome combination kit for infection free blood sampling and incvasive pressure monitoring with 60\" patients tubing and two sample sites located 13\" and 55\" from the patient.",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 25,
+      "catalogue_ref": "SURG-025",
+      "name": "Bone Marrow Aspiration Needle (Stainless Steel)",
+      "specification": "Size 14 no.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 26,
+      "catalogue_ref": "SURG-026",
+      "name": "Bone Marrow Aspiration Needle (Stainless Steel)",
+      "specification": "Size 16 no.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 27,
+      "catalogue_ref": "SURG-027",
+      "name": "Bone Marrow Aspiration Needle (Stainless Steel)",
+      "specification": "Size 18 no.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 28,
+      "catalogue_ref": "SURG-028",
+      "name": "Bone Wax",
+      "specification": "Sterilized, 2 gm pack",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 29,
+      "catalogue_ref": "SURG-029",
+      "name": "Catheter Foleys for prolonged urinary drainage (silicon coated)",
+      "specification": "Size FG-8",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 30,
+      "catalogue_ref": "SURG-030",
+      "name": "Catheter Foleys for prolonged urinary drainage (silicon coated)",
+      "specification": "Size FG-10",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 31,
+      "catalogue_ref": "SURG-031",
+      "name": "Catheter Foleys for prolonged urinary drainage (silicon coated)",
+      "specification": "Size FG-12",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 32,
+      "catalogue_ref": "SURG-032",
+      "name": "Catheter Foleys for prolonged urinary drainage (silicon coated)",
+      "specification": "Size FG-16",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 33,
+      "catalogue_ref": "SURG-033",
+      "name": "Catheter Foleys for prolonged urinary drainage (silicon coated)",
+      "specification": "Size FG-18",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 34,
+      "catalogue_ref": "SURG-034",
+      "name": "Catheter Mount (Adult)",
+      "specification": "Light weight, double swivel rotating 30O on both axis, minimal compliance, minimal dead space, expandable tubing.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 35,
+      "catalogue_ref": "SURG-035",
+      "name": "Chromic Catgut Suture",
+      "specification": "1-0-1/2 Circle 30 mm (Box of 12)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 36,
+      "catalogue_ref": "SURG-036",
+      "name": "Closed Suction Catheter unit",
+      "specification": "Atraumatic, flexible, round up, part of the breathing system, should have rotating patient access, with marking, with MDI port and bronchoscopy port, with different sizes-8, 12, 14, 16 fr.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 37,
+      "catalogue_ref": "SURG-037",
+      "name": "Condom Catheter",
+      "specification": "Adult, large-30mm, sterile, CE marked, latex, suitable for direct connection to urine bag.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 38,
+      "catalogue_ref": "SURG-038",
+      "name": "Condom Catheter",
+      "specification": "Medium -25 mm, sterile, CE marked, latex, suitable for direct connection to urine bag.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 39,
+      "catalogue_ref": "SURG-039",
+      "name": "Condom Catheter",
+      "specification": "Small-20 mm, sterile, CE marked, latex, suitable for direct connection to urine bag.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 40,
+      "catalogue_ref": "SURG-040",
+      "name": "Cotton Wool Absorbent",
+      "specification": "Roll of 500 gm",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 41,
+      "catalogue_ref": "SURG-041",
+      "name": "Crepe Bandage (Streched length)",
+      "specification": "Width 15 cm. stretched length 4 mtrs.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 42,
+      "catalogue_ref": "SURG-042",
+      "name": "CT Dry Medical Film",
+      "specification": "",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 43,
+      "catalogue_ref": "SURG-043",
+      "name": "Curved Round Body Needle",
+      "specification": "Size 2-0",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 44,
+      "catalogue_ref": "SURG-044",
+      "name": "Cutting-Curved Needle with Suture(Silk)",
+      "specification": "Size 1-0",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 45,
+      "catalogue_ref": "SURG-045",
+      "name": "Cutting-Curved Needle with Suture(Silk)",
+      "specification": "Size 2-0",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 46,
+      "catalogue_ref": "SURG-046",
+      "name": "CVP line -Double lumen with Y canula",
+      "specification": "Double lumen Central Venous Catheter (Seldinger Technique), having ECG lead and kink proof guide wire. Lumen in 16/18/20 G. Length 20 cm, with Y canula.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 47,
+      "catalogue_ref": "SURG-047",
+      "name": "CVP line -Triple lumen with Y canula",
+      "specification": "Triple lumen Central Venous Catheter (Seldinger Technique), having ECG lead and kink proof guide wire. Lumen in 16/18/20 G. Length 20 cm, with Y canula.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 48,
+      "catalogue_ref": "SURG-048",
+      "name": "Designer Bucket with holes",
+      "specification": "Outer bucket of 10 L capacity,should have lid, inner bucket with holes should have capacity of 8L.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 49,
+      "catalogue_ref": "SURG-049",
+      "name": "Diaper",
+      "specification": "Adult; Non-woven surface, double tapes, wetness indicator & leak guards, ISO marked.",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 50,
+      "catalogue_ref": "SURG-050",
+      "name": "Diaper",
+      "specification": "Paediatric; Non-woven surface, double tapes, wetness indicator & leak guards, ISO Marked.",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 51,
+      "catalogue_ref": "SURG-051",
+      "name": "Disposable Apron",
+      "specification": "Non-woven 4 layered Sterile, lightweight, breathable and low linting Surgical Disposable Gown with Outer and Inner layer made of strong and spun bond repellent fabric, and two middle layers offering fluid control and bacterial barrier. Medium, Large, XL.",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 52,
+      "catalogue_ref": "SURG-052",
+      "name": "Disposable food handler gloves",
+      "specification": "Good quality transparent, easy to wear (packet of 100 nos. Gloves)",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 53,
+      "catalogue_ref": "SURG-053",
+      "name": "Disposable Ventilatore Circute with water traps",
+      "specification": "Adult",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 54,
+      "catalogue_ref": "SURG-054",
+      "name": "Disposable Ventilatore Circute with water traps",
+      "specification": "Paediatric",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 55,
+      "catalogue_ref": "SURG-055",
+      "name": "ECG Electrodes (Adult)",
+      "specification": "Wet Gel base, Pad should be non-drying, Back adhesive-foam, aggressive, Radiolucent Type, Minimum artifact.",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 56,
+      "catalogue_ref": "SURG-056",
+      "name": "ECG Jelly",
+      "specification": "250 ml Bottle",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 57,
+      "catalogue_ref": "SURG-057",
+      "name": "ECG Paper Rolls",
+      "specification": "50 mm x 30 mtrs",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 58,
+      "catalogue_ref": "SURG-058",
+      "name": "ECG Paper Rolls",
+      "specification": "80 mm x 30 mtrs",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 59,
+      "catalogue_ref": "SURG-059",
+      "name": "Endotracheal Tube: 2 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 60,
+      "catalogue_ref": "SURG-060",
+      "name": "Endotracheal Tube: 2.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 61,
+      "catalogue_ref": "SURG-061",
+      "name": "Endotracheal Tube: 3 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 62,
+      "catalogue_ref": "SURG-062",
+      "name": "Endotracheal Tube: 3.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 63,
+      "catalogue_ref": "SURG-063",
+      "name": "Endotracheal Tube: 4 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 64,
+      "catalogue_ref": "SURG-064",
+      "name": "Endotracheal Tube: 4.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 65,
+      "catalogue_ref": "SURG-065",
+      "name": "Endotracheal Tube: 5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, without cuff.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 66,
+      "catalogue_ref": "SURG-066",
+      "name": "Endotracheal Tube: 5.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 67,
+      "catalogue_ref": "SURG-067",
+      "name": "Endotracheal Tube: 6 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 68,
+      "catalogue_ref": "SURG-068",
+      "name": "Endotracheal Tube: 6.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 69,
+      "catalogue_ref": "SURG-069",
+      "name": "Endotracheal Tube: 7 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 70,
+      "catalogue_ref": "SURG-070",
+      "name": "Endotracheal Tube: 7.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 71,
+      "catalogue_ref": "SURG-071",
+      "name": "Endotracheal Tube: 8 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 72,
+      "catalogue_ref": "SURG-072",
+      "name": "Endotracheal Tube: 8.5 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 73,
+      "catalogue_ref": "SURG-073",
+      "name": "Endotracheal Tube: 9 mm ID",
+      "specification": "Siliconized PVC, non-toxic to tissues implanation tested, with 15 mm connector confirming to ISO 5356 and 7228, 1 cm marking on both side of tube, Bevel with Murphy eye, Radio- opaque line, with soft seal cuff (wilth sensiltive pilot ballon with one way valve).",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 74,
+      "catalogue_ref": "SURG-074",
+      "name": "Gauze Absorbent",
+      "specification": "60 cm x 20 m, (ISI Mark) As per drugs & cosmetics rule 1945- 124-c Schedule F-11 (certificate for same should be provided).",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 75,
+      "catalogue_ref": "SURG-075",
+      "name": "Gluteraldehyde 2%",
+      "specification": "pack of 5 litre",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 76,
+      "catalogue_ref": "SURG-076",
+      "name": "Gum Elastic Bougies",
+      "specification": "Reusable, with markings for intubation depth sizes-700 mm",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 77,
+      "catalogue_ref": "SURG-077",
+      "name": "Hand Rub",
+      "specification": "70%-80% Ethanol Based. Ethyl alcohol/propyl alcohol with chlorhexidine gluconate 20% LP1 1% V/V or Benzalkonium chloride solution 50% or ethyl hexadyl diamethyl ammonium ethyl sulphate 0.2% w/w or methyl parahydroxybenzonate 0.10% w/w or propyl parahydoxybenzonate 0.05% w/w. Properties and norms: Bactericidal NEEN 1040 standard fungicidal NEEN 1275 active on HIV (AIDS), HBV (Hepatitis B) Herpes viruses. 500 ml pack.",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 78,
+      "catalogue_ref": "SURG-078",
+      "name": "Heavy Duty Gloves (Acid alkaline proof)",
+      "specification": "Should be good quality rubber; acid alkaline proof autoclave, reusable, free size orange colour.",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 79,
+      "catalogue_ref": "SURG-079",
+      "name": "High Pressure Tubing",
+      "specification": "200 cm, Made up of non-toxic medical graded PVC, able to withstand a pressure of 580 psi atleast, fittd with male/male and male/female luer locks, minimal dead space.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 80,
+      "catalogue_ref": "SURG-080",
+      "name": "High Pressure Tubing",
+      "specification": "150 cm, Made up of non-toxic medical graded PVC, able to withstand a pressure of 580 psi atleast, fittd with male/male and male/female luer locks, minimal dead space.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 81,
+      "catalogue_ref": "SURG-081",
+      "name": "HME Filter",
+      "specification": "With pleated hydrophobic elements, transparent 15/22mm connector ISO 5356 standards, bacterial filtration upto 99.99999%, viral filtration upto 99.9999%, CO2 monitoring port, dead space less than 50 ml and weight of unit <20 gm, ISO/CE marked.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 82,
+      "catalogue_ref": "SURG-082",
+      "name": "Holder for Evacuated blood collection tube",
+      "specification": "",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 83,
+      "catalogue_ref": "SURG-083",
+      "name": "Hospital Rubber Sheeting",
+      "specification": "Size 1000 mm x 1 mtrs",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 84,
+      "catalogue_ref": "SURG-084",
+      "name": "Hot Water Bottle",
+      "specification": "Rubber, Standard Size, ISI Marked",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 85,
+      "catalogue_ref": "SURG-085",
+      "name": "Hypo Allergic Surgical Adhesive Paper Tape- 1inch x 9 mtr",
+      "specification": "Hydro-entangled polyester fiber, non woven, porous perforated thus breathable, water resistant, stretchable soft cloth backing, coated with Pressure Sensitive hypo-allergic, Acrylate adhesive.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 86,
+      "catalogue_ref": "SURG-086",
+      "name": "Hypo Allergic Surgical Adhesive Paper Tape- 2 inch x 9 mtr",
+      "specification": "Hydro-entangled polyester fiber, non woven, porous perforated thus breathable, water resistant, stretchable soft cloth backing, coated with Pressure Sensitive hypo-allergic, Acrylate adhesive.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 87,
+      "catalogue_ref": "SURG-087",
+      "name": "Hypo Allergic Surgical Adhesive Paper Tape- 4 inch x 9 mtr",
+      "specification": "Hydro-entangled polyester fiber, non woven, porous perforated thus breathable, water resistant, stretchable soft cloth backing, coated with Pressure Sensitive hypo-allergic, Acrylate adhesive.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 88,
+      "catalogue_ref": "SURG-088",
+      "name": "Hypodermic Needle-18 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 89,
+      "catalogue_ref": "SURG-089",
+      "name": "Hypodermic Needle-20 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 90,
+      "catalogue_ref": "SURG-090",
+      "name": "Hypodermic Needle-21 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 91,
+      "catalogue_ref": "SURG-091",
+      "name": "Hypodermic Needle-22 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 92,
+      "catalogue_ref": "SURG-092",
+      "name": "Hypodermic Needle-23 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 93,
+      "catalogue_ref": "SURG-093",
+      "name": "Hypodermic Needle-24 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 94,
+      "catalogue_ref": "SURG-094",
+      "name": "Hypodermic Needle-26 G",
+      "specification": "Silicon coated needle with non-toxic, non-pyrogenic polypropylene hub, fine & smooth cutting edges of bevel end.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 95,
+      "catalogue_ref": "SURG-095",
+      "name": "Hypodermic Syringe :1 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 1 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 96,
+      "catalogue_ref": "SURG-096",
+      "name": "Hypodermic Syringe :10 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 1 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 97,
+      "catalogue_ref": "SURG-097",
+      "name": "Hypodermic Syringe :2 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 1 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 98,
+      "catalogue_ref": "SURG-098",
+      "name": "Hypodermic Syringe :20 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 2 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 99,
+      "catalogue_ref": "SURG-099",
+      "name": "Hypodermic Syringe :5 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 1 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 100,
+      "catalogue_ref": "SURG-100",
+      "name": "Hypodermic Syringes :50 ml",
+      "specification": "Sterile, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 10 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 101,
+      "catalogue_ref": "SURG-101",
+      "name": "Hypodermic Syringes :50 ml",
+      "specification": "Sterile with leuer lock, Latex free, PVC free, made up of virgiln polypropylene barrel and polyethylene breakable plunger plastic, 10 ml graduations.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 102,
+      "catalogue_ref": "SURG-102",
+      "name": "Infants Feeding Tube FG-10",
+      "specification": "non-toxic, non-irritant medical graded PVC/ Silicon, color coded.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 103,
+      "catalogue_ref": "SURG-103",
+      "name": "Infants Feeding Tube FG-5",
+      "specification": "non-toxic, non-irritant medical graded PVC/ Silicon, color coded.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 104,
+      "catalogue_ref": "SURG-104",
+      "name": "Infants Feeding Tube FG-6",
+      "specification": "non-toxic, non irritant medical graded PVC/ Silicon, color coded.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 105,
+      "catalogue_ref": "SURG-105",
+      "name": "Infants Feeding Tube FG-8",
+      "specification": "non-toxic, non-irritant medical graded PVC/ Silicon, color coded.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 106,
+      "catalogue_ref": "SURG-106",
+      "name": "Intravenous Canula Size G-16 with injection port",
+      "specification": "Non-pyrogenic PTFE catheters with thin wall technology, back cut needle, with side port, radio opaque, packed in Tyvek paper.Colour coded.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 107,
+      "catalogue_ref": "SURG-107",
+      "name": "Intravenous Canula Size G-20 with injection port",
+      "specification": "Non-pyrogenic PTFE catheters with thin wall technology, back cut needle, with side port, radio opaque, packed in Tyvek paper.Colour coded.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 108,
+      "catalogue_ref": "SURG-108",
+      "name": "Intravenous Canula Size G-22 with injection port",
+      "specification": "Non-pyrogenic PTFE catheters with thin wall technology, back cut needle, with side port, radio opaque, packed in Tyvek paper.Colour coded.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 109,
+      "catalogue_ref": "SURG-109",
+      "name": "Intravenous Canula Size G-24 with injection port",
+      "specification": "Non-pyrogenic PTFE catheters with thin wall technology, back cut needle, with side port, radio opaque, packed in Tyvek paper.Colour coded.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 110,
+      "catalogue_ref": "SURG-110",
+      "name": "Intravenous Canula Size G-26 with injection port",
+      "specification": "Non-pyrogenic PTFE catheters with thin wall technology, back cut needle, with side port, radio opaque, packed in Tyvek paper.Colour coded.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 111,
+      "catalogue_ref": "SURG-111",
+      "name": "Intravenous Set - Single Use",
+      "specification": "Pyrogen free, non-toxic medical grade material, flexible drip chamber, disc filter in drip chamber, strong roller clamp with a provision to hold the tube for changing the fluid container without disturbing the flow rate, extra strong spike with/without airvent bacteria barrier at air inlet.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 112,
+      "catalogue_ref": "SURG-112",
+      "name": "L.P. Needle Disposable--16",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 113,
+      "catalogue_ref": "SURG-113",
+      "name": "L.P. Needle Disposable--18",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 114,
+      "catalogue_ref": "SURG-114",
+      "name": "L.P. Needle Disposable--20",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 115,
+      "catalogue_ref": "SURG-115",
+      "name": "L.P. Needle Disposable--22",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 116,
+      "catalogue_ref": "SURG-116",
+      "name": "L.P. Needle Disposable--23",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 117,
+      "catalogue_ref": "SURG-117",
+      "name": "L.P. Needle Disposable--24",
+      "specification": "Type-Pencil point tip needle (Eldor needle), Introducer needle must be present along with it, Hub of needle--transparent.",
+      "subcategory": "Needles & Syringes"
+    },
+    {
+      "source_no": 118,
+      "catalogue_ref": "SURG-118",
+      "name": "Liquid Soap",
+      "specification": "Sodium Lauryl Sulfate-35%, Cocamidopropyl Betaine-10%, Aqua-Q.S.; Preservatives, Perfume, PH Balanced, Herbal Aromas; 500 ml bottle",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 119,
+      "catalogue_ref": "SURG-119",
+      "name": "Microvolume Set (Paed. Drip Set)",
+      "specification": "Pyrogen free, non-toxic medical grade material, large calibrated burette chamber of capacity of 110 ml at least, bacteria proof venting, injection port for supplementary medication, automatic shut off valve, micro dropper with drop size of 20 drop size per ml and flexible drip chamber, roller flow controller, extra strong spike with/without airvent bacteria barrier at air inlet.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 120,
+      "catalogue_ref": "SURG-120",
+      "name": "Monofilament Polyamide",
+      "specification": "2--0 cutting, 45 mm 3/8 curved reverse cutting 70 cm (box of 12 foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 121,
+      "catalogue_ref": "SURG-121",
+      "name": "Monofilament Polyamide",
+      "specification": "3--0 cutting, 45 mm 3/8 circle curved 70 cm (box of 12 foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 122,
+      "catalogue_ref": "SURG-122",
+      "name": "Naso Gastric Tube FG-10",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 123,
+      "catalogue_ref": "SURG-123",
+      "name": "Naso Gastric Tube FG-12",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 124,
+      "catalogue_ref": "SURG-124",
+      "name": "Naso Gastric Tube FG-14",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 125,
+      "catalogue_ref": "SURG-125",
+      "name": "Naso Gastric Tube FG-16",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 126,
+      "catalogue_ref": "SURG-126",
+      "name": "Naso Gastric Tube FG-18",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 127,
+      "catalogue_ref": "SURG-127",
+      "name": "Naso Gastric Tube FG-6",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 128,
+      "catalogue_ref": "SURG-128",
+      "name": "Naso Gastric Tube FG-8",
+      "specification": "Non irritant non pyrogenic PVC/Material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 129,
+      "catalogue_ref": "SURG-129",
+      "name": "Needle for Evacuated blood collection tube",
+      "specification": "Size 22 G X 1.5 inch",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 130,
+      "catalogue_ref": "SURG-130",
+      "name": "Needle for Evacuated blood collection tube",
+      "specification": "Size 22 G X 1 inch",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 131,
+      "catalogue_ref": "SURG-131",
+      "name": "Non-absorbable Silk Sutures",
+      "specification": "USP size 2.0 (Box of 12)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 132,
+      "catalogue_ref": "SURG-132",
+      "name": "Non-Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided),8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test. Size 6.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 133,
+      "catalogue_ref": "SURG-133",
+      "name": "Non-Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided),8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test. Size 6.5\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 134,
+      "catalogue_ref": "SURG-134",
+      "name": "Non-Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided),8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test. Size 7.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 135,
+      "catalogue_ref": "SURG-135",
+      "name": "Non-Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided),8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test. Size 7.5\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 136,
+      "catalogue_ref": "SURG-136",
+      "name": "Non-Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided),8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test. Size 8.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 138,
+      "catalogue_ref": "SURG-138",
+      "name": "Oxygen Mask (Paediatric)",
+      "specification": "latex free soft transparent mask with soft elastic strap, kink resistant tubing, unobstructive oxygen flow, adjustable nose clip.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 139,
+      "catalogue_ref": "SURG-139",
+      "name": "Oxygen Mask Plain (Adult)",
+      "specification": "latex free soft transparent mask with soft elastic strap, kink resistant tubing, unobstructive oxygen flow, adjustable nose clip.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 140,
+      "catalogue_ref": "SURG-140",
+      "name": "Oxygen Mask with Nebulizer (Disposable)- Adult",
+      "specification": "Single use presterilised nebulizer chamber, create consistant particles of optimal therapeutic use, easy seal, quarter locking cap, anti spill to prevent leakage, fits with oxygen mask, patient end should be angled so that patient can be nebulised in sitting as well lying position.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 141,
+      "catalogue_ref": "SURG-141",
+      "name": "Oxygen Mask with Nebulizer (Disposable)- Paediatric",
+      "specification": "Single use presterilised nebulizer chamber, create consistant particles of optimal therapeutic use, easy seal, quarter locking cap, anti spill to prevent leakage, fits with oxygen mask, patient end should be angled so that patient can be nebulised in sitting as well as lying position.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 142,
+      "catalogue_ref": "SURG-142",
+      "name": "Percutaneous Tracheostomy Set",
+      "specification": "Size-7.0 No., Scalpel, Widebore Canula, 10ml syringe, Cuffed adjustable fiange Tracheostomy tube, inner cannula with hole, T.T introducer, graduated dilator, curved forceps for dissection, guide wire & introducer per set",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 143,
+      "catalogue_ref": "SURG-143",
+      "name": "Percutaneous Tracheostomy Set",
+      "specification": "Size-7.5 No., Scalpel, Widebore Canula, 10ml syringe, Cuffed adjustable fiange Tracheostomy tube, inner cannula with hole, T.T introducer, graduated dilator, curved forceps for dissection, guide wire & introducer per set",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 144,
+      "catalogue_ref": "SURG-144",
+      "name": "Percutaneous Tracheostomy Set",
+      "specification": "Size-8.0 No., Scalpel, Widebore Canula, 10ml syringe, Cuffed adjustable fiange Tracheostomy tube, inner cannula with hole, T.T introducer, graduated dilator, curved forceps for dissection, guide wire & introducer per set",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 145,
+      "catalogue_ref": "SURG-145",
+      "name": "Percutaneous Tracheostomy Set",
+      "specification": "Size-8.5 No., Scalpel, Widebore Canula, 10ml syringe, Cuffed adjustable fiange Tracheostomy tube, inner cannula with hole, T.T introducer, graduated dilator, curved forceps for dissection, guide wire & introducer per set",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 146,
+      "catalogue_ref": "SURG-146",
+      "name": "Percutaneous Tracheostomy Set",
+      "specification": "Size-9.0 No., Scalpel, Widebore Canula, 10ml syringe, Cuffed adjustable fiange Tracheostomy tube, inner cannula with hole, T.T introducer, graduated dilator, curved forceps for dissection, guide wire & introducer per set",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 147,
+      "catalogue_ref": "SURG-147",
+      "name": "Polygalactin Braided Coated",
+      "specification": "1 curved round body 40 mm 1/2 circle 90 cm (box of 12 Foil )",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 148,
+      "catalogue_ref": "SURG-148",
+      "name": "Polygalactin Braided Coated",
+      "specification": "1-0 curved round body 30 mm 1/2 circle (box of 12 Foil )",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 149,
+      "catalogue_ref": "SURG-149",
+      "name": "Polygalactin Braided Coated",
+      "specification": "2-0 curved round body 30 mm 1/2 circle (box of 12 Foil )",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 150,
+      "catalogue_ref": "SURG-150",
+      "name": "Polygalactin Braided Coated",
+      "specification": "3-0 curved round bpdy 20 mm 1/2 circle (box of 12 Foil )",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 151,
+      "catalogue_ref": "SURG-151",
+      "name": "Polygalactin Braided Coated",
+      "specification": "4-0 curved round body 20 mm 1/2 circle (box of 12 Foil )",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 152,
+      "catalogue_ref": "SURG-152",
+      "name": "Puncture Proof Container",
+      "specification": "Translucent, leakproof, punture resistant, polypropylene container with secure locking seals, not re-openable with Biohazard symbol, 5 litre capacity, plastic",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 153,
+      "catalogue_ref": "SURG-153",
+      "name": "Respirastory Exersizer",
+      "specification": "Pyrogen free, montoxic, transparent material, 3 chamber of 600, 900, 1200 mls inhaling volume, three color coded balls, light weight, compact, connecting tube with mouth piece.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 154,
+      "catalogue_ref": "SURG-154",
+      "name": "Reverse Cutting Needle with Suture (Silk)",
+      "specification": "Size 1-0 (box of 12 Foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 155,
+      "catalogue_ref": "SURG-155",
+      "name": "Reverse Cutting Needle with Suture (Silk)",
+      "specification": "Size 2-0 (box of 12 Foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 156,
+      "catalogue_ref": "SURG-156",
+      "name": "Reverse Cutting Needle with Suture (Silk)",
+      "specification": "Size 3-0 (box of 12 Foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 157,
+      "catalogue_ref": "SURG-157",
+      "name": "Reverse Cutting Needle with Suture (Silk)",
+      "specification": "Size 4-0 (box of 12 Foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 158,
+      "catalogue_ref": "SURG-158",
+      "name": "Rubber Washing Gloves",
+      "specification": "7.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 159,
+      "catalogue_ref": "SURG-159",
+      "name": "SMS wrape paper",
+      "specification": "Sizes 75x75,100x100,120x120",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 160,
+      "catalogue_ref": "SURG-160",
+      "name": "Sanitary pads",
+      "specification": "Self Sticking (Packet of 20 Pads.)",
+      "subcategory": "Patient Care & Hygiene"
+    },
+    {
+      "source_no": 161,
+      "catalogue_ref": "SURG-161",
+      "name": "Shoe Cover",
+      "specification": "Disposable plastic",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 162,
+      "catalogue_ref": "SURG-162",
+      "name": "Silk Thread",
+      "specification": "3-0, to be used for making cottonide (box of 12 foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 163,
+      "catalogue_ref": "SURG-163",
+      "name": "Silk Thread",
+      "specification": "No.1, to be used for shunt introducer (box of 12 foil)",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 164,
+      "catalogue_ref": "SURG-164",
+      "name": "Single lumen Central Venous Catheter with introducer cannula, length 45 cm",
+      "specification": "Single lumen Central Venous Catheter with introducer cannula, length 45 cm, 16G, 18G, 20G.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 165,
+      "catalogue_ref": "SURG-165",
+      "name": "Single lumen Central Venous Catheter with introducer cannula, length 70 cm",
+      "specification": "Single lumen Central Venous Catheter with introducer cannula, length 70 cm, 16G, 18G, 20G.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 166,
+      "catalogue_ref": "SURG-166",
+      "name": "Skin Suture",
+      "specification": "Black Braided Silk Suture 1-0 silk reel",
+      "subcategory": "Sutures & Wound Closure"
+    },
+    {
+      "source_no": 167,
+      "catalogue_ref": "SURG-167",
+      "name": "Sodalime",
+      "specification": "White, 5 litre Plastic Bottle Canister",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 168,
+      "catalogue_ref": "SURG-168",
+      "name": "Sodium Hypochlorite 10%",
+      "specification": "Pack of 5 litre",
+      "subcategory": "Infection Control & Sterilisation"
+    },
+    {
+      "source_no": 169,
+      "catalogue_ref": "SURG-169",
+      "name": "Spinal Anaesthesia Drape Sheet",
+      "specification": "Sterile",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 170,
+      "catalogue_ref": "SURG-170",
+      "name": "Stealate",
+      "specification": "Large Size, Malleable, metal with PVC sheath, sterile, length- 225-365mm.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 171,
+      "catalogue_ref": "SURG-171",
+      "name": "Stealate",
+      "specification": "Medium Size, Malleable, metal with PVC sheath, sterile, length-225-365mm.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 172,
+      "catalogue_ref": "SURG-172",
+      "name": "Stealate",
+      "specification": "Small Size, Malleable, metal with PVC sheath, sterile, length- 225-365mm.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 173,
+      "catalogue_ref": "SURG-173",
+      "name": "Sterile Evacuated Blood collection tube (plastic)",
+      "specification": "With powdered sodium fluoride + Na2EDTA for glucose estimations from plasma tube size 13mm x 75mm with 2 ml draw volume.",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 174,
+      "catalogue_ref": "SURG-174",
+      "name": "Sterile Evacuated Blood collection Tube (plastic)",
+      "specification": "With clot activator for serum chemistry determination tube size 13mm x 75mm with 4ml draw volume",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 175,
+      "catalogue_ref": "SURG-175",
+      "name": "Sterile Evacuated Blood collection tube (plastic)",
+      "specification": "With acrylic gel & clot activator for serum chemistry determination tube size 13mm x 100 mm with 5 ml draw volume",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 176,
+      "catalogue_ref": "SURG-176",
+      "name": "Sterile Evacuated Blood collection tube (plastic)",
+      "specification": "With K2 EDTA (3.6 mg) spray dried for hematology estimation tube size 13 mm x 75 mm with 2 ml draw volume",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 177,
+      "catalogue_ref": "SURG-177",
+      "name": "Sterile Evacuated Blood collection tube (Plastic)",
+      "specification": "With 3.2% buffered sodium citrate for coagulation study tube size 13mm x 75 mm with 2.7 ml draw volume.",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 178,
+      "catalogue_ref": "SURG-178",
+      "name": "Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided), 8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test, 14-Sterilized with gamma irradiation/EO Gas. Size 6.5\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 179,
+      "catalogue_ref": "SURG-179",
+      "name": "Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided), 8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test, 14-Sterilized with gamma irradiation/EO Gas. Size 7.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 180,
+      "catalogue_ref": "SURG-180",
+      "name": "Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided), 8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test, 14-Sterilized with gamma irradiation/EO Gas. Size 7.5\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 181,
+      "catalogue_ref": "SURG-181",
+      "name": "Sterile Surgical Rubber Gloves",
+      "specification": "1-Disposable, paired, pre-powdered gloves, 2-Made up of high strength natural rubber latex, 3-Should be CE/ISO/TUV/FDA and should meet international norms,, 4-should conform ASTM D3577 and EN455 specification, 5-Anatomic shape for easy fit and less fatigue, 6-Think and beaded cuff to reinforce cuff area, 7-Tensile strength should met with BIS standards (certificate should be provided), 8-Textured surface for better instrument grip,9-Pre-powdered with USP Bioabsorable corn starch, 10-Minimum length of gloves should be>280 mm, 11- Thickness at palm surface must be at least .15 mm,12-Latex protein content must be <100 µg/dm² to reduce the allergy (sample test report should be provided), 13-Must provide the test reports for inspection of gloves regarding pin hole test, viral penetration test, 14-Sterilized with gamma irradiation/EO Gas. Size 8.0\"",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 182,
+      "catalogue_ref": "SURG-182",
+      "name": "Sticking Plaster (crepe type)",
+      "specification": "Size 10 cm x 5 mtr, Woven Fabric, acetate taffeta non elastic tape with strong tensile strength, bi directional tear-ability and high adhesive strength for securing of tubings.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 183,
+      "catalogue_ref": "SURG-183",
+      "name": "Suction Catheter Plain FG-10",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 184,
+      "catalogue_ref": "SURG-184",
+      "name": "Suction Catheter Plain FG-12",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 185,
+      "catalogue_ref": "SURG-185",
+      "name": "Suction Catheter Plain FG-14",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 186,
+      "catalogue_ref": "SURG-186",
+      "name": "Suction Catheter Plain FG-16",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 187,
+      "catalogue_ref": "SURG-187",
+      "name": "Suction Catheter Plain FG-18",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 188,
+      "catalogue_ref": "SURG-188",
+      "name": "Suction Catheter Plain FG-8",
+      "specification": "Non-toxic, non irritant medical graded PVC/ Silicon, coned distal end with two lateral eyes, X-ray opaque line, color coded.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 189,
+      "catalogue_ref": "SURG-189",
+      "name": "Surgeon's Blade",
+      "specification": "Size 11 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 190,
+      "catalogue_ref": "SURG-190",
+      "name": "Surgeon's Blade",
+      "specification": "Size 12 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 191,
+      "catalogue_ref": "SURG-191",
+      "name": "Surgeon's Blade",
+      "specification": "Size 15 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 192,
+      "catalogue_ref": "SURG-192",
+      "name": "Surgeon's Blade",
+      "specification": "Size 22 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 193,
+      "catalogue_ref": "SURG-193",
+      "name": "Surgeon's Blade",
+      "specification": "Size 23 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 194,
+      "catalogue_ref": "SURG-194",
+      "name": "Surgeon's Blade",
+      "specification": "Size 24 No.",
+      "subcategory": "Surgical Instruments & Theatre"
+    },
+    {
+      "source_no": 195,
+      "catalogue_ref": "SURG-195",
+      "name": "Surgeon's Cap",
+      "specification": "Disposable, Non-woven breathable material, fits all shapes, breathable, offers comfortable seal around, preventing contamination by any loose hair or dead cells and tissues from scalp.",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 196,
+      "catalogue_ref": "SURG-196",
+      "name": "Surgeon's Masks",
+      "specification": "Tie on Mask made of non-woven hypoallergenic 3 Ply construction with filter in-between offering >99% Bacterial Filtration Efficiency.",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 197,
+      "catalogue_ref": "SURG-197",
+      "name": "Surgical Sterile Gown",
+      "specification": "Porus, Blue coloured, sterile single packing for neuro surgical procedure.",
+      "subcategory": "Gloves & PPE"
+    },
+    {
+      "source_no": 198,
+      "catalogue_ref": "SURG-198",
+      "name": "Three Way (Cannula)",
+      "specification": "Pyrogen free non-toxic medical grade material, through hole stop cock, should withstand a pressure of 40 psi, tyvek paper packing.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 199,
+      "catalogue_ref": "SURG-199",
+      "name": "Three Way Connector",
+      "specification": "Pyrogen free non-toxic medical grade material, Through hole stop cock, should withstand a pressure of 40 psi, Tyvek paper packing.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 200,
+      "catalogue_ref": "SURG-200",
+      "name": "Three Way Connector with extension cord",
+      "specification": "Made up of non-toxic non pyrogenic medical grade material, built in 3 way stop cock, male Luer lock at other end.",
+      "subcategory": "IV & Infusion"
+    },
+    {
+      "source_no": 201,
+      "catalogue_ref": "SURG-201",
+      "name": "Tongue depressor (disposable)",
+      "specification": "Wooden",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 202,
+      "catalogue_ref": "SURG-202",
+      "name": "Total Silicone Foley's Catheter for prolonged urinary drainage",
+      "specification": "Size FG-14",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 203,
+      "catalogue_ref": "SURG-203",
+      "name": "Total Silicone Foley's Catheter for prolonged urinary drainage",
+      "specification": "Size FG-16",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 204,
+      "catalogue_ref": "SURG-204",
+      "name": "Total Silicone Foley's Catheter for prolonged urinary drainage",
+      "specification": "Size FG-18",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 205,
+      "catalogue_ref": "SURG-205",
+      "name": "Total Silicone Foley's Catheter for prolonged urinary drainage",
+      "specification": "Size FG-12",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 206,
+      "catalogue_ref": "SURG-206",
+      "name": "Tracheostomy Tube Cuffed: 5.0",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 207,
+      "catalogue_ref": "SURG-207",
+      "name": "Tracheostomy Tube Cuffed: 5.5",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 208,
+      "catalogue_ref": "SURG-208",
+      "name": "Tracheostomy Tube Cuffed: 6.0",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 209,
+      "catalogue_ref": "SURG-209",
+      "name": "Tracheostomy Tube Cuffed: 6.5",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 210,
+      "catalogue_ref": "SURG-210",
+      "name": "Tracheostomy Tube Cuffed: 7.0",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 211,
+      "catalogue_ref": "SURG-211",
+      "name": "Tracheostomy Tube Cuffed: 7.5",
+      "specification": "Presterilized. Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 212,
+      "catalogue_ref": "SURG-212",
+      "name": "Tracheostomy Tube Cuffed: 8.0",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 213,
+      "catalogue_ref": "SURG-213",
+      "name": "Tracheostomy Tube Cuffed: 8.5",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 214,
+      "catalogue_ref": "SURG-214",
+      "name": "Tracheostomy Tube Cuffed: 9",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 215,
+      "catalogue_ref": "SURG-215",
+      "name": "Tracheostomy Tube Cuffed: 9.5",
+      "specification": "Non-plastic, implanation tested, siliconized PVC tubes with radio-opaque line. Soft flanges with holes for fixation tape, cuff-tapered membrane cuff, low pressure cuff, large resting diameter must have sensitive pilot balloon and indicates cuff pressure. Patient end of the tube smooth and rounded with an inner tube not entended more than 1.5 mm beyond patient end. Air flow rate in pressure of 1 cm H2O & 5 cm H2O Presterilized.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 217,
+      "catalogue_ref": "SURG-217",
+      "name": "Transparent Dressing",
+      "specification": "Presterilized. Size-3\"x4\" for fixation of arterial cannula and central line.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 218,
+      "catalogue_ref": "SURG-218",
+      "name": "Transparent Dressing",
+      "specification": "Size-4\"x2.5\" for fixation of arterial cannula and central line.",
+      "subcategory": "Wound Care & Dressings"
+    },
+    {
+      "source_no": 219,
+      "catalogue_ref": "SURG-219",
+      "name": "Ultrasound Jelly",
+      "specification": "Medium viscosity, hypoallergenic, bacteriostatic, non- sensitizing, non-irritating, acoustically correct for broad range of frequencies, aqueous formula will not stain clothing or damage transducers; 200 ml bottle",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 220,
+      "catalogue_ref": "SURG-220",
+      "name": "Urinary bag with non-return two valve and drainage outlet",
+      "specification": "With super smooth kink, resistant tube, efficient non return valve, enlarged and tapered connector, moulded handle to keep tube in upright position, capacity at least 2000 ml.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 221,
+      "catalogue_ref": "SURG-221",
+      "name": "Urinary bag with non-return two valve and drainage outlet with measuring chamber",
+      "specification": "Non-irritant non pyrogenic PVC/material, distal end is coned having stainless steel balls sealed into tube, radio opaque line.",
+      "subcategory": "Catheters & Drainage"
+    },
+    {
+      "source_no": 222,
+      "catalogue_ref": "SURG-222",
+      "name": "Venti Masks -Adult",
+      "specification": "Fixed orifice, 7 different color coded connectors from 24-60%, with markings of required O2 flow in LPM along with percentage achieved through it. Adult sizes.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 223,
+      "catalogue_ref": "SURG-223",
+      "name": "Venti Masks -Paediatric",
+      "specification": "Fixed orifice, 7 different color coded connectors from 24-60%, with markings of required O2 flow in LPM along with percentage achieved through it. Paediatric sizes.",
+      "subcategory": "Airway & Anaesthesia"
+    },
+    {
+      "source_no": 224,
+      "catalogue_ref": "SURG-224",
+      "name": "Water proof Labels",
+      "specification": "Size 1\"x1\"",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 225,
+      "catalogue_ref": "SURG-225",
+      "name": "Water proof Labels",
+      "specification": "Size 1\"x3/4\"",
+      "subcategory": "Diagnostics & Monitoring"
+    },
+    {
+      "source_no": 226,
+      "catalogue_ref": "SURG-226",
+      "name": "Water proof Labels",
+      "specification": "Size 2\" x 2\"",
+      "subcategory": "Diagnostics & Monitoring"
+    }
+  ]
+}

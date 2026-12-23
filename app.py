@@ -1,18 +1,20 @@
 from flask import (
     Flask, render_template, request, redirect, url_for,
-    session, flash, g
+    session, flash, g, abort
 )
 from functools import wraps
 import os
 import json
 import logging
 import datetime
+import hashlib
 import uuid
 from logging.handlers import RotatingFileHandler
 from dotenv import load_dotenv
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect, text, or_, and_, func
 from models import db, User, FacilityType, DoctorProfile, Prescription, LabOrder, AuditLog
 from models import Conversation, Message, Appointment, MedicationReminder, PromResponse
+from models import PatientVital
 from models import (
     DoctorWebsite, Medicine,
     PharmacyInventory, PharmacyInvoice, PharmacyExpense,
@@ -21,6 +23,7 @@ from models import (
     QuestionnaireAssociation, CustomAttribute, PatientUploadLog,
     IpdAdmission, ContactInquiry, DoctorReview,
 )
+from urllib.parse import urlencode as _urlencode_app
 import csv as _csv_app
 import io as _io_app
 import re as _re_app
@@ -64,6 +67,34 @@ if not app.debug:
 
 # Extension Initialization
 db.init_app(app)
+
+# SQLite hardening for reliable concurrent / real-time writes:
+# WAL lets readers see freshly committed rows while another request is writing,
+# and busy_timeout prevents transient "database is locked" failures.
+from sqlalchemy import event as _sa_event
+
+def _configure_sqlite_connection(dbapi_connection, connection_record):
+    try:
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute('PRAGMA journal_mode=WAL')
+            cursor.execute('PRAGMA synchronous=NORMAL')
+            cursor.execute('PRAGMA busy_timeout=15000')
+        finally:
+            cursor.close()
+    except Exception:
+        pass
+
+
+with app.app_context():
+    if db.engine.url.get_backend_name() == 'sqlite':
+        _sa_event.listen(db.engine, 'connect', _configure_sqlite_connection)
+
+if not app.debug and not os.environ.get('DATABASE_URL'):
+    app.logger.warning(
+        'DATABASE_URL is not set — using local SQLite database. Configure DATABASE_URL for persistent production storage.'
+    )
+
 migrate = Migrate(app, db)
 csrf = CSRFProtect(app)
 ma = Marshmallow(app)
@@ -100,6 +131,57 @@ def _migrate_user_columns():
             conn.execute(text(
                 'ALTER TABLE user ADD COLUMN onboarding_complete BOOLEAN NOT NULL DEFAULT 1'
             ))
+        if 'phone' not in cols:
+            conn.execute(text('ALTER TABLE user ADD COLUMN phone VARCHAR(30)'))
+
+
+def _migrate_medicine_columns():
+    """Add the consumable specification column to an existing `medicine` table."""
+    insp = inspect(db.engine)
+    if 'medicine' not in insp.get_table_names():
+        return
+    cols = {c['name'] for c in insp.get_columns('medicine')}
+    if 'specification' not in cols:
+        with db.engine.begin() as conn:
+            conn.execute(text('ALTER TABLE medicine ADD COLUMN specification TEXT'))
+
+
+def _migrate_pharmacy_columns():
+    """Add patient linkage columns to an existing `pharmacy_invoice` table."""
+    insp = inspect(db.engine)
+    if 'pharmacy_invoice' not in insp.get_table_names():
+        return
+    cols = {c['name'] for c in insp.get_columns('pharmacy_invoice')}
+    with db.engine.begin() as conn:
+        if 'patient_id' not in cols:
+            conn.execute(text('ALTER TABLE pharmacy_invoice ADD COLUMN patient_id INTEGER'))
+
+
+def _migrate_doctor_website_columns():
+    """Add compliance columns to an existing `doctor_website` table."""
+    insp = inspect(db.engine)
+    if 'doctor_website' not in insp.get_table_names():
+        return
+    cols = {c['name'] for c in insp.get_columns('doctor_website')}
+    statements = {
+        'registration_number': 'ALTER TABLE doctor_website ADD COLUMN registration_number VARCHAR(80)',
+        'medical_council': 'ALTER TABLE doctor_website ADD COLUMN medical_council VARCHAR(160)',
+        'privacy_policy_url': 'ALTER TABLE doctor_website ADD COLUMN privacy_policy_url VARCHAR(500)',
+        'terms_url': 'ALTER TABLE doctor_website ADD COLUMN terms_url VARCHAR(500)',
+        'testimonial_consent': (
+            'ALTER TABLE doctor_website ADD COLUMN testimonial_consent BOOLEAN NOT NULL DEFAULT 0'
+        ),
+        'compliance_attested': (
+            'ALTER TABLE doctor_website ADD COLUMN compliance_attested BOOLEAN NOT NULL DEFAULT 0'
+        ),
+        'compliance_attested_at': (
+            'ALTER TABLE doctor_website ADD COLUMN compliance_attested_at DATETIME'
+        ),
+    }
+    with db.engine.begin() as conn:
+        for col, ddl in statements.items():
+            if col not in cols:
+                conn.execute(text(ddl))
 
 FACILITY_TYPES = [
     'Anesthesiology Hospital',
@@ -227,9 +309,264 @@ def _seed_demo_data():
 
 
 
+def _seed_marketplace_consumables():
+    """Load the surgical consumables catalogue into the marketplace catalog.
+
+    The catalogue in static/data/marketplace/consumables.json is the source of
+    truth (extracted from consumable_surgical.pdf). Items are inserted once and
+    identified by catalogue_ref stored in `short_composition2`.
+    """
+    global _medicine_facets_cache
+    path = os.path.join(app.static_folder, 'data', 'marketplace', 'consumables.json')
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            payload = json.load(f)
+        items = payload.get('items', []) if isinstance(payload, dict) else []
+    except Exception:
+        app.logger.exception('Could not read surgical consumables catalogue')
+        return
+    if not items:
+        return
+    try:
+        if not _medicine_table_has_rows():
+            return
+        existing_refs = {
+            row[0] for row in db.session.execute(
+                text("SELECT short_composition2 FROM medicine WHERE short_composition2 LIKE 'SURG-%'")
+            ).fetchall()
+        }
+        has_fts = False
+        try:
+            db.session.execute(text('SELECT 1 FROM medicine_fts LIMIT 1'))
+            has_fts = True
+        except Exception:
+            db.session.rollback()
+    except Exception:
+        db.session.rollback()
+        return
+
+    added = 0
+    try:
+        for item in items:
+            ref = (item.get('catalogue_ref') or '').strip()
+            name = (item.get('name') or '').strip()
+            if not ref or not name or ref in existing_refs:
+                continue
+            spec = (item.get('specification') or '').strip()
+            subcategory = (item.get('subcategory') or 'Consumables').strip()
+            med = Medicine(
+                name=name[:255],
+                price=None,
+                is_discontinued=False,
+                manufacturer_name='Multi-brand supplier',
+                medicine_type='consumable',
+                pack_size_label='Each',
+                short_composition1=subcategory[:255],
+                short_composition2=ref,
+                composition=(spec or name)[:520],
+                dosage_form=subcategory[:60],
+                strength='',
+                category='Surgical',
+                prescription_required=False,
+                specification=spec,
+            )
+            db.session.add(med)
+            db.session.flush()
+            if has_fts:
+                db.session.execute(
+                    text(
+                        'INSERT INTO medicine_fts(rowid, name, composition, manufacturer_name, category) '
+                        'VALUES (:rowid, :name, :composition, :manufacturer_name, :category)'
+                    ),
+                    {
+                        'rowid': med.id,
+                        'name': med.name,
+                        'composition': spec or name,
+                        'manufacturer_name': med.manufacturer_name,
+                        'category': med.category,
+                    },
+                )
+            added += 1
+        if added:
+            db.session.commit()
+            _medicine_facets_cache = None
+            app.logger.info('Seeded %s surgical consumables into marketplace catalogue', added)
+        else:
+            db.session.rollback()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('Failed seeding surgical consumables')
+
+
+def _instrument_group(name, category_name='', specs=''):
+    """Map an IndiaMART instrument listing into a broad marketplace group."""
+    text = f'{name} {category_name} {specs}'.lower()
+    groups = [
+        ('Endoscopy & Laparoscopy', (
+            'laparoscop', 'endoscop', 'cystoscop', 'hysteroscop', 'bronchoscop',
+            'colonoscop', 'gastroscop', 'resectoscop', 'nephroscop', 'arthroscop',
+            'insufflator', 'trocar', 'port closure', 'morcellator', 'endo train',
+            'laparoscope', 'telescope',
+        )),
+        ('Electrosurgery & Cautery', (
+            'cautery', 'electrosurg', 'vessel sealing', 'ligasure', 'harmonic',
+            'argon plasma', 'radio frequency', 'diathermy', 'return electrode',
+            'smoke evacuat', 'bipolar', 'monopolar',
+        )),
+        ('Sutures & Staplers', (
+            'suture', 'stapler', 'staple', 'clip applicator', 'ligating clip',
+            'skin staple', 'silk thread', 'polypropylene', 'catgut', 'polyglactin',
+        )),
+        ('Scissors & Cutters', (
+            'scissor', 'shear', 'blade', 'scalpel', 'knife', 'punch', 'rongeur',
+            'curette', 'chisel', 'bone drill', 'saw', 'bur', 'trephine',
+        )),
+        ('Forceps & Clamps', (
+            'forceps', 'forcep', 'clamp', 'tenaculum', 'grasper', 'grasping',
+            'bulldog', 'babcock', 'kocher', 'mosquito', 'artery', 'sponge',
+            'dressing', 'towel', 'cheatle', 'backhaus', 'mixter', 'alligator',
+        )),
+        ('Retractors & Specula', (
+            'retractor', 'retract', 'speculum', 'specula', 'elevator', 'dilator',
+            'bougie', 'sounding', 'distractor',
+        )),
+        ('Needles, Biopsy & Diagnostics', (
+            'biopsy', 'needle', 'aspiration', 'cytology', 'probe', 'trocar',
+            'introducer sheath', 'diagnostic sheath', 'catheter', 'cannula',
+            'guidewire', 'guide wire',
+        )),
+        ('Orthopaedic & Neuro', (
+            'ortho', 'bone', 'neuro', 'craniotome', 'knee', 'hip', 'spine',
+            'laminectomy', 'kerrison', 'pituitary', 'vertebro',
+        )),
+        ('Dental & ENT', (
+            'dental', ' ent ', 'aural', 'nasal', 'laryngo', 'sinus', 'otoscope',
+        )),
+    ]
+    for label, keywords in groups:
+        if any(k in text for k in keywords):
+            return label
+    return 'Theatre Equipment & Other Instruments'
+
+
+def _seed_marketplace_instruments():
+    """Load scraped IndiaMART surgical instruments into the marketplace catalog."""
+    global _medicine_facets_cache
+    path = os.path.join(app.static_folder, 'data', 'marketplace', 'indiamart_instruments.json')
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            payload = json.load(f)
+        products = payload.get('products', []) if isinstance(payload, dict) else []
+    except Exception:
+        app.logger.exception('Could not read surgical instruments catalogue')
+        return
+    if not products:
+        return
+    try:
+        if not _medicine_table_has_rows():
+            return
+        existing_refs = {
+            row[0] for row in db.session.execute(
+                text("SELECT short_composition2 FROM medicine WHERE short_composition2 LIKE 'IMA-%'")
+            ).fetchall()
+        }
+        has_fts = False
+        try:
+            db.session.execute(text('SELECT 1 FROM medicine_fts LIMIT 1'))
+            has_fts = True
+        except Exception:
+            db.session.rollback()
+    except Exception:
+        db.session.rollback()
+        return
+
+    added = 0
+    try:
+        for item in products:
+            name = (item.get('name') or '').strip()
+            if not name:
+                continue
+            key = item.get('product_url') or f"{name}|{item.get('supplier','')}|{item.get('category_page','')}"
+            ref = 'IMA-' + hashlib.sha1(key.encode('utf-8')).hexdigest()[:12].upper()
+            if ref in existing_refs:
+                continue
+            existing_refs.add(ref)
+            spec = (item.get('specification') or '').strip()
+            category_page = (item.get('category_page') or item.get('category_name') or '').strip()
+            supplier = (item.get('supplier') or '').strip() or 'Multi-brand supplier'
+            city = (item.get('supplier_city') or '').strip()
+            if city and city.lower() not in supplier.lower():
+                manufacturer = f'{supplier} · {city}'
+            else:
+                manufacturer = supplier
+            spec_full = spec
+            if item.get('description'):
+                spec_full = f"{spec_full}; {item['description']}".strip('; ')
+            if not spec_full:
+                spec_full = f'{category_page or "Surgical instrument"} — supplier: {supplier}'
+            price = item.get('price')
+            try:
+                price_val = float(price) if price is not None and float(price) > 0 else None
+            except (TypeError, ValueError):
+                price_val = None
+            price_text = str(item.get('price_text') or '')
+            unit_match = _re_app.search(r'/\s*([A-Za-z][A-Za-z ]{0,20})', price_text)
+            unit = unit_match.group(1).strip() if unit_match else 'Unit'
+            group = _instrument_group(name, category_page, spec_full)
+            med = Medicine(
+                name=name[:255],
+                price=price_val,
+                is_discontinued=False,
+                manufacturer_name=manufacturer[:255],
+                medicine_type='instrument',
+                pack_size_label=unit[:150],
+                short_composition1=category_page[:255],
+                short_composition2=ref,
+                composition=((spec_full or name))[:520],
+                dosage_form=group[:60],
+                strength='',
+                category='Surgical',
+                prescription_required=False,
+                specification=spec_full,
+            )
+            db.session.add(med)
+            db.session.flush()
+            if has_fts:
+                db.session.execute(
+                    text(
+                        'INSERT INTO medicine_fts(rowid, name, composition, manufacturer_name, category) '
+                        'VALUES (:rowid, :name, :composition, :manufacturer_name, :category)'
+                    ),
+                    {
+                        'rowid': med.id,
+                        'name': med.name,
+                        'composition': f'{spec_full} {category_page} {group}',
+                        'manufacturer_name': med.manufacturer_name,
+                        'category': med.category,
+                    },
+                )
+            added += 1
+        if added:
+            db.session.commit()
+            _medicine_facets_cache = None
+            app.logger.info('Seeded %s surgical instruments into marketplace catalogue', added)
+        else:
+            db.session.rollback()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('Failed seeding surgical instruments')
+
+
 with app.app_context():
     db.create_all()
     _migrate_user_columns()
+    _migrate_doctor_website_columns()
+    _migrate_pharmacy_columns()
+    _migrate_medicine_columns()
     _seed_facility_types()
     _seed_demo_data()
 
@@ -771,7 +1108,8 @@ def _query_medicines(q='', category='', dosage_form='', rx_only=None,
     data_sql = (
         f'SELECT m.id, m.name, m.price, m.is_discontinued, m.manufacturer_name, '
         f'm.medicine_type, m.pack_size_label, m.short_composition1, m.short_composition2, '
-        f'm.composition, m.dosage_form, m.strength, m.category, m.prescription_required '
+        f'm.composition, m.dosage_form, m.strength, m.category, m.prescription_required, '
+        f'm.specification '
         f'{join_sql} {where_sql} {order_sql} LIMIT :limit OFFSET :offset'
     )
     rows = db.session.execute(text(data_sql), {**params, 'limit': per_page, 'offset': offset}).mappings().all()
@@ -792,6 +1130,7 @@ def _query_medicines(q='', category='', dosage_form='', rx_only=None,
             strength=r['strength'],
             category=r['category'],
             prescription_required=bool(r['prescription_required']),
+            specification=r['specification'],
         )
         for r in rows
     ]
@@ -1109,8 +1448,15 @@ def onboarding_hub():
 @limiter.limit("10 per hour")
 def create_profile():
     if request.method == 'POST':
-        # Validate Input
-        errors = registration_schema.validate(request.form)
+        # Validate Input (only the registration fields — the form also carries
+        # a CSRF token, which is not part of the schema).
+        form_data = {
+            'name': (request.form.get('name') or '').strip(),
+            'email': (request.form.get('email') or '').strip().lower(),
+            'password': request.form.get('password') or '',
+            'role': (request.form.get('role') or 'patient').strip(),
+        }
+        errors = registration_schema.validate(form_data)
         if errors:
             for field, msgs in errors.items():
                 flash(f"{field.capitalize()}: {', '.join(msgs)}", 'danger')
@@ -1123,6 +1469,20 @@ def create_profile():
 
         existing_user = User.query.filter_by(email=email).first()
         if existing_user:
+            # A doctor may have pre-added this patient to their clinic roster.
+            # Let the patient claim that record on first sign-up instead of
+            # blocking them with "Email already registered".
+            if (existing_user.role == ROLE_PATIENT and role == ROLE_PATIENT
+                    and not existing_user.password_hash):
+                existing_user.name = name
+                existing_user.set_password(password)
+                existing_user.onboarding_complete = False
+                db.session.commit()
+                session['user_id'] = existing_user.id
+                log_action('Register', f'Patient {email} claimed clinic record')
+                flash('Your clinic record has been linked to this account.', 'success')
+                flash('Complete the short onboarding for your account type.', 'info')
+                return redirect(onboarding_url_for_role(role))
             flash('Email already registered', 'danger')
             return redirect(url_for('getting_started'))
 
@@ -1228,8 +1588,12 @@ def logout():
 
 # ----------------------------------------------------------------------
 def roles_required(*allowed_roles):
-    """Require login and one of the given roles (Clinic / Hospital matches Hospital)."""
-    allowed = set(allowed_roles)
+    """Require login and one of the given roles.
+
+    Role aliases such as Pharmacy / Hospital / Clinic are normalized so legacy
+    or alternate role spellings are not locked out of the Pharmacy ERP.
+    """
+    allowed = {normalize_role(r) for r in allowed_roles}
 
     def decorator(f):
         @wraps(f)
@@ -1237,11 +1601,8 @@ def roles_required(*allowed_roles):
             if not g.user:
                 flash('You need to log in to continue.', 'warning')
                 return redirect(url_for('login'))
-            r = g.user.role
-            ok = r in allowed
-            if not ok and ROLE_PHARMACY in allowed and r in ('Clinic / Hospital', 'Hospital'):
-                ok = True
-            if not ok:
+            r = normalize_role(g.user.role)
+            if r not in allowed:
                 flash('You do not have access to this page.', 'warning')
                 return redirect(url_for('login'))
             return f(*args, **kwargs)
@@ -1340,6 +1701,12 @@ def api_admin_update_user_role(target_id):
 @roles_required(ROLE_PATIENT)
 def onboarding_patient():
     if request.method == 'POST':
+        raw_phone = (request.form.get('phone') or '').strip()
+        phone, err = _clean_phone(raw_phone)
+        if err:
+            flash(err, 'warning')
+            return redirect(url_for('onboarding_patient'))
+        g.user.phone = phone
         g.user.onboarding_complete = True
         db.session.commit()
         flash('Welcome â€” your patient hub is ready.', 'success')
@@ -1493,11 +1860,106 @@ def doctor_prescriptions():
              .all())
              
     # Fetch all registered patients to populate the roster
-    patients = User.query.filter_by(role=ROLE_PATIENT).all()
+    patients = User.query.filter_by(role=ROLE_PATIENT).order_by(User.name.asc()).all()
     
     return render_template('doctor_prescriptions.html',
                            prescriptions=[p.to_dict() for p in my_rx],
-                           patients=[{'id': p.id, 'name': p.name, 'email': p.email} for p in patients])
+                           patients=[_serialize_patient(p) for p in patients],
+                           selected_patient_id=request.args.get('patient_id', ''),
+                           selected_patient_name=request.args.get('patient_name', ''),
+                           selected_patient_email=request.args.get('patient_email', ''),
+                           open_add_patient=request.args.get('add_patient') == '1')
+
+
+def _serialize_patient(user):
+    return {
+        'id': user.id,
+        'name': user.name,
+        'email': user.email,
+        'phone': user.phone or '',
+    }
+
+
+def _clean_phone(raw):
+    """Validate and normalize a patient phone number.
+
+    Returns (cleaned_value, error_message). Accepts common formatting
+    (spaces, dashes, parentheses, leading +) and enforces 7–15 digits.
+    """
+    value = (raw or '').strip()
+    if not value:
+        return '', 'Please enter the patient\'s phone number.'
+    if not _re_app.match(r'^[+()\-.\s\d]+$', value):
+        return '', 'Please enter a valid phone number (digits, spaces, +, -, parentheses only).'
+    digits = _re_app.sub(r'\D', '', value)
+    if len(digits) < 7 or len(digits) > 15:
+        return '', 'Please enter a valid phone number (7–15 digits).'
+    return value[:30], None
+
+
+@app.route('/api/clinic/patients', methods=['GET', 'POST'])
+@roles_required(ROLE_DOCTOR, ROLE_ADMIN)
+def api_clinic_patients():
+    """List or quickly add a patient to the clinic roster.
+
+    Patients created here can claim their record by signing up with the same
+    email address (no password is set until then).
+    """
+    if request.method == 'GET':
+        q = (request.args.get('q') or '').strip()
+        query = User.query.filter_by(role=ROLE_PATIENT)
+        if q:
+            like = f'%{q}%'
+            query = query.filter(
+                (User.name.ilike(like)) |
+                (User.email.ilike(like)) |
+                (User.phone.ilike(like))
+            )
+        patients = query.order_by(User.name.asc()).all()
+        return jsonify({'patients': [_serialize_patient(p) for p in patients]})
+
+    data = request.get_json(silent=True) or request.form
+    name = str(data.get('name') or '').strip()
+    email = str(data.get('email') or '').strip().lower()
+    phone, phone_err = _clean_phone(str(data.get('phone') or ''))
+
+    if len(name) < 2:
+        return jsonify({'error': 'Please enter the patient\'s full name.'}), 400
+    if not email or not _re_app.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+        return jsonify({'error': 'Please enter a valid patient email address.'}), 400
+    if phone_err:
+        return jsonify({'error': phone_err}), 400
+
+    existing = User.query.filter_by(email=email).first()
+    if existing:
+        if existing.role == ROLE_PATIENT:
+            if not existing.phone:
+                existing.phone = phone
+                db.session.commit()
+            return jsonify({
+                'patient': _serialize_patient(existing),
+                'existing': True,
+                'message': f'{existing.name} is already in the patient roster.',
+            }), 200
+        return jsonify({
+            'error': f'That email belongs to a {existing.role} account. Use a different email for the patient.'
+        }), 409
+
+    patient = User(
+        name=name[:100],
+        email=email[:120],
+        phone=phone,
+        role=ROLE_PATIENT,
+        onboarding_complete=False,
+    )
+    db.session.add(patient)
+    db.session.commit()
+    log_action('Patient.create', f'Added patient {patient.email} to clinic roster')
+    return jsonify({
+        'patient': _serialize_patient(patient),
+        'existing': False,
+        'message': f'{patient.name} added to the patient roster.',
+    }), 201
 
 
 # â”€â”€ Prescription CRUD API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -1962,6 +2424,298 @@ def pharmacy_prescriptions():
 
 # ----------------------------------------------------------------------
 # OTHER PAGES (unchanged)
+def _patient_prescription_query(patient):
+    """All prescriptions linked to a patient by id, email, or legacy name."""
+    conditions = [Prescription.patient_id == patient.id]
+    if patient.email:
+        conditions.append(func.lower(Prescription.patient_email) == patient.email.lower())
+    conditions.append(and_(
+        or_(Prescription.patient_email.is_(None), Prescription.patient_email == ''),
+        func.lower(Prescription.patient_name) == patient.name.lower(),
+    ))
+    return Prescription.query.filter(or_(*conditions))
+
+
+def _patient_lab_query(patient):
+    return LabOrder.query.filter(func.lower(LabOrder.patient_name) == patient.name.lower())
+
+
+def _patient_note_query(patient):
+    conditions = [func.lower(ClinicalNote.patient_name) == patient.name.lower()]
+    if patient.email:
+        conditions.append(func.lower(ClinicalNote.patient_email) == patient.email.lower())
+    return ClinicalNote.query.filter(or_(*conditions))
+
+
+def _patient_ipd_admissions(patient):
+    conditions = [func.lower(IpdAdmission.patient_name) == patient.name.lower()]
+    if patient.email:
+        conditions.append(func.lower(IpdAdmission.patient_email) == patient.email.lower())
+    return (
+        IpdAdmission.query
+        .filter(or_(*conditions))
+        .order_by(IpdAdmission.admitted_at.desc())
+        .all()
+    )
+
+
+def _collect_patient_vitals(patient, admissions=None):
+    """Return merged clinic + IPD vitals for a patient, newest first."""
+    if admissions is None:
+        admissions = _patient_ipd_admissions(patient)
+
+    entries = []
+    rows = (
+        PatientVital.query
+        .filter_by(patient_id=patient.id)
+        .order_by(PatientVital.recorded_at.desc())
+        .all()
+    )
+    for row in rows:
+        entry = row.to_dict()
+        entry['source'] = 'Clinic visit'
+        entry['is_ipd'] = False
+        entries.append(entry)
+
+    for adm in admissions:
+        for idx, vit in enumerate(adm.vitals_log or []):
+            if not isinstance(vit, dict):
+                continue
+            entries.append({
+                'id': f'ipd-{adm.id}-{idx}',
+                'recorded_at': vit.get('recorded_at') or adm.admitted_at.strftime('%Y-%m-%d %H:%M'),
+                'bp': vit.get('bp') or '',
+                'hr': vit.get('hr') or '',
+                'temp': vit.get('temp') or '',
+                'spo2': vit.get('spo2') or '',
+                'weight': vit.get('weight') or '',
+                'height': vit.get('height') or '',
+                'notes': vit.get('notes') or '',
+                'recorded_by': adm.doctor.name if adm.doctor else '',
+                'source': f'IPD · {adm.admission_ref} · {adm.ward}/{adm.bed_no}',
+                'is_ipd': True,
+            })
+
+    entries.sort(key=lambda e: e.get('recorded_at') or '', reverse=True)
+    return entries
+
+
+def _parse_metric_number(raw):
+    match = _re_app.search(r'\d+(?:\.\d+)?', str(raw or ''))
+    return float(match.group(0)) if match else None
+
+
+def _latest_vital_values(vitals):
+    """Pick the most recent non-empty reading for each vital sign."""
+    latest = {key: '' for key in ('bp', 'hr', 'temp', 'spo2', 'weight', 'height')}
+    for key in latest:
+        for entry in vitals:
+            val = (entry.get(key) or '').strip()
+            if val:
+                latest[key] = val
+                break
+
+    bmi = None
+    weight = _parse_metric_number(latest.get('weight'))
+    height = _parse_metric_number(latest.get('height'))
+    if weight and height:
+        height_m = height / 100.0 if height > 3 else height
+        if 0.5 <= height_m <= 2.5 and 1 <= weight <= 500:
+            bmi = round(weight / (height_m * height_m), 1)
+    latest['bmi'] = str(bmi) if bmi else ''
+    latest['recorded_at'] = vitals[0].get('recorded_at') if vitals else ''
+    return latest
+
+
+def _patient_directory_summary(patient):
+    """Compact overview shown in the workspace patient directory."""
+    admissions = _patient_ipd_admissions(patient)
+    vitals = _collect_patient_vitals(patient, admissions)
+    latest = _latest_vital_values(vitals)
+    lab_q = _patient_lab_query(patient)
+    lab_total = lab_q.count()
+    lab_ready = lab_q.filter(LabOrder.status == 'Report ready').count()
+    rx_total = _patient_prescription_query(patient).count()
+    return {
+        'latest_vitals': latest,
+        'vitals_count': len(vitals),
+        'lab_total': lab_total,
+        'lab_ready': lab_ready,
+        'rx_total': rx_total,
+    }
+
+
+def _build_patient_dashboard_context(patient):
+    admissions = _patient_ipd_admissions(patient)
+    vitals = _collect_patient_vitals(patient, admissions)
+    latest_vitals = _latest_vital_values(vitals)
+
+    prescriptions = (
+        _patient_prescription_query(patient)
+        .order_by(Prescription.created_at.desc())
+        .all()
+    )
+    lab_orders = (
+        _patient_lab_query(patient)
+        .order_by(LabOrder.ordered_at.desc())
+        .all()
+    )
+    clinical_notes = (
+        _patient_note_query(patient)
+        .order_by(ClinicalNote.created_at.desc())
+        .all()
+    )
+    appointments = (
+        Appointment.query
+        .filter_by(patient_id=patient.id)
+        .order_by(Appointment.appointment_date.desc())
+        .all()
+    )
+    prom_responses = (
+        PromResponse.query
+        .filter_by(patient_id=patient.id)
+        .order_by(PromResponse.submitted_at.desc())
+        .limit(10)
+        .all()
+    )
+    reminders_q = MedicationReminder.query.filter_by(patient_id=patient.id)
+    reminder_total = reminders_q.count()
+    reminder_taken = reminders_q.filter_by(taken=True).count()
+
+    invoice_conditions = [PharmacyInvoice.patient_id == patient.id]
+    if patient.phone:
+        invoice_conditions.append(and_(
+            PharmacyInvoice.patient_id.is_(None),
+            PharmacyInvoice.patient_phone == patient.phone,
+        ))
+    invoice_conditions.append(and_(
+        PharmacyInvoice.patient_id.is_(None),
+        func.lower(PharmacyInvoice.patient_name) == patient.name.lower(),
+    ))
+    pharmacy_invoices = (
+        PharmacyInvoice.query
+        .filter(or_(*invoice_conditions))
+        .order_by(PharmacyInvoice.created_at.desc())
+        .all()
+    )
+    pharmacy_invoice_dicts = [inv.to_dict() for inv in pharmacy_invoices]
+    pharmacy_total = round(sum(i['grand_total'] for i in pharmacy_invoice_dicts), 2)
+
+    lab_dicts = [l.to_dict() for l in lab_orders]
+    prescription_dicts = [p.to_dict() for p in prescriptions]
+    appointment_dicts = [a.to_dict() for a in appointments]
+
+    lab_ready = sum(1 for l in lab_dicts if (l.get('status') or '').lower() == 'report ready')
+    active_rx = sum(
+        1 for rx in prescription_dicts
+        if (rx.get('status') or '').lower() in ('pending', 'filled')
+    )
+    upcoming_appts = sum(
+        1 for ap in appointment_dicts
+        if (ap.get('status') or '').lower() not in ('completed', 'cancelled')
+    )
+
+    return {
+        'patient': _serialize_patient(patient),
+        'prescriptions': prescription_dicts,
+        'lab_orders': lab_dicts,
+        'clinical_notes': [n.to_dict() for n in clinical_notes],
+        'appointments': appointment_dicts,
+        'admissions': [a.to_dict() for a in admissions],
+        'vitals': vitals,
+        'latest_vitals': latest_vitals,
+        'prom_responses': [p.to_dict() for p in prom_responses],
+        'pharmacy_invoices': pharmacy_invoice_dicts,
+        'adherence': {
+            'total': reminder_total,
+            'taken': reminder_taken,
+            'rate': round((reminder_taken / reminder_total) * 100) if reminder_total else None,
+        },
+        'summary': {
+            'vitals_count': len(vitals),
+            'lab_total': len(lab_dicts),
+            'lab_ready': lab_ready,
+            'rx_total': len(prescription_dicts),
+            'active_rx': active_rx,
+            'appointments_total': len(appointment_dicts),
+            'upcoming_appts': upcoming_appts,
+            'notes_total': len(clinical_notes),
+            'billing_total': len(pharmacy_invoice_dicts),
+            'billing_amount': pharmacy_total,
+        },
+        'generated_at': datetime.datetime.utcnow(),
+    }
+
+
+@app.route('/patients/<int:patient_id>/dashboard')
+@roles_required(ROLE_DOCTOR, ROLE_ADMIN, ROLE_PHARMACY)
+def patient_dashboard(patient_id):
+    """Complete patient dashboard: vitals, labs, prescriptions, billing & history."""
+    patient = db.session.get(User, patient_id)
+    if not patient or patient.role != ROLE_PATIENT:
+        abort(404)
+    return render_template('patient_dashboard.html', **_build_patient_dashboard_context(patient))
+
+
+@app.route('/patients/<int:patient_id>/history')
+@roles_required(ROLE_DOCTOR, ROLE_ADMIN, ROLE_PHARMACY)
+def patient_history(patient_id):
+    """Legacy alias for the patient dashboard."""
+    patient = db.session.get(User, patient_id)
+    if not patient or patient.role != ROLE_PATIENT:
+        abort(404)
+    return render_template('patient_dashboard.html', **_build_patient_dashboard_context(patient))
+
+
+@app.route('/api/patients/<int:patient_id>/vitals', methods=['GET'])
+@roles_required(ROLE_DOCTOR, ROLE_ADMIN, ROLE_PHARMACY)
+def api_patient_vitals_list(patient_id):
+    patient = db.session.get(User, patient_id)
+    if not patient or patient.role != ROLE_PATIENT:
+        return jsonify({'error': 'Patient not found'}), 404
+    admissions = _patient_ipd_admissions(patient)
+    vitals = _collect_patient_vitals(patient, admissions)
+    return jsonify({
+        'patient': _serialize_patient(patient),
+        'vitals': vitals,
+        'latest': _latest_vital_values(vitals),
+    })
+
+
+@app.route('/api/patients/<int:patient_id>/vitals', methods=['POST'])
+@roles_required(ROLE_DOCTOR, ROLE_ADMIN)
+def api_patient_vitals_create(patient_id):
+    patient = db.session.get(User, patient_id)
+    if not patient or patient.role != ROLE_PATIENT:
+        return jsonify({'error': 'Patient not found'}), 404
+
+    data = request.get_json(silent=True) or request.form
+    values = {
+        'bp': str(data.get('bp') or '').strip()[:30],
+        'hr': str(data.get('hr') or '').strip()[:20],
+        'temp': str(data.get('temp') or '').strip()[:20],
+        'spo2': str(data.get('spo2') or '').strip()[:20],
+        'weight': str(data.get('weight') or '').strip()[:20],
+        'height': str(data.get('height') or '').strip()[:20],
+        'notes': str(data.get('notes') or '').strip()[:1000],
+    }
+    if not any(values[k] for k in ('bp', 'hr', 'temp', 'spo2', 'weight', 'height')):
+        return jsonify({'error': 'Provide at least one vital reading (BP, heart rate, temperature, SpO2, weight, or height).'}), 400
+
+    vital = PatientVital(
+        patient_id=patient.id,
+        recorded_by=g.user.id,
+        **values,
+    )
+    db.session.add(vital)
+    db.session.commit()
+    log_action('PatientVital.create', f'Vitals recorded for {patient.name} (#{patient.id})')
+    return jsonify({
+        'message': 'Vitals recorded successfully.',
+        'vital': vital.to_dict(),
+    }), 201
+
+
 @app.route('/workspace')
 @roles_required(ROLE_DOCTOR)
 def workspace():
@@ -1969,72 +2723,115 @@ def workspace():
     appointments = Appointment.query.filter_by(provider_id=g.user.id).order_by(Appointment.appointment_date.desc()).all()
     lab_orders = LabOrder.query.filter_by(doctor_id=g.user.id).order_by(LabOrder.ordered_at.desc()).all()
     prescriptions = Prescription.query.filter_by(doctor_id=g.user.id).order_by(Prescription.created_at.desc()).all()
+    patients = User.query.filter_by(role=ROLE_PATIENT).order_by(User.name.asc()).all()
     
+    patient_rows = []
+    for p in patients:
+        row = _serialize_patient(p)
+        row.update(_patient_directory_summary(p))
+        patient_rows.append(row)
+
     context = {
         'user': g.user,
         'appointments': appointments,
         'lab_orders': lab_orders,
-        'prescriptions': prescriptions
+        'prescriptions': prescriptions,
+        'patients': patient_rows,
     }
     return render_template('workspace.html', **context)
 
-@app.route('/queue')
-@roles_required(ROLE_DOCTOR)
-def queue_dashboard():
-    # 1. Fetch today's actual appointments queue
+def _serialize_queue_appointment(appt):
+    """Compact appointment payload used by the live queue UI."""
+    return {
+        'id':        appt.id,
+        'time':      appt.appointment_date.strftime('%H:%M') if appt.appointment_date else '',
+        'date':      appt.appointment_date.strftime('%Y-%m-%d') if appt.appointment_date else '',
+        'type':      (appt.appt_type or 'virtual').strip() or 'virtual',
+        'reason':    appt.reason or '',
+        'status':    appt.status or 'scheduled',
+        'patient_name': appt.patient.name if appt.patient else 'Unknown',
+    }
+
+
+def _build_queue_data(doctor_id):
+    """Build today's queue with linked prescription + billing context."""
     today = datetime.datetime.now().date()
     today_start = datetime.datetime.combine(today, datetime.time.min)
     today_end = datetime.datetime.combine(today, datetime.time.max)
-    
+
     appointments = Appointment.query.filter(
-        Appointment.provider_id == g.user.id,
+        Appointment.provider_id == doctor_id,
         Appointment.appointment_date >= today_start,
-        Appointment.appointment_date <= today_end
+        Appointment.appointment_date <= today_end,
     ).order_by(Appointment.appointment_date.asc()).all()
-    
-    # 2. Enrich and pair with Prescriptions
+
     queue_data = []
-    
-    # Simple deterministic mock data generator based on ID
     providers = ['BlueCross BlueShield', 'Aetna', 'Cigna', 'UnitedHealthcare', 'Medicare']
-    
+
     for appt in appointments:
         patient_name = appt.patient.name if appt.patient else 'Unknown'
-        
-        # Lookup latest active prescription for pairing
+
         rx = Prescription.query.filter(
             Prescription.patient_name == patient_name,
-            Prescription.doctor_id == g.user.id
+            Prescription.doctor_id == doctor_id,
         ).order_by(Prescription.created_at.desc()).first()
-        
-        # Generate stable mock billing data
+
+        # Stable mock billing data derived from the patient id
         pid = appt.patient_id if appt.patient_id else 0
         insurance = providers[pid % len(providers)]
         copay = 25 if (pid % 2 == 0) else 50
         billing_status = 'Cleared' if copay == 25 else 'Pending Copay'
-        
+
         queue_data.append({
-            'appointment': appt.to_dict() if hasattr(appt, 'to_dict') else {'id': appt.id, 'time': appt.appointment_date.strftime('%H:%M'), 'type': appt.appt_type, 'reason': appt.reason, 'status': appt.status},
+            'appointment': _serialize_queue_appointment(appt),
             'patient_name': patient_name,
             'insurance': {
                 'provider': insurance,
                 'policy_id': f'POL-{10000 + pid}',
                 'copay': copay,
-                'billing_status': billing_status
+                'billing_status': billing_status,
             },
-            'prescription': rx.to_dict() if rx and hasattr(rx, 'to_dict') else (
-                {
-                    'id': rx.id,
-                    'medication': rx.medication,
-                    'dosage': rx.dosage,
-                    'status': rx.status,
-                    'duration': rx.duration,
-                    'notes': rx.notes
-                } if rx else None
-            )
+            'prescription': rx.to_dict() if rx else None,
         })
 
-    return render_template('queue-dashboard.html', user=g.user, queue_data=queue_data)
+    return queue_data
+
+
+@app.route('/queue')
+@roles_required(ROLE_DOCTOR)
+def queue_dashboard():
+    return render_template(
+        'queue-dashboard.html',
+        user=g.user,
+        queue_data=_build_queue_data(g.user.id),
+    )
+
+
+@app.route('/api/queue/live')
+@roles_required(ROLE_DOCTOR)
+def api_queue_live():
+    """Polling endpoint that powers real-time sync on the Live Queue page."""
+    try:
+        # Touch the database explicitly so connection failures are reported.
+        db.session.execute(text('SELECT 1'))
+        queue_data = _build_queue_data(g.user.id)
+        response = jsonify({
+            'ok': True,
+            'database': 'connected',
+            'queue': queue_data,
+            'count': len(queue_data),
+            'generated_at': datetime.datetime.utcnow().strftime('%H:%M:%S'),
+        })
+        response.headers['Cache-Control'] = 'no-store, max-age=0'
+        return response
+    except Exception as exc:
+        db.session.rollback()
+        app.logger.exception('Live queue sync failed: %s', exc)
+        return jsonify({
+            'ok': False,
+            'database': 'disconnected',
+            'error': 'Database unavailable. Retrying…',
+        }), 503
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -2583,6 +3380,65 @@ def _parse_int_or_none(value, min_val=0, max_val=80):
     return num
 
 
+def _form_truthy(form, name):
+    return str(form.get(name) or '').strip().lower() in ('on', 'true', '1', 'yes')
+
+
+def _doctor_website_compliance(site):
+    """Return the publish-readiness checks shown in the website studio."""
+    testimonials_text = (site.testimonials or '').strip()
+    checks = [
+        {
+            'id': 'identity',
+            'label': 'Practice identity',
+            'detail': 'Full name and primary specialty are complete.',
+            'ok': bool((site.full_name or '').strip() and (site.specialty or '').strip()),
+            'tab': 'tab-identity',
+        },
+        {
+            'id': 'registration',
+            'label': 'Medical registration',
+            'detail': 'Registration / licence number and medical council are listed.',
+            'ok': bool((site.registration_number or '').strip() and (site.medical_council or '').strip()),
+            'tab': 'tab-trust',
+        },
+        {
+            'id': 'contact',
+            'label': 'Public contact route',
+            'detail': 'A clinic phone number or public email is available.',
+            'ok': bool((site.phone or '').strip() or (site.email or '').strip()),
+            'tab': 'tab-contact',
+        },
+        {
+            'id': 'testimonials',
+            'label': 'Patient testimonials handled safely',
+            'detail': (
+                'Written consent is confirmed for shared patient feedback.'
+                if testimonials_text else 'No unconsented patient testimonials are published.'
+            ),
+            'ok': (not testimonials_text) or bool(site.testimonial_consent),
+            'tab': 'tab-about',
+        },
+        {
+            'id': 'attestation',
+            'label': 'Accuracy & advertising attestation',
+            'detail': 'You confirm your details are accurate and compliant.',
+            'ok': bool(site.compliance_attested),
+            'tab': 'tab-trust',
+        },
+    ]
+    done = sum(1 for c in checks if c['ok'])
+    total = len(checks)
+    return {
+        'checks': checks,
+        'done': done,
+        'total': total,
+        'percent': int(round((done / total) * 100)) if total else 0,
+        'ready': done == total,
+        'missing': [c['label'] for c in checks if not c['ok']],
+    }
+
+
 def _populate_website_from_form(site, form, fallback_user=None):
     """Apply sanitized form values onto a DoctorWebsite instance (without committing)."""
     template_name = (form.get('template_name') or '').strip()
@@ -2595,7 +3451,7 @@ def _populate_website_from_form(site, form, fallback_user=None):
 
     site.template_name      = template_name
     site.accent_color       = _safe_hex(form.get('accent_color'), default=default_accent)
-    site.is_published       = form.get('is_published') in ('on', 'true', '1', 'yes')
+    site.is_published       = _form_truthy(form, 'is_published')
     site.full_name          = full_name or 'Dr. Your Name'
     site.credentials        = (form.get('credentials') or '').strip()[:120] or None
     site.specialty          = specialty or 'General Medicine'
@@ -2619,7 +3475,26 @@ def _populate_website_from_form(site, form, fallback_user=None):
     site.booking_url        = _safe_url(form.get('booking_url'))
     site.social_linkedin    = _safe_url(form.get('social_linkedin'))
     site.social_twitter     = _safe_url(form.get('social_twitter'))
-    site.testimonials       = (form.get('testimonials') or '').strip() or None
+
+    # Compliance & professional registration
+    site.registration_number = (form.get('registration_number') or '').strip()[:80] or None
+    site.medical_council     = (form.get('medical_council') or '').strip()[:160] or None
+    site.privacy_policy_url  = _safe_url(form.get('privacy_policy_url'))
+    site.terms_url           = _safe_url(form.get('terms_url'))
+
+    # Patient testimonials are only retained/rendered when written consent is confirmed.
+    site.testimonial_consent = _form_truthy(form, 'testimonial_consent')
+    site.testimonials = (
+        (form.get('testimonials') or '').strip() or None
+        if site.testimonial_consent else None
+    )
+
+    attested = _form_truthy(form, 'compliance_attested')
+    if attested and not site.compliance_attested:
+        site.compliance_attested_at = datetime.datetime.utcnow()
+    elif not attested:
+        site.compliance_attested_at = None
+    site.compliance_attested = attested
     return site
 
 
@@ -2675,6 +3550,11 @@ def _build_demo_site(template_id):
             'Dr. Patel took the time to explain every single result in plain language. I finally feel confident about my health plan. | Robert M.\n'
             'The calmest, most thorough medical visit I have ever experienced. Booking and follow-up were effortless. | Elena S.'
         ),
+        registration_number='DEMO-REG-0000',
+        medical_council='Sample State Medical Council (demo)',
+        testimonial_consent=True,
+        compliance_attested=True,
+        compliance_attested_at=datetime.datetime.utcnow(),
     )
     return demo, tpl
 
@@ -2711,20 +3591,38 @@ def doctor_website_builder():
 
         _populate_website_from_form(site, request.form, fallback_user=g.user)
 
+        if (request.form.get('testimonials') or '').strip() and not site.testimonial_consent:
+            flash(
+                'Patient testimonials were not saved because written patient consent was not confirmed.',
+                'warning',
+            )
+
         # Inform user softly if they pasted an invalid URL scheme
         for field_name, label in [
             ('photo_url', 'Photo URL'),
             ('booking_url', 'Booking URL'),
             ('social_linkedin', 'LinkedIn URL'),
             ('social_twitter', 'X / Twitter URL'),
+            ('privacy_policy_url', 'Privacy policy URL'),
+            ('terms_url', 'Terms of use URL'),
         ]:
             raw_val = (request.form.get(field_name) or '').strip()
             if raw_val and not _safe_url(raw_val):
                 flash(f'{label} was ignored because it must start with http://, https://, or /.', 'warning')
 
+        # Publishing requires all compliance checks (registration, contact, attestation).
+        compliance = _doctor_website_compliance(site)
+        if site.is_published and not compliance['ready']:
+            site.is_published = False
+            flash(
+                'Saved as a private draft. Complete these checks before publishing: '
+                + ', '.join(compliance['missing']) + '.',
+                'warning',
+            )
+
         db.session.commit()
         log_action('DoctorWebsite.save', f'Saved website /dr/{site.slug} [{site.template_name}]')
-        status_msg = 'published' if site.is_published else 'saved as draft'
+        status_msg = 'published' if site.is_published else 'saved as a private draft'
         flash(f'Your website has been {status_msg} at /dr/{site.slug}!', 'success')
         return redirect(url_for('doctor_website_builder'))
 
@@ -2738,7 +3636,7 @@ def doctor_website_builder():
             slug=_slugify_site(default_name or g.user.name, fallback_id=g.user.id),
             template_name='classic_clinical',
             accent_color='#0f766e',
-            is_published=True,
+            is_published=False,
             full_name=default_name,
             specialty=(profile.specialty if profile else ''),
             clinic_name=(g.user.organization or ''),
@@ -2756,6 +3654,7 @@ def doctor_website_builder():
         is_saved=is_saved,
         templates=DOCTOR_SITE_TEMPLATES,
         accent_presets=_ACCENT_PRESETS,
+        compliance=_doctor_website_compliance(site),
         public_url=public_url,
     )
 
@@ -3051,10 +3950,168 @@ def api_analytics_export():
 
 
 # ── 2. Pharmacy Inventory, Shortbook & GST Billing (CareConnect Pharmacy ERP) ───
+def _resolve_pharmacy_patient(patient_id=None, patient_phone=None, patient_name=None):
+    """Resolve a registered Patient user for a pharmacy invoice or OPD Rx."""
+    patient = None
+    if patient_id:
+        try:
+            pid = int(patient_id)
+        except (TypeError, ValueError):
+            pid = None
+        if pid:
+            candidate = db.session.get(User, pid)
+            if candidate and candidate.role == ROLE_PATIENT:
+                patient = candidate
+    if not patient and patient_phone:
+        patient = (
+            User.query
+            .filter_by(role=ROLE_PATIENT, phone=str(patient_phone).strip())
+            .order_by(User.id.asc())
+            .first()
+        )
+    if not patient and patient_name:
+        patient = (
+            User.query
+            .filter(func.lower(User.name) == str(patient_name).strip().lower(), User.role == ROLE_PATIENT)
+            .order_by(User.id.asc())
+            .first()
+        )
+    return patient
+
+
+def _resolve_prescription_patient(rx):
+    patient = None
+    if rx.patient_id:
+        candidate = db.session.get(User, rx.patient_id)
+        if candidate and candidate.role == ROLE_PATIENT:
+            patient = candidate
+    if not patient and rx.patient_email:
+        patient = (
+            User.query
+            .filter(func.lower(User.email) == rx.patient_email.strip().lower(), User.role == ROLE_PATIENT)
+            .first()
+        )
+    if not patient and rx.patient_name:
+        patient = _resolve_pharmacy_patient(patient_name=rx.patient_name)
+    return patient
+
+
+def _pharmacy_invoice_payload(inv):
+    payload = inv.to_dict()
+    patient = None
+    if inv.patient_id:
+        candidate = db.session.get(User, inv.patient_id)
+        if candidate and candidate.role == ROLE_PATIENT:
+            patient = candidate
+    if not patient:
+        patient = _resolve_pharmacy_patient(
+            patient_phone=inv.patient_phone,
+            patient_name=inv.patient_name,
+        )
+    if patient:
+        payload['patient_id'] = patient.id
+        payload['patient_email'] = patient.email or ''
+        payload['patient_dashboard_url'] = url_for('patient_dashboard', patient_id=patient.id)
+    else:
+        payload['patient_email'] = ''
+        payload['patient_dashboard_url'] = None
+    payload['payment_info_url'] = url_for('api_pharmacy_invoice_payment', invoice_id=inv.id)
+    payload['qr_svg_url'] = url_for('api_pharmacy_invoice_qr', invoice_id=inv.id)
+    return payload
+
+
+def _pharmacy_payment_details(inv):
+    settings = _get_or_create_clinic_settings()
+    configured_upi = (settings.upi_id or '').strip()
+    upi_id = configured_upi or 'careconnect@upi'
+    clinic_name = (settings.clinic_name or 'CareConnect Pharmacy').strip() or 'CareConnect Pharmacy'
+    amount = round(float(inv.grand_total or 0), 2)
+    params = _urlencode_app({
+        'pa': upi_id,
+        'pn': clinic_name,
+        'am': f'{amount:.2f}',
+        'cu': 'INR',
+        'tn': inv.invoice_no,
+    })
+    return {
+        'invoice_id': inv.id,
+        'invoice_no': inv.invoice_no,
+        'amount': amount,
+        'upi_id': upi_id,
+        'clinic_name': clinic_name,
+        'upi_configured': bool(configured_upi),
+        'upi_uri': f'upi://pay?{params}',
+        'qr_svg_url': url_for('api_pharmacy_invoice_qr', invoice_id=inv.id),
+    }
+
+
+@app.route('/api/pharmacy/patients', methods=['GET'])
+@roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
+def api_pharmacy_patients():
+    q = (request.args.get('q') or '').strip().lower()
+    patients = User.query.filter_by(role=ROLE_PATIENT).order_by(User.name.asc()).all()
+    rows = []
+    for p in patients:
+        haystack = f'{p.name or ""} {p.email or ""} {p.phone or ""}'.lower()
+        if q and q not in haystack:
+            continue
+        rows.append({
+            'id': p.id,
+            'name': p.name,
+            'email': p.email or '',
+            'phone': p.phone or '',
+            'dashboard_url': url_for('patient_dashboard', patient_id=p.id),
+        })
+    return jsonify({'patients': rows})
+
+
+@app.route('/api/pharmacy/invoices/<int:invoice_id>/payment', methods=['GET'])
+@roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
+def api_pharmacy_invoice_payment(invoice_id):
+    inv = db.session.get(PharmacyInvoice, invoice_id)
+    if not inv:
+        return jsonify({'error': 'Invoice not found'}), 404
+    return jsonify(_pharmacy_payment_details(inv))
+
+
+@app.route('/api/pharmacy/invoices/<int:invoice_id>/qr.svg', methods=['GET'])
+@roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
+def api_pharmacy_invoice_qr(invoice_id):
+    inv = db.session.get(PharmacyInvoice, invoice_id)
+    if not inv:
+        return jsonify({'error': 'Invoice not found'}), 404
+    try:
+        import qrcode
+        import qrcode.image.svg as qr_svg
+    except Exception:
+        return jsonify({'error': 'QR generator is not installed on the server'}), 503
+    payment = _pharmacy_payment_details(inv)
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=2,
+        image_factory=qr_svg.SvgPathImage,
+    )
+    qr.add_data(payment['upi_uri'])
+    qr.make(fit=True)
+    img = qr.make_image(fill_color='#0f172a', back_color='#ffffff')
+    buf = _io_app.BytesIO()
+    img.save(buf)
+    return _Response_app(buf.getvalue(), mimetype='image/svg+xml', headers={'Cache-Control': 'no-store'})
+
+
+@app.route('/billing')
+@app.route('/pharmacy')
+@app.route('/pharmacy/erp')
+@app.route('/pharmacy/billing')
 @app.route('/pharmacy/inventory')
 @roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
 def pharmacy_inventory_page():
-    return render_template('pharmacy_inventory.html')
+    initial_tab = (request.args.get('tab') or 'inventory').strip().lower()
+    if initial_tab not in ('inventory', 'opd', 'invoices', 'expenses'):
+        initial_tab = 'inventory'
+    return render_template('pharmacy_inventory.html', initial_tab=initial_tab)
 
 
 @app.route('/api/pharmacy/inventory', methods=['GET'])
@@ -3072,7 +4129,16 @@ def api_pharmacy_inventory_list():
     elif flt == 'expiring':
         dicts = [d for d in dicts if d['expiring_soon'] or d['expired']]
 
-    pending_rx = [r.to_dict() for r in Prescription.query.filter_by(status='Pending').order_by(Prescription.created_at.desc()).limit(25).all()]
+    pending_rx = []
+    for rx in Prescription.query.filter_by(status='Pending').order_by(Prescription.created_at.desc()).limit(25).all():
+        item = rx.to_dict()
+        patient = _resolve_prescription_patient(rx)
+        item['patient_id'] = patient.id if patient else None
+        item['patient_phone'] = (patient.phone or '') if patient else ''
+        item['patient_dashboard_url'] = (
+            url_for('patient_dashboard', patient_id=patient.id) if patient else None
+        )
+        pending_rx.append(item)
     all_dicts = [it.to_dict() for it in items]
     return jsonify({
         'items': dicts,
@@ -3178,15 +4244,22 @@ def api_pharmacy_inventory_delete(item_id):
 @roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
 def api_pharmacy_invoices_list():
     invoices = PharmacyInvoice.query.order_by(PharmacyInvoice.created_at.desc()).limit(50).all()
-    return jsonify({'invoices': [inv.to_dict() for inv in invoices]})
+    return jsonify({'invoices': [_pharmacy_invoice_payload(inv) for inv in invoices]})
 
 
 @app.route('/api/pharmacy/invoices', methods=['POST'])
 @roles_required(ROLE_PHARMACY, ROLE_DOCTOR, ROLE_ADMIN)
 def api_pharmacy_invoices_create():
     data = request.get_json(silent=True) or {}
-    patient_name = (data.get('patient_name') or '').strip()
     raw_items = data.get('items') or []
+    patient = _resolve_pharmacy_patient(
+        patient_id=data.get('patient_id'),
+        patient_phone=data.get('patient_phone'),
+        patient_name=data.get('patient_name'),
+    )
+    patient_name = (data.get('patient_name') or '').strip()
+    if patient:
+        patient_name = patient.name
     if not patient_name or not raw_items:
         return jsonify({'error': 'Patient name and at least one bill item are required'}), 400
 
@@ -3203,7 +4276,11 @@ def api_pharmacy_invoices_create():
         if qty <= 0:
             continue
 
-        stock_item = db.session.get(PharmacyInventory, int(inv_id)) if inv_id else None
+        try:
+            inv_id_int = int(inv_id) if inv_id else None
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Invalid inventory item'}), 400
+        stock_item = db.session.get(PharmacyInventory, inv_id_int) if inv_id_int else None
         if not stock_item:
             return jsonify({'error': f'Inventory item #{inv_id} not found'}), 404
         if stock_item.quantity < qty:
@@ -3234,8 +4311,9 @@ def api_pharmacy_invoices_create():
     invoice = PharmacyInvoice(
         invoice_no=f'INV-{uuid.uuid4().hex[:8].upper()}',
         created_by_id=g.user.id,
+        patient_id=patient.id if patient else None,
         patient_name=patient_name[:120],
-        patient_phone=(data.get('patient_phone') or '').strip()[:30],
+        patient_phone=((patient.phone if patient else '') or data.get('patient_phone') or '').strip()[:30],
         payment_mode=payment_mode,
         items=line_items,
         subtotal=round(subtotal, 2),
@@ -3244,8 +4322,8 @@ def api_pharmacy_invoices_create():
     )
     db.session.add(invoice)
     db.session.commit()
-    log_action('PharmacyInvoice.create', f'{invoice.invoice_no} total=₹{invoice.grand_total:.2f}')
-    return jsonify(invoice.to_dict()), 201
+    log_action('PharmacyInvoice.create', f'{invoice.invoice_no} total=₹{invoice.grand_total:.2f} patient={invoice.patient_id or "walk-in"}')
+    return jsonify(_pharmacy_invoice_payload(invoice)), 201
 
 
 @app.route('/api/pharmacy/expenses', methods=['GET', 'POST'])
@@ -3550,9 +4628,15 @@ def api_clinic_patients_upload():
         name = norm.get('name') or norm.get('full_name') or ''
         email = (norm.get('email') or '').lower()
         age_or_dob = norm.get('age_or_dob') or norm.get('age') or norm.get('dob') or ''
+        raw_phone = norm.get('phone') or norm.get('phone_number') or norm.get('mobile') or ''
 
         if not name or not email or '@' not in email:
             errors.append(f'Row {idx}: missing valid name or email')
+            skipped += 1
+            continue
+        phone, phone_err = _clean_phone(raw_phone)
+        if phone_err:
+            errors.append(f'Row {idx}: {phone_err}')
             skipped += 1
             continue
         if not age_or_dob:
@@ -3566,10 +4650,10 @@ def api_clinic_patients_upload():
         user = User(
             name=name[:100],
             email=email[:120],
+            phone=phone,
             role=ROLE_PATIENT,
-            onboarding_complete=True,
+            onboarding_complete=False,
         )
-        user.set_password(uuid.uuid4().hex)
         db.session.add(user)
         created += 1
 
@@ -3607,6 +4691,7 @@ def api_clinic_seo_pages():
                 'doctor_name': s.full_name or (s.doctor.name if s.doctor else 'Doctor'),
                 'slug': s.slug,
                 'is_published': bool(s.is_published),
+                'compliance_ready': _doctor_website_compliance(s)['ready'],
                 'public_url': url_for('doctor_public_site', slug=s.slug),
             }
             for s in sites
@@ -3620,6 +4705,13 @@ def api_clinic_seo_page_toggle(site_id):
     site = db.session.get(DoctorWebsite, site_id)
     if not site:
         return jsonify({'error': 'Not found'}), 404
+    if not site.is_published:
+        compliance = _doctor_website_compliance(site)
+        if not compliance['ready']:
+            return jsonify({
+                'error': 'Complete registration details and compliance attestation before publishing: '
+                         + ', '.join(compliance['missing'])
+            }), 400
     site.is_published = not bool(site.is_published)
     db.session.commit()
     return jsonify({'id': site.id, 'is_published': bool(site.is_published)})
@@ -3855,6 +4947,11 @@ try:
             app.logger.info("✅ Ottehr batch sync scheduler started")
 except ImportError as e:
     app.logger.warning(f"⚠️ Ottehr integration skipped: {str(e)}")
+
+# Seed marketplace surgical catalogues after all helpers/routes are defined
+with app.app_context():
+    _seed_marketplace_consumables()
+    _seed_marketplace_instruments()
 
 
 # ────────────────────────────────────────────────────────────────────────────────

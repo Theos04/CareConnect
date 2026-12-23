@@ -17,6 +17,7 @@ class User(db.Model):
     google_id        = db.Column(db.String(120), unique=True, nullable=True)
     role             = db.Column(db.String(50),  nullable=False, default='Patient', index=True)
     organization     = db.Column(db.String(120), nullable=True)
+    phone            = db.Column(db.String(30),  nullable=True)
     onboarding_complete = db.Column(db.Boolean, nullable=False, default=True)
 
     # relationships (back-populated by child models)
@@ -403,8 +404,17 @@ class DoctorWebsite(db.Model):
     social_linkedin  = db.Column(db.String(300), nullable=True)
     social_twitter   = db.Column(db.String(300), nullable=True)
 
-    # Patient Testimonials
+    # Patient Testimonials (only displayed with documented consent)
     testimonials     = db.Column(db.Text, nullable=True)
+
+    # Professional registration, legal links & compliance attestation
+    registration_number    = db.Column(db.String(80),  nullable=True)
+    medical_council        = db.Column(db.String(160), nullable=True)
+    privacy_policy_url     = db.Column(db.String(500), nullable=True)
+    terms_url              = db.Column(db.String(500), nullable=True)
+    testimonial_consent    = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
+    compliance_attested    = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
+    compliance_attested_at = db.Column(db.DateTime, nullable=True)
 
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow,
@@ -455,6 +465,9 @@ class DoctorWebsite(db.Model):
         return items
 
     def parse_testimonials(self):
+        # Patient testimonials are only rendered when written consent is confirmed.
+        if not self.testimonial_consent:
+            return []
         items = []
         for line in _parse_lines(self.testimonials):
             if '|' in line:
@@ -495,6 +508,13 @@ class DoctorWebsite(db.Model):
             'booking_url':        self.booking_url or '',
             'social_linkedin':    self.social_linkedin or '',
             'social_twitter':     self.social_twitter or '',
+            'registration_number': self.registration_number or '',
+            'medical_council':    self.medical_council or '',
+            'privacy_policy_url': self.privacy_policy_url or '',
+            'terms_url':          self.terms_url or '',
+            'testimonial_consent': bool(self.testimonial_consent),
+            'compliance_attested': bool(self.compliance_attested),
+            'updated_display':    self.updated_at.strftime('%d %B %Y') if self.updated_at else '',
             'testimonials':       self.parse_testimonials(),
         }
 
@@ -531,11 +551,47 @@ class Medicine(db.Model):
     strength            = db.Column(db.String(120), nullable=True)
     category            = db.Column(db.String(80), nullable=True)
     prescription_required = db.Column(db.Boolean, nullable=False, default=True)
+    specification       = db.Column(db.Text, nullable=True)
 
     def to_marketplace_dict(self):
         pack = (self.pack_size_label or '').strip()
         comp = (self.composition or '').strip()
         mfr  = (self.manufacturer_name or '').strip()
+        spec = (self.specification or '').strip()
+        med_type = (self.medicine_type or 'allopathy').lower()
+        is_consumable = med_type == 'consumable' or (
+            self.category or '').strip().lower() in ('surgical consumables', 'surgical')
+        is_instrument = med_type == 'instrument'
+        if is_instrument or is_consumable:
+            has_price = self.price is not None and float(self.price) > 0
+            return {
+                'id':                    f'IND-{self.id}',
+                'db_id':                 self.id,
+                'name':                  self.name,
+                'generic_name':          (self.short_composition1 or '').strip() or (
+                    'Surgical instrument' if is_instrument else 'Surgical consumable'
+                ),
+                'manufacturer':          mfr or 'Multi-brand supplier',
+                'category':              self.category or 'Surgical',
+                'dosage_form':           self.dosage_form or (
+                    'Surgical Instrument' if is_instrument else 'Consumable'
+                ),
+                'strength':              self.strength or '',
+                'pack_size_label':       pack or ('Unit' if is_instrument else 'Each'),
+                'price':                 round(float(self.price), 2) if has_price else 0.0,
+                'price_on_request':      not has_price,
+                'stock':                 0 if self.is_discontinued else 100,
+                'prescription_required': bool(self.prescription_required),
+                'is_discontinued':       bool(self.is_discontinued),
+                'medicine_type':         med_type,
+                'product_type':          'instrument' if is_instrument else 'consumable',
+                'catalogue_ref':         self.short_composition2 or '',
+                'specification':         spec,
+                'description':           spec or (
+                    'Surgical instrument — specification available on request.'
+                    if is_instrument else 'Specification available on request.'
+                ),
+            }
         desc_parts = []
         if pack:
             desc_parts.append(pack.capitalize())
@@ -556,6 +612,7 @@ class Medicine(db.Model):
             'strength':              self.strength or '',
             'pack_size_label':       pack,
             'price':                 round(float(self.price), 2) if self.price is not None else 0.0,
+            'price_on_request':      False,
             'stock':                 0 if self.is_discontinued else 100,
             'prescription_required': bool(self.prescription_required),
             'is_discontinued':       bool(self.is_discontinued),
@@ -652,6 +709,7 @@ class PharmacyInvoice(db.Model):
     id            = db.Column(db.Integer, primary_key=True)
     invoice_no    = db.Column(db.String(32), unique=True, nullable=False)
     created_by_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    patient_id    = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     patient_name  = db.Column(db.String(120), nullable=False)
     patient_phone = db.Column(db.String(30), nullable=True)
     payment_mode  = db.Column(db.String(30), nullable=False, default='UPI')
@@ -661,10 +719,13 @@ class PharmacyInvoice(db.Model):
     grand_total   = db.Column(db.Float, nullable=False, default=0.0)
     created_at    = db.Column(db.DateTime, default=datetime.datetime.utcnow, nullable=False)
 
+    patient = db.relationship('User', foreign_keys=[patient_id])
+
     def to_dict(self):
         return {
             'id':            self.id,
             'invoice_no':    self.invoice_no,
+            'patient_id':    self.patient_id,
             'patient_name':  self.patient_name,
             'patient_phone': self.patient_phone or '',
             'payment_mode':  self.payment_mode,
@@ -844,6 +905,46 @@ class IpdAdmission(db.Model):
             'total_bill':        round(float(self.total_bill or 0), 2),
             'admitted_at':       self.admitted_at.strftime('%Y-%m-%d %H:%M'),
             'discharged_at':     self.discharged_at.strftime('%Y-%m-%d %H:%M') if self.discharged_at else '',
+        }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PATIENT VITALS  (outpatient / clinic vitals recorded from dashboard)
+# ─────────────────────────────────────────────────────────────────────────────
+class PatientVital(db.Model):
+    __tablename__ = 'patient_vital'
+    __table_args__ = (
+        db.Index('ix_vital_patient_recorded', 'patient_id', 'recorded_at'),
+    )
+
+    id              = db.Column(db.Integer, primary_key=True)
+    patient_id      = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    recorded_by     = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    recorded_at     = db.Column(db.DateTime, nullable=False, default=datetime.datetime.utcnow)
+    bp              = db.Column(db.String(30), nullable=True)
+    hr              = db.Column(db.String(20), nullable=True)
+    temp            = db.Column(db.String(20), nullable=True)
+    spo2            = db.Column(db.String(20), nullable=True)
+    weight          = db.Column(db.String(20), nullable=True)
+    height          = db.Column(db.String(20), nullable=True)
+    notes           = db.Column(db.Text, nullable=True)
+
+    patient  = db.relationship('User', foreign_keys=[patient_id],
+                               backref=db.backref('vitals', lazy='dynamic'))
+    recorder = db.relationship('User', foreign_keys=[recorded_by])
+
+    def to_dict(self):
+        return {
+            'id':              self.id,
+            'recorded_at':     self.recorded_at.strftime('%Y-%m-%d %H:%M'),
+            'bp':              self.bp or '',
+            'hr':              self.hr or '',
+            'temp':            self.temp or '',
+            'spo2':            self.spo2 or '',
+            'weight':          self.weight or '',
+            'height':          self.height or '',
+            'notes':           self.notes or '',
+            'recorded_by':     self.recorder.name if self.recorder else '',
         }
 
 
