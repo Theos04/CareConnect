@@ -650,6 +650,7 @@
     const removeBtn = row.querySelector('.remove-med-btn');
     let tId = null;
     let activeIdx = -1;
+    let searchVersion = 0;
 
     results.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
     removeBtn.addEventListener('click', () => {
@@ -670,6 +671,7 @@
 
     input.addEventListener('input', (e) => {
       const q = e.target.value.trim();
+      const version = ++searchVersion;
       if (q.length < 2) { results.style.display = 'none'; return; }
       results.innerHTML = `<div class="autocomplete-status"><span>Searching medicine database for "<strong>${escHtml(q)}</strong>"...</span></div>`;
       results.style.display = 'block';
@@ -677,12 +679,40 @@
       clearTimeout(tId);
       tId = setTimeout(async () => {
         try {
-          const res = await fetch(`/api/medicines/search?q=${encodeURIComponent(q)}&limit=10`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const json = await res.json();
-          if (Array.isArray(json.results) && json.results.length > 0) {
-            results.innerHTML = `<div class="autocomplete-status"><span>Found ${json.total || json.results.length} matches</span><span>↑↓ Select · Enter</span></div>`;
-            for (const med of json.results) {
+          let json = { results: [] };
+          try {
+            const response = await fetch(`/api/medicines/search?q=${encodeURIComponent(q)}&limit=10`);
+            if (response.ok) json = await response.json();
+          } catch (_) {
+            // Try the secondary search endpoint below.
+          }
+          let matches = Array.isArray(json.results) ? json.results : [];
+
+          // Keep suggestions available if the catalogue endpoint is unavailable
+          // or has no matches by falling back to the existing pharma search.
+          if (!matches.length) {
+            try {
+              const response = await fetch(`/api/pharma/search?q=${encodeURIComponent(q)}&limit=10`);
+              if (response.ok) {
+                const fallback = await response.json();
+                matches = Array.isArray(fallback.results) ? fallback.results : [];
+              }
+            } catch (_) {
+              // The existing empty/error state below stays visible.
+            }
+          }
+          if (version !== searchVersion || input.value.trim() !== q) return;
+
+          if (matches.length > 0) {
+            results.innerHTML = `<div class="autocomplete-status"><span>Found ${json.total || matches.length} matches</span><span>↑↓ Select · Enter</span></div>`;
+            for (const result of matches) {
+              const med = {
+                ...result,
+                name: result.name || result.drug_name || '',
+                composition: result.composition || result.short_composition1 || '',
+                manufacturer: result.manufacturer || result.manufacturer_name || ''
+              };
+              if (!med.name) continue;
               const div = document.createElement('div');
               div.className = 'autocomplete-item';
               const priceLabel = med.price != null ? `₹${Number(med.price).toFixed(2)}` : '';
@@ -693,6 +723,7 @@
                 </div>
                 <span class="ac-generic">${escHtml(med.composition || med.manufacturer || 'Standard Formulation')}${med.manufacturer ? ' • ' + escHtml(med.manufacturer) : ''}</span>
               `;
+              div.addEventListener('mousedown', (event) => event.preventDefault());
               div.onclick = () => pick(med);
               results.appendChild(div);
             }
@@ -700,6 +731,7 @@
             results.innerHTML = `<div class="autocomplete-status"><span>No medicines found matching "<strong>${escHtml(q)}</strong>"</span></div>`;
           }
         } catch (err) {
+          if (version !== searchVersion) return;
           results.innerHTML = `<div class="autocomplete-status" style="color:#dc2626;"><span>Unable to search medicine database.</span></div>`;
         }
       }, 180);

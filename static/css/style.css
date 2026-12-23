@@ -392,7 +392,7 @@ h3,
 /* SNAP SCROLL SYSTEM            */
 /* ============================= */
 
-/* Soft snap — no mandatory lock so GSAP ScrollTrigger can work freely */
+/* Soft snap alignment is available to an outer scroll container when enabled. */
 .snap-section {
     scroll-snap-align: start;
     min-height: 100vh;
@@ -401,6 +401,32 @@ h3,
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+@keyframes careconnect-morph {
+    0% {
+        border-radius: 46% 54% 61% 39% / 46% 39% 61% 54%;
+        transform: scale(0.96) rotate(-4deg);
+    }
+    50% {
+        border-radius: 58% 42% 44% 56% / 54% 58% 42% 46%;
+        transform: scale(1.03) rotate(3deg);
+    }
+    100% {
+        border-radius: 42% 58% 55% 45% / 61% 43% 57% 39%;
+        transform: scale(0.99) rotate(-2deg);
+    }
+}
+
+.morphing-orb {
+    animation: careconnect-morph 16s ease-in-out infinite alternate;
+    will-change: border-radius, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .morphing-orb {
+        animation: none;
+    }
 }
 
 .snap-section .container-wide {
@@ -463,25 +489,22 @@ section {
 
 .fill-text {
     margin: 0;
-    font-size: clamp(22px, 4vw, 48px);
+    font-size: clamp(28px, 5vw, 68px);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.12;
     letter-spacing: -0.01em;
     text-wrap: pretty;
     font-family: var(--font-display);
 }
 
 .fill-text > span {
-    -webkit-background-clip: text;
-    background-clip: text;
-    background-color: #3f434a;
-    background-image: linear-gradient(135deg, #f3f4f6 50%, #3f434a 60%);
-    background-position: 0 0;
-    background-repeat: no-repeat;
-    background-size: 0% 200%;
-    color: transparent;
     display: inline;
-    will-change: background-size;
+}
+
+.fill-text .highlight-word {
+    color: #b6bac3;
+    display: inline-block;
+    will-change: filter, opacity, color;
 }
 
 /* ============================= */

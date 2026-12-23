@@ -6,7 +6,7 @@
 <section class="relative min-h-screen flex items-center pt-28 sm:pt-32 pb-16 sm:pb-20 overflow-hidden snap-section bg-gradient-to-br from-slate-50 via-white to-indigo-50">
   <!-- Enhanced Branding Elements -->
   <div
-    class="absolute -top-20 -right-20 w-[min(650px,140vw)] h-[min(650px,140vw)] bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent rounded-full blur-[130px] branding-parallax"
+    class="absolute -top-20 -right-20 w-[min(650px,140vw)] h-[min(650px,140vw)] bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent rounded-full blur-[130px] branding-parallax morphing-orb"
     data-depth="0.1"></div>
   <div class="absolute top-1/4 left-4 sm:left-12 w-24 h-24 sm:w-36 sm:h-36 border border-indigo-400/20 rounded-full branding-parallax"
     data-depth="0.25"></div>
@@ -60,7 +60,7 @@
       <div class="relative opacity-0 hero-fade mt-4 lg:mt-0 min-w-0">
         <div class="absolute inset-0 bg-indigo-500/15 blur-[120px] rounded-[5rem] translate-x-10 translate-y-10"></div>
         <div
-          class="glass-premium p-3 sm:p-5 rounded-[2rem] sm:rounded-[3.5rem] border border-white/60 shadow-2xl relative overflow-hidden group">
+          class="glass-premium hero-visual-card p-3 sm:p-5 rounded-[2rem] sm:rounded-[3.5rem] border border-white/60 shadow-2xl relative overflow-hidden group">
           <img src="{{ url_for('static', filename='images/hero_image.png') }}" alt="CareConnect Elite Vision"
             class="w-full h-auto max-h-[420px] sm:max-h-[520px] lg:max-h-none object-cover rounded-[1.5rem] sm:rounded-[2.75rem] shadow-inner group-hover:scale-105 transition-transform duration-1000"
             loading="eager">
@@ -1117,21 +1117,99 @@
         el.style.transform = 'translateY(0)';
       });
     } else {
-      // TEXT FILL SCROLL ANIMATION
+      // Reveal section content once as it enters, without changing scroll position.
+      gsap.utils.toArray('.snap-section').forEach((section) => {
+        const content = Array.from(section.children).find((child) =>
+          child.classList.contains('container-wide') || child.querySelector('.container-wide')
+        );
+        if (!content) return;
+
+        const motionItems = Array.from(content.children).filter((item) =>
+          !item.classList.contains('absolute') && !item.matches('script, style')
+        );
+        if (!motionItems.length) return;
+
+        gsap.fromTo(motionItems,
+          { y: 34, scale: 0.96, autoAlpha: 0 },
+          {
+            y: 0,
+            scale: 1,
+            autoAlpha: 1,
+            duration: 1.05,
+            ease: 'power3.out',
+            stagger: { each: 0.09, from: 'start' },
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              toggleActions: 'play none none none',
+              once: true,
+              fastScrollEnd: true
+            }
+          }
+        );
+      });
+
+      // Lightweight card feedback for pointer and keyboard users.
+      gsap.utils.toArray('.journey-card, .card-premium').forEach((card) => {
+        const lift = () => gsap.to(card, { y: -5, duration: 0.28, ease: 'power2.out' });
+        const settle = () => gsap.to(card, { y: 0, duration: 0.38, ease: 'power3.out' });
+        card.addEventListener('pointerenter', lift);
+        card.addEventListener('pointerleave', settle);
+        card.addEventListener('focusin', lift);
+        card.addEventListener('focusout', settle);
+      });
+
+      // Word-by-word blur reveal, scrubbed gently to the section's scroll.
       const textFillTarget = document.querySelector(".js-fill > span");
       if (textFillTarget) {
-        gsap.set(textFillTarget, { backgroundSize: "0% 200%" });
-        const textFillTween = gsap.to(textFillTarget, {
-          backgroundSize: "200% 200%",
+        const fullText = textFillTarget.textContent.replace(/\s+/g, ' ').trim();
+        const words = fullText.split(' ');
+        textFillTarget.setAttribute('aria-label', fullText);
+        textFillTarget.replaceChildren();
+        words.forEach((word, index) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'highlight-word';
+          wordSpan.setAttribute('aria-hidden', 'true');
+          wordSpan.textContent = word;
+          textFillTarget.appendChild(wordSpan);
+          if (index < words.length - 1) textFillTarget.appendChild(document.createTextNode(' '));
+        });
+        const highlightWords = textFillTarget.querySelectorAll('.highlight-word');
+        gsap.set(highlightWords, { filter: 'blur(7px)', opacity: 0.12 });
+        const textFillTween = gsap.to(highlightWords, {
+          filter: 'blur(0px)',
+          opacity: 1,
+          color: '#f3f4f6',
+          stagger: { each: 0.025 },
           ease: "none",
           scrollTrigger: {
             trigger: ".js-fill",
             start: "top 80%",
-            end: "bottom 35%",
-            scrub: true
+            end: "bottom 30%",
+            scrub: 0.8
           }
         });
         scrollTriggers.push(textFillTween.scrollTrigger);
+      }
+
+      // Reveal the hero image with a soft inset and scale settle.
+      const heroImage = document.querySelector('.hero-visual-card img');
+      if (heroImage) {
+        gsap.fromTo(heroImage,
+          { clipPath: 'inset(7% 7% 7% 7% round 28px)', scale: 1.06, filter: 'blur(7px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, filter: 'blur(0px)', duration: 1.15, delay: 0.15, ease: 'power3.out' }
+        );
+        const heroParallax = gsap.to(heroImage, {
+          yPercent: -6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroImage,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8
+          }
+        });
+        scrollTriggers.push(heroParallax.scrollTrigger);
       }
 
       // STACKING CARDS EFFECT
